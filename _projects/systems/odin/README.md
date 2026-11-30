@@ -133,6 +133,18 @@ After changing which kits are registered, remove the copies the old ones publish
 then `make`. Do not use the publisher's `clean` action for a template kit: some of them publish
 over tracked files, and it deletes those.
 
+## Where the site is served
+
+- Deployed: `https://odin.opencodingsociety.com/`, at the root of the address. Two things make
+  that so, and they belong together. The custom domain is set in the repository's settings,
+  under Pages. The `CNAME` file at the repo root tells the Pages workflow
+  (`.github/workflows/jekyll-gh-pages.yml`) to build with an empty baseurl. GitHub itself does
+  not read the file. With only one of the two, pages load without their styles and scripts.
+- Localhost: `http://localhost:4500/ODIN_Frontend/`, from `baseurl` in `_config.yml`.
+
+`tests/domain.test.mjs` checks the file and the workflow step. The setting cannot be tested
+from here.
+
 ## Build
 
 ```bash
