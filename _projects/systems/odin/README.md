@@ -35,7 +35,8 @@ Edit the sources here. Never edit a published copy.
    page. A page file's `permalink` is one of those addresses. The layout finds the page's name
    from it.
 2. The layout's script hands `pythonURI` from `assets/js/api/config.js` to `createContent`, and
-   calls `startPage`.
+   calls `startPage`. `pythonURI` is `http://localhost:8587` on localhost and
+   `https://odin-api.opencodingsociety.com` on the deployed site.
 3. `startPage` asks for `/api/odin/site`, `/api/odin/pages` and `/api/odin/page?name=<name>` at
    once, and writes the answers into the marked places of the whole document.
 4. The page has three states, on parts marked `data-odin-state`: `loading`, `error` and `ready`.
