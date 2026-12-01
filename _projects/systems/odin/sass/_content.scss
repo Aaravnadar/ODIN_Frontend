@@ -13,20 +13,20 @@
     line-height: 1.45;
   }
 
-  // A photo. It fills the width it is given. A photo's own shape is used once its file arrives;
-  // until then its space is kept in a usual photo's shape. The wide variant is a band across the
-  // page, cut to that shape around the photo's middle on a wide screen.
-  .odin__photo {
+  // A photo, in the shared ocs__image-frame. It fills the width it is given. A photo's own shape
+  // is used once its file arrives; until then its space is kept in a usual photo's shape.
+  .ocs__image-frame {
     width: 100%;
     aspect-ratio: auto $odin-shape-photo;
+  }
 
-    &--wide {
-      aspect-ratio: $odin-shape-band;
-      object-fit: cover;
+  // A photo as a band across the page, cut to that shape around its middle on a wide screen.
+  .odin__band {
+    aspect-ratio: $odin-shape-band;
+    object-fit: cover;
 
-      @include odin-narrow {
-        aspect-ratio: $odin-shape-photo;
-      }
+    @include odin-narrow {
+      aspect-ratio: $odin-shape-photo;
     }
   }
 
@@ -81,7 +81,7 @@
     }
 
     // Half a page is too narrow for a name beside its fact, so the fact goes under its name.
-    .odin__fact {
+    .ocs__facts > div {
       grid-template-columns: minmax(0, 1fr);
     }
   }
@@ -90,13 +90,17 @@
     margin-top: $odin-space-section;
   }
 
-  // Named facts, one to a row with a thin rule above: the name on the left, the fact beside it.
-  // On a narrow screen the fact goes under its name.
-  .odin__facts {
+  // Named facts in the shared ocs__facts list, one to a row with a thin rule above: the name on
+  // the left, the fact beside it. The shared list sets facts as cards three across, so here it
+  // is one column with no gap. On a narrow screen the fact goes under its name.
+  .ocs__facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: 0;
     border-bottom: $odin-rule-line;
   }
 
-  .odin__fact {
+  .ocs__facts > div {
     display: grid;
     grid-template-columns: $odin-facts-columns;
     align-items: baseline;
@@ -126,13 +130,11 @@
   // Figures: the number is the name of the fact, set large in the display face, and what it
   // counts is beside it. The shared ocs__stats is not used: it puts each figure in a centred,
   // bordered box with a small capital label.
-  .odin__facts--figures {
-    .odin__fact {
-      grid-template-columns: $odin-opening-columns;
+  .ocs__facts.odin__figures > div {
+    grid-template-columns: $odin-opening-columns;
 
-      @include odin-narrow {
-        grid-template-columns: minmax(0, 1fr);
-      }
+    @include odin-narrow {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     dt {

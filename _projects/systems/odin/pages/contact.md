@@ -9,16 +9,16 @@ permalink: /contact/
   <h1 data-odin-text="page.title"></h1>
   <p class="ocs__lead" data-odin-text="sections.intro.text"></p>
 </div>
-<dl class="odin__facts">
-  <div class="odin__fact">
+<dl class="ocs__facts">
+  <div>
     <dt data-odin-text="sections.phone.title"></dt>
     <dd><a data-odin-tel="site.phone" data-odin-text="site.phone"></a></dd>
   </div>
-  <div class="odin__fact">
+  <div>
     <dt data-odin-text="sections.email.title"></dt>
     <dd><a data-odin-mail="site.email" data-odin-text="site.email"></a></dd>
   </div>
-  <div class="odin__fact">
+  <div>
     <dt data-odin-text="sections.address.title"></dt>
     <dd data-odin-text="site.address"></dd>
   </div>

@@ -106,15 +106,15 @@
     }
   }
 
-  // The notice every page carries: the device's regulatory status, in ODIN's words. It has a row
-  // of the footer to itself, at the size of the page's own text and in the text colour, so it is
-  // not passed over. Its lines run no longer than a reading line.
-  .odin__notice {
+  // The notice every page carries: the device's regulatory status, in ODIN's words, in the
+  // shared ocs__callout. It has a row of the footer to itself, at the size of the page's own text
+  // and in the text colour, so it is not passed over. Its lines run no longer than a reading line.
+  .ocs__callout {
     @include odin-flow($odin-gap-tight);
 
     grid-column: 1 / -1;
-    padding-top: $odin-space-block;
-    border-top: $odin-rule-line;
+    margin-top: 0;
+    color: var(--odin-ink);
     font-size: $odin-text-body;
 
     > * {

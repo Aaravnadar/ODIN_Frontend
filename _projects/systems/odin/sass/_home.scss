@@ -22,9 +22,10 @@
     overflow-wrap: anywhere;
   }
 
-  // The short line above the name. Plain small type, not a badge.
-  .odin__overline {
-    font-size: $odin-text-caption;
-    font-weight: 500;
+  // The short line above the name is the shared ocs__badge. In the stack it keeps its own width
+  // instead of stretching, and the stack's gap is its space.
+  .ocs__badge {
+    align-self: flex-start;
+    margin-bottom: 0;
   }
 }
