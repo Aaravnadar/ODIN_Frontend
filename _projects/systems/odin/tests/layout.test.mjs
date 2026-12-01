@@ -95,8 +95,11 @@ test('the layout holds the three states, all hidden until a script shows one', (
   assert.match(tags[1], /\brole="status"/);
   assert.match(tags[2], /\brole="alert"/);
   assert.match(layout, /<noscript>\s*<p class="ocs__loading">\{\{ ui\.noscript \| escape \}\}<\/p>\s*<\/noscript>/);
-  // The page's own content sits in the ready part, so none of it shows until the backend answers
-  assert.match(markup(layout), /data-odin-state="ready" hidden>\s*\{\{ content \}\}\s*<\/div>/);
+  // The page's own content sits in the ready part, so none of it shows until the backend answers.
+  // An account page (sign in, preferences) puts its content under its title, in odin__account.
+  const ready = markup(layout).match(/data-odin-state="ready" hidden>([\s\S]*?)<noscript>/)[1];
+  assert.equal((ready.match(/\{\{ content \}\}/g) || []).length, 2);
+  assert.match(ready, /\{%- if account_page %\}[\s\S]*<h1>\{\{ page\.title \| escape \}\}<\/h1>[\s\S]*<div class="odin__account">\s*\{\{ content \}\}\s*<\/div>\s*\{%- else %\}\s*\{\{ content \}\}\s*\{%- endif %\}/);
   const retry = markup(layout).match(/<button\b[^>]*\bdata-odin-retry[^>]*>/)[0];
   assert.match(retry, /\bclass="ocs__btn medium accent fill"/);
   assert.match(retry, /\btype="button"/);
@@ -104,8 +107,10 @@ test('the layout holds the three states, all hidden until a script shows one', (
 
 test('a plain script shows the loading part and stands in when the modules cannot be loaded', () => {
   const scripts = [...layout.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)].filter((match) => match[2].trim() !== '');
-  assert.equal(scripts.length, 2);
-  const [plain, modules] = scripts;
+  // Besides these two, only the account pages' own scripts (the dashboard's base URL, sign out)
+  const plain = scripts.find((match) => /show\('loading'\);/.test(match[2]));
+  const modules = scripts.find((match) => /startPage\(/.test(match[2]));
+  assert.ok(plain && modules && scripts.indexOf(plain) < scripts.indexOf(modules), 'the plain script does not come before the page script');
   assert.ok(!/type="module"/.test(plain[1] ?? ''), 'the first script is a module, which fails with the others');
   assert.match(modules[1], /type="module"/);
   assert.match(plain[2], /show\('loading'\);/);
@@ -126,6 +131,8 @@ test('the page script imports config.js and the odin modules from the site, with
     '{{ site.baseurl }}/assets/js/projects/odin/content.js',
     '{{ site.baseurl }}/assets/js/projects/odin/page.js',
     '{{ site.baseurl }}/assets/js/projects/odin/tone.js',
+    // Only on an account page: the template's sign out, which its own layout set up
+    '{{ site.baseurl }}/assets/js/api/logout.js',
   ]);
   // Liquid values reach JavaScript through jsonify
   for (const value of ['page_name', 'site.odin.routes', 'site.baseurl', 'ui.loading', 'ui.error_title']) {
@@ -177,24 +184,30 @@ test('the header links to the template\'s login page, by the address _config.yml
   const account = header.match(/<nav\b[^>]*ui\.account_menu[^>]*>([\s\S]*?)<\/nav>/)[1];
   // Not behind the menu's guard or a state of its own: it shows whenever the header does
   assert.ok(!/data-odin-/.test(account), 'the account links wait for something from the backend');
-  assert.match(account, /<a class="odin__menu-link" href="\{\{ site\.odin\.account\.login \| relative_url \}\}">\{\{ ui\.login \| escape \}\}<\/a>/);
+  // The link is marked as the current page on the login page itself
+  assert.match(account, /<a class="odin__menu-link" href="\{\{ site\.odin\.account\.login \| relative_url \}\}"\{% if page\.permalink == site\.odin\.account\.login %\} aria-current="page"\{% endif %\}>\{\{ ui\.login \| escape \}\}<\/a>/);
   const config = readFileSync(new URL('../../../_config.yml', kit), 'utf8');
   const address = config.match(/^ {2}account:\n(?: {4}.*\n)*? {4}login: "(\/[^"]*)"$/m)[1];
-  // The page is the template's own, from the login kit
+  // The page is the template's own, from the login kit, shown in ODIN's frame
   const page = readFileSync(new URL('../login/pages/login.md', kit), 'utf8');
   assert.equal(page.match(/^permalink: (\/\S*)$/m)[1], address);
+  assert.match(page, /^layout: projects\/odin\/site$/m);
 });
 
 test('the header links to the template\'s preferences page, where a visitor picks a theme', () => {
   const header = markup(layout).match(/<header\b[\s\S]*?<\/header>/)[0];
   const account = header.match(/<nav\b[^>]*ui\.account_menu[^>]*>([\s\S]*?)<\/nav>/)[1];
-  assert.match(account, /<a class="odin__menu-link" href="\{\{ site\.odin\.account\.preferences \| relative_url \}\}">\{\{ ui\.preferences \| escape \}\}<\/a>/);
+  assert.match(account, /<a class="odin__menu-link" href="\{\{ site\.odin\.account\.preferences \| relative_url \}\}"\{% if page\.permalink == site\.odin\.account\.preferences %\} aria-current="page"\{% endif %\}>\{\{ ui\.preferences \| escape \}\}<\/a>/);
   const config = readFileSync(new URL('../../../_config.yml', kit), 'utf8');
   const address = config.match(/^ {2}account:\n(?: {4}.*\n)*? {4}preferences: "(\/[^"]*)"$/m)[1];
   // The page is the template's own dashboard, which holds its Preferences
   const page = readFileSync(new URL('../../../navigation/authentication/analytics.md', kit), 'utf8');
   assert.equal(page.match(/^permalink: (\/\S*)$/m)[1], address);
   assert.match(page, /^layout: dashboard-v2$/m);
+  // The dashboard's layout sits in ODIN's frame, which loads the scripts the dashboard needs
+  const dashboard = readFileSync(new URL('../../../_layouts/dashboard-v2.html', kit), 'utf8');
+  assert.match(dashboard, /^layout: projects\/odin\/site$/m);
+  assert.match(layout, /\{%- if page\.active_tab == 'dashboard' -%\}[\s\S]*cdn\.tailwindcss\.com[\s\S]*\{%- endif %\}/);
   // ODIN's own pages read the theme that page saves
   assert.match(layout, /<script src="\{\{ '\/assets\/js\/user-preferences\.js' \| relative_url \}\}"><\/script>/);
 });
