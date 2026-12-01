@@ -135,8 +135,11 @@ media.
 - A visitor picks a colour theme on the template's own Preferences page, at `/dashboard`, which
   the ODIN header also links to. That page saves the theme in the browser, and
   `assets/js/user-preferences.js`, which the ODIN layout loads, applies it on every ODIN page.
-  The page saves a theme to an account through Spring only, so on this site a theme stays in
-  the browser it was picked in.
+  The page is the template's whole dashboard, not only a theme picker, and it asks the
+  template's Spring server who the visitor is whatever `spring` says. A visitor who is not
+  signed in to Open Coding Society gets no answer there, and the theme stays in the browser it
+  was picked in. One who is signed in there has the theme saved to that account, not to ODIN's
+  backend.
 - The `exclude` list also leaves out the tooling and the template's own scripts, styles and
   media that ODIN's pages do not use. The files stay in the repo untouched, so an upstream sync
   still applies.
