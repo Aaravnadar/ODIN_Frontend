@@ -142,7 +142,8 @@ test('the main part can take the keyboard after a retry', () => {
 test('every page has an address in _config.yml, and every address there has a page', () => {
   const config = readFileSync(new URL('../../../_config.yml', kit), 'utf8');
   const block = config.match(/^odin:\n(?:(?: {2}.*|)\n)*/m)[0];
-  const routes = [...block.slice(block.indexOf('  routes:')).matchAll(/^ {4}([a-z][a-z0-9_]*): "(\/[^"]*)"$/gm)].map((match) => match[2]);
+  // The lines under routes, up to the next setting of the odin block
+  const routes = [...block.match(/^ {2}routes:\n((?: {4}.*\n)+)/m)[1].matchAll(/^ {4}([a-z][a-z0-9_]*): "(\/[^"]*)"$/gm)].map((match) => match[2]);
   assert.ok(routes.length > 0);
   const addresses = pages.map((path) => read(path).match(/^permalink: (\/\S*)$/m)[1]);
   assert.deepEqual([...routes].sort(), [...addresses].sort());
@@ -165,9 +166,23 @@ test('the header and the footer build their menus from the backend, with no link
 
 test('each menu is a nav with a label from the interface file', () => {
   const navs = [...markup(layout).matchAll(/<nav\b[^>]*>/g)].map((match) => match[0]);
-  assert.equal(navs.length, 2);
+  assert.equal(navs.length, 3);
   assert.match(navs[0], /aria-label="\{\{ ui\.menu \| escape \}\}"/);
-  assert.match(navs[1], /aria-label="\{\{ ui\.footer_menu \| escape \}\}"/);
+  assert.match(navs[1], /aria-label="\{\{ ui\.account_menu \| escape \}\}"/);
+  assert.match(navs[2], /aria-label="\{\{ ui\.footer_menu \| escape \}\}"/);
+});
+
+test('the header links to the template\'s login page, by the address _config.yml gives and the page has', () => {
+  const header = markup(layout).match(/<header\b[\s\S]*?<\/header>/)[0];
+  const account = header.match(/<nav\b[^>]*ui\.account_menu[^>]*>([\s\S]*?)<\/nav>/)[1];
+  // Not behind the menu's guard or a state of its own: it shows whenever the header does
+  assert.ok(!/data-odin-/.test(account), 'the account links wait for something from the backend');
+  assert.match(account, /<a class="odin__menu-link" href="\{\{ site\.odin\.account\.login \| relative_url \}\}">\{\{ ui\.login \| escape \}\}<\/a>/);
+  const config = readFileSync(new URL('../../../_config.yml', kit), 'utf8');
+  const address = config.match(/^ {2}account:\n(?: {4}.*\n)*? {4}login: "(\/[^"]*)"$/m)[1];
+  // The page is the template's own, from the login kit
+  const page = readFileSync(new URL('../login/pages/login.md', kit), 'utf8');
+  assert.equal(page.match(/^permalink: (\/\S*)$/m)[1], address);
 });
 
 test('the footer shows the tagline, the copyright line and a link for each network the backend has', () => {

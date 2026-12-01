@@ -18,8 +18,8 @@
 # systems/blogs:dev   (not built: ODIN does not use it)
 # systems/calendar   (not built: ODIN does not use it)
 # systems/messages:dev   (not built: ODIN does not use it)
-# systems/profile:dev   (not built: ODIN does not use it)
-# systems/login:dev   (not built: ODIN does not use it)
+systems/profile:dev
+systems/login:dev
 # systems/topics:dev   (not built: ODIN does not use it)
 # systems/scraper   (not built: ODIN does not use it)
 systems/odin:dev

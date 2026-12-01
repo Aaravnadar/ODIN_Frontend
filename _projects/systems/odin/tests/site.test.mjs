@@ -25,10 +25,16 @@ const leftOut = (path) => excluded().some((entry) => path === entry || path.star
 
 const names = (path) => readdirSync(new URL(path, root));
 
-test('odin is the only project the build publishes', () => {
+// The template's account kits. ODIN's header links to their pages, so they are built with it.
+const ACCOUNT_KITS = ['systems/profile:dev', 'systems/login:dev'];
+// What the account pages load from the template, next to what ODIN's own pages load.
+const ACCOUNT_SCRIPTS = ['login', 'profile', 'pages', 'course-entry.js'];
+const ACCOUNT_API_SCRIPTS = ['login-return.js', 'logout.js', 'passwordFields.js', 'passwordRules.js', 'profile.js', 'reverify.js'];
+
+test('the build publishes odin and the template\'s account kits, and no other project', () => {
   const registered = readFileSync(new URL('_projects/.makeprojects', root), 'utf8')
     .split('\n').map((line) => line.trim()).filter((line) => line !== '' && !line.startsWith('#'));
-  assert.deepEqual(registered, ['systems/odin:dev']);
+  assert.deepEqual(registered, [...ACCOUNT_KITS, 'systems/odin:dev']);
 });
 
 test('the exclude list keeps the defaults Jekyll would use without one', () => {
@@ -39,7 +45,7 @@ test('the exclude list keeps the defaults Jekyll would use without one', () => {
 
 // The template's pages the redesign had deleted or left out of the build. Aryan asked for them
 // back (To_Ryden_05, fix 9).
-const TEMPLATE_PAGES = ['navigation/blog.md', 'navigation/signup.md', 'navigation/users.md', 'navigation/authentication',
+const TEMPLATE_PAGES = ['navigation/blog.md', 'navigation/users.md', 'navigation/authentication',
   'navigation/toolkit', '_posts', '_notebooks', 'hacks', 'exam-predictor.html', 'grade-predictor.html', 'testing.html'];
 // Restored template pages that would take an address an ODIN page has: /, /about/ and /404.html.
 // They stay in the repo, out of the build, until Aryan decides where they go.
@@ -58,13 +64,48 @@ test('a template page that would take an ODIN page\'s address stays out of the b
   for (const path of CLASHING) assert.ok(excluded().includes(path), `${path} would take an ODIN page's address`);
 });
 
-test('of the template\'s scripts, only config.js and the theme script are published', () => {
-  for (const name of names('assets/js').filter((entry) => !['api', 'projects', 'user-preferences.js'].includes(entry))) {
+test('of the template\'s scripts, only config.js, the theme script and what the account pages load are published', () => {
+  const kept = ['api', 'projects', 'user-preferences.js', ...ACCOUNT_SCRIPTS];
+  for (const name of names('assets/js').filter((entry) => !kept.includes(entry))) {
     assert.ok(excluded().includes(`assets/js/${name}`), `assets/js/${name} would be published`);
   }
-  for (const name of names('assets/js/api').filter((entry) => entry !== 'config.js')) {
+  for (const name of names('assets/js/api').filter((entry) => entry !== 'config.js' && !ACCOUNT_API_SCRIPTS.includes(entry))) {
     assert.ok(excluded().includes(`assets/js/api/${name}`), `assets/js/api/${name} would be published`);
   }
+});
+
+test('nothing the account pages load is left out, by its own name or by an entry it starts with', () => {
+  const needed = [...ACCOUNT_SCRIPTS.map((name) => `assets/js/${name}`), ...ACCOUNT_API_SCRIPTS.map((name) => `assets/js/api/${name}`),
+    'assets/js/login/login-page.js', 'assets/js/login/session.js', 'assets/js/pages/dashboard/preferences.js',
+    'assets/js/profile/profile-page.js', 'navigation/authentication/login.md', 'navigation/authentication/logout.md',
+    'navigation/authentication/profile.md'];
+  for (const path of needed) {
+    const by = excluded().find((entry) => path === entry || path.startsWith(entry));
+    assert.equal(by, undefined, `${path} is left out by the entry ${by}`);
+  }
+});
+
+test('spring is off in _config.yml: ODIN has no Spring backend', () => {
+  assert.match(config, /^spring: false\s*$/m);
+});
+
+test('the two account pages that send a password to Spring whatever that setting says stay out of the build', () => {
+  // Their own scripts call javaURI directly. If the template changes that, this list can shrink.
+  const pages = { 'navigation/signup.md': 'navigation/signup.md', 'navigation/authentication/guestlogin.md': '_projects/systems/login/pages/guestlogin.md' };
+  for (const [published, source] of Object.entries(pages)) {
+    assert.match(readFileSync(new URL(source, root), 'utf8'), /\$\{javaURI\}\/(authenticate|api\/person\/create)/, `${source} no longer posts to Spring: it may be published again`);
+    assert.ok(excluded().includes(published), `${published} would be published`);
+  }
+});
+
+test('of assets/js/pages, only the dashboard\'s scripts are published', () => {
+  for (const name of names('assets/js/pages').filter((entry) => entry !== 'dashboard')) {
+    assert.ok(excluded().includes(`assets/js/pages/${name}`), `assets/js/pages/${name} would be published`);
+  }
+});
+
+test('the notes a registered kit publishes as posts stay out of the build', () => {
+  assert.ok(excluded().includes('_posts/projects'));
 });
 
 test('of assets, only the stylesheets and scripts ODIN uses are published', () => {
@@ -85,7 +126,7 @@ test('nothing the site needs is left out, by its own name or by an entry it star
     const by = excluded().find((entry) => path === entry || path.startsWith(entry));
     assert.equal(by, undefined, `${path} is left out by the entry ${by}`);
   }
-  assert.ok(leftOut('assets/js/api/logout.js'));
+  assert.ok(leftOut('assets/js/api/gemini.js'));
 });
 
 test('a kit that is no longer registered has left no copy behind to be published', () => {

@@ -32,6 +32,14 @@ odin:
     about: "/about/"
     contact: "/contact/"
     not_found: "/404.html"
+  # The template's own account pages, which the ODIN header links to. Their pages, scripts and
+  # styles are the template's (the systems/login and systems/profile kits); ODIN adds nothing
+  # to them.
+  account:
+    login: "/login"
+
+# ODIN has a Flask backend and no Spring one. With this the template's sign-in asks Flask only.
+spring: false
 
 # What Jekyll leaves out of the built site. This repo began as the OCS portfolio template, which
 # also holds the template's own pages, lessons, games and media. ODIN's site is its own pages
@@ -63,8 +71,22 @@ exclude:
   - index.md
   - navigation/about.md
   - 404.html
+  # Two of the template's account pages send the name and password a visitor types to the
+  # template's Spring server, whatever `spring` is set to. ODIN has no Spring server, so they
+  # stay out of the build. A visitor signs up on /login, which asks Flask.
+  - navigation/signup.md
+  - navigation/authentication/guestlogin.md
+  # The notes a registered kit's docs step publishes as posts. They describe the template's
+  # kits, not ODIN.
+  - _posts/projects
   # The template's own scripts and styles. ODIN's pages load assets/js/api/config.js,
   # assets/js/user-preferences.js, the kit's scripts and the one stylesheet, and nothing else here.
+  # The template's account pages (login, logout, profile) load more, and those stay in the build:
+  # assets/js/login and assets/js/profile (from the systems/login and systems/profile kits),
+  # course-entry.js, pages/dashboard, and login-return.js, logout.js, passwordFields.js,
+  # passwordRules.js, profile.js and reverify.js under assets/js/api.
+  # The rest of assets/js/pages is not loaded by them.
+  - assets/js/pages/runners
   - assets/js/FooterOverride.js
   - assets/js/GameEnginev1
   - assets/js/GameEnginev1.1
@@ -76,7 +98,6 @@ exclude:
   - assets/js/chat
   - assets/js/chatbot.js
   - assets/js/code-runner-analytics.js
-  - assets/js/course-entry.js
   - assets/js/course-navigation-state.js
   - assets/js/crypto
   - assets/js/csa-lessons
@@ -105,10 +126,8 @@ exclude:
   - assets/js/ocs-analytics-dashboard.js
   - assets/js/ocs-analytics-enhanced.js
   - assets/js/ocs-analytics-tracker.js
-  - assets/js/pages
   - assets/js/platformer3x
   - assets/js/player.js
-  - assets/js/profile
   - assets/js/runner-io.js
   - assets/js/runner-submission.js
   - assets/js/search-data.json
@@ -126,13 +145,8 @@ exclude:
   - assets/js/api/dm-notifications.js
   - assets/js/api/gemini-examples.js
   - assets/js/api/gemini.js
-  - assets/js/api/login-return.js
-  - assets/js/api/logout.js
   - assets/js/api/microblog-rate-limit.js
   - assets/js/api/microblog.js
-  - assets/js/api/passwordFields.js
-  - assets/js/api/passwordRules.js
-  - assets/js/api/profile.js
   - assets/css/Aesthetihawk
   - assets/css/certificate_overview.css
   - assets/css/crypto.css
@@ -144,8 +158,6 @@ exclude:
   - assets/css/pause-menu.css
   - assets/css/safe-passage-board.sass
   - assets/css/simulations.css
-  # A file the login kit leaves here when it has been built on this machine
-  - assets/js/api/reverify.js
   # The kit's stylesheet on its own. Its rules are already in the one stylesheet.
   - assets/css/projects
   # The template's media and icons. ODIN's images and its icon come from the backend.
