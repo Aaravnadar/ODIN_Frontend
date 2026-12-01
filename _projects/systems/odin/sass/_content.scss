@@ -171,3 +171,11 @@
     filter: invert(1);
   }
 }
+
+// The template's account pages (sign in, preferences) inside ODIN's frame. Their own headings are
+// section headings under the page's title, so they take a heading's size, not a title's.
+.odin {
+  .odin__account h1 {
+    font-size: $odin-text-heading;
+  }
+}
