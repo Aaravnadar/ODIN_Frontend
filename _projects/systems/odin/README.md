@@ -123,7 +123,11 @@ media.
   `systems/login` and `systems/profile`. The template's other kits are commented out there, not
   deleted.
 - Sign-in is the template's own: its pages at `/login`, `/logout` and `/profile`, its scripts
-  and its styles, with nothing of ODIN's added. The ODIN header links to `/login`, by the
+  and its styles, with nothing of ODIN's added. The template's `/signup` and `/guestlogin`
+  pages are left out of the build: they send a visitor's name and password to the template's
+  Spring server whatever `spring` says. A visitor signs up on `/login`. The student path there
+  needs `google_client_id` in `_config.yml`, which this site does not have yet; the mentor
+  path asks Flask alone. The ODIN header links to `/login`, by the
   address under `odin.account` in `_config.yml`. `spring: false` there makes sign-in ask Flask
   only, since ODIN has no Spring backend. The login page sends a visitor back to the ODIN page
   they came from. The header does not show who is signed in; the template's top bar on the
@@ -138,7 +142,9 @@ the build, and that nothing ODIN's pages or the account pages need is left out.
 After changing which kits are registered, remove the copies the old ones published:
 `git clean -fdX -- navigation _includes/projects _layouts/projects _data/projects _plugins/projects assets/js/projects assets/css/projects assets/js/login assets/js/api _sass/projects images/projects _posts/projects`,
 then `make`. Do not use the publisher's `clean` action for a template kit: some of them publish
-over tracked files, and it deletes those.
+over tracked files, and it deletes those. The two account kits are such kits, and `make clean`
+runs that action for every registered kit: after it, `make` publishes the files again, or
+`git checkout -- .` brings them back.
 
 ## Build
 

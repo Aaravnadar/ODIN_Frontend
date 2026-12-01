@@ -45,7 +45,7 @@ test('the exclude list keeps the defaults Jekyll would use without one', () => {
 
 // The template's pages the redesign had deleted or left out of the build. Aryan asked for them
 // back (To_Ryden_05, fix 9).
-const TEMPLATE_PAGES = ['navigation/blog.md', 'navigation/signup.md', 'navigation/users.md', 'navigation/authentication',
+const TEMPLATE_PAGES = ['navigation/blog.md', 'navigation/users.md', 'navigation/authentication',
   'navigation/toolkit', '_posts', '_notebooks', 'hacks', 'exam-predictor.html', 'grade-predictor.html', 'testing.html'];
 // Restored template pages that would take an address an ODIN page has: /, /about/ and /404.html.
 // They stay in the repo, out of the build, until Aryan decides where they go.
@@ -85,8 +85,27 @@ test('nothing the account pages load is left out, by its own name or by an entry
   }
 });
 
-test('sign-in asks Flask only: ODIN has no Spring backend', () => {
+test('spring is off in _config.yml: ODIN has no Spring backend', () => {
   assert.match(config, /^spring: false\s*$/m);
+});
+
+test('the two account pages that send a password to Spring whatever that setting says stay out of the build', () => {
+  // Their own scripts call javaURI directly. If the template changes that, this list can shrink.
+  const pages = { 'navigation/signup.md': 'navigation/signup.md', 'navigation/authentication/guestlogin.md': '_projects/systems/login/pages/guestlogin.md' };
+  for (const [published, source] of Object.entries(pages)) {
+    assert.match(readFileSync(new URL(source, root), 'utf8'), /\$\{javaURI\}\/(authenticate|api\/person\/create)/, `${source} no longer posts to Spring: it may be published again`);
+    assert.ok(excluded().includes(published), `${published} would be published`);
+  }
+});
+
+test('of assets/js/pages, only the dashboard\'s scripts are published', () => {
+  for (const name of names('assets/js/pages').filter((entry) => entry !== 'dashboard')) {
+    assert.ok(excluded().includes(`assets/js/pages/${name}`), `assets/js/pages/${name} would be published`);
+  }
+});
+
+test('the notes a registered kit publishes as posts stay out of the build', () => {
+  assert.ok(excluded().includes('_posts/projects'));
 });
 
 test('of assets, only the stylesheets and scripts ODIN uses are published', () => {
