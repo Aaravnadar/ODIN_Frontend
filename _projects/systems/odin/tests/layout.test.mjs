@@ -65,8 +65,27 @@ test('every word the layout prints is read from the interface file, which has it
   const keys = [...layout.matchAll(/\{\{\s*ui\.([a-z_]+)/g)].map((match) => match[1]);
   assert.ok(keys.length > 0);
   for (const key of keys) {
-    assert.match(ui, new RegExp(`^${key}: ".+"$`, 'm'), `data/ui.yml has no ${key}`);
+    // A key holds words, or a group of words for a page's script (app)
+    assert.match(ui, new RegExp(`^${key}:( ".+")?$`, 'm'), `data/ui.yml has no ${key}`);
   }
+});
+
+test('a page with a script of its own names it in its front matter, and the interface file has its words', () => {
+  const ui = read('data/ui.yml');
+  const apps = pages.map((path) => read(path).match(/^odin_app: ([a-z-]+)$/m)?.[1]).filter(Boolean);
+  assert.deepEqual(apps.sort(), ['admin', 'eye-test', 'records']);
+  for (const app of apps) {
+    assert.ok(readdirSync(new URL('js/', kit)).includes(`${app}.js`), `js/${app}.js does not exist`);
+    assert.match(ui, new RegExp(`^${app}:$`, 'm'), `data/ui.yml has no words for ${app}`);
+    assert.match(read(`js/${app}.js`), /^export function start\(/m, `js/${app}.js has no start function`);
+  }
+  // Each such page has one place for its script to fill
+  for (const path of pages.filter((file) => /^odin_app:/m.test(read(file)))) {
+    assert.equal((read(path).match(/\bdata-odin-app\b/g) || []).length, 1, `${path} has no single data-odin-app part`);
+  }
+  // The script starts only once the page's content shows, and only once
+  assert.match(layout, /onReady,/);
+  assert.match(layout, /if \(appStarted\) return;/);
 });
 
 test('every page starts with front matter that names the ODIN layout and its own address', () => {
@@ -131,6 +150,9 @@ test('the page script imports config.js and the odin modules from the site, with
     '{{ site.baseurl }}/assets/js/projects/odin/content.js',
     '{{ site.baseurl }}/assets/js/projects/odin/page.js',
     '{{ site.baseurl }}/assets/js/projects/odin/tone.js',
+    // Only on a page with a script of its own (odin_app in its front matter)
+    '{{ site.baseurl }}/assets/js/projects/odin/client.js',
+    '{{ site.baseurl }}/assets/js/projects/odin/{{ page.odin_app }}.js',
     // Only on an account page: the template's sign out, which its own layout set up
     '{{ site.baseurl }}/assets/js/api/logout.js',
   ]);

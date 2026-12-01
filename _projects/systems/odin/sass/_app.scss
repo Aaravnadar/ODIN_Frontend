@@ -1,0 +1,337 @@
+// The parts the demo, records and admin pages build with a script: the box the demo is played
+// in, figures, charts, tables and messages.
+
+.odin {
+  .odin__app {
+    @include odin-flow($odin-space-block);
+
+    margin: $odin-space-block 0 0;
+  }
+
+  // The line that the demo is not a medical test, above the demo
+  .odin__warning {
+    @include odin-flow($odin-gap-tight);
+
+    margin: 0;
+
+    h2 {
+      font-size: $odin-text-subheading;
+    }
+  }
+
+  // The box the demo is played in. The page does not scroll or select text while a finger moves in it.
+  .odin__arena {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    max-height: 75vh;
+    overflow: hidden;
+    border: $odin-rule-line;
+    border-radius: $odin-radius;
+    background-color: var(--odin-tint);
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+
+    @include odin-narrow {
+      aspect-ratio: 4 / 5;
+    }
+  }
+
+  // A dot in the box, placed by the script at --odin-x and --odin-y
+  .odin__dot {
+    position: absolute;
+    left: var(--odin-x, 50%);
+    top: var(--odin-y, 50%);
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background-color: var(--odin-signal);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .odin__dot--target {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0.375rem solid var(--odin-paper);
+    outline: 2px solid var(--odin-signal);
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .odin__dot--centre {
+    width: 1rem;
+    height: 1rem;
+    background-color: var(--odin-ink);
+    outline: 2px solid var(--odin-ink);
+    outline-offset: 0.5rem;
+  }
+
+  .odin__dot--distractor {
+    background-color: var(--odin-quiet);
+    opacity: 0.6;
+  }
+
+  // What comes next, over the box. The words take the top half and the button sits in the very
+  // middle, where the follow task's dot starts.
+  .odin__arena-panel {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: 1fr auto 1fr;
+    justify-items: center;
+    gap: $odin-gap;
+    padding: $odin-gap;
+    background-color: var(--odin-tint);
+    text-align: center;
+  }
+
+  .odin__arena-words {
+    @include odin-flow($odin-gap-tight);
+
+    align-self: end;
+    max-width: 32rem;
+  }
+
+  .odin__arena-title {
+    font-size: $odin-text-heading;
+  }
+
+  // How long is left, in a corner of the box
+  .odin__arena-hud {
+    position: absolute;
+    left: $odin-gap;
+    top: $odin-gap-tight;
+    color: var(--odin-quiet);
+    font-size: $odin-text-caption;
+    pointer-events: none;
+  }
+
+  .odin__results {
+    @include odin-flow($odin-gap);
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .odin__status {
+    font-weight: 500;
+  }
+
+  .odin__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $odin-gap;
+  }
+
+  // A message in a box: sign in, not allowed, or something failed
+  .odin__notice-box {
+    @include odin-flow($odin-gap);
+
+    padding: $odin-gap;
+    border: $odin-rule-line;
+    border-left: 4px solid var(--odin-signal);
+    border-radius: $odin-radius;
+    background-color: var(--odin-tint);
+  }
+
+  // Figures, as many to a row as fit: a name, the number large, and a line under it
+  .odin__tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: $odin-gap;
+  }
+
+  .odin__tile {
+    display: flex;
+    flex-direction: column;
+    gap: $odin-gap-tight;
+    padding: $odin-gap;
+    border: $odin-rule-line;
+    border-radius: $odin-radius;
+    background-color: var(--odin-tint);
+
+    dt {
+      color: var(--odin-quiet);
+      font-size: $odin-text-caption;
+      font-weight: 500;
+    }
+  }
+
+  .odin__tile-value {
+    @include odin-display-type;
+
+    font-size: $odin-text-figure;
+  }
+
+  .odin__tile-unit {
+    margin-left: 0.15em;
+    color: var(--odin-quiet);
+    font-size: $odin-text-caption;
+  }
+
+  .odin__tile-detail {
+    color: var(--odin-quiet);
+    font-size: $odin-text-caption;
+  }
+
+  // A chart: one series in the accent, with quiet rules and labels
+  .odin__chart {
+    @include odin-flow($odin-gap-tight);
+
+    figcaption {
+      font-weight: 600;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+  }
+
+  .odin__chart-grid {
+    line {
+      stroke: var(--odin-rule);
+      stroke-width: 1;
+    }
+
+    text {
+      fill: var(--odin-quiet);
+      font-size: 12px;
+    }
+  }
+
+  .odin__chart-axis {
+    fill: var(--odin-quiet);
+    font-size: 11px;
+  }
+
+  .odin__chart-line {
+    fill: none;
+    stroke: var(--odin-signal);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+
+  .odin__chart-point {
+    fill: var(--odin-signal);
+    stroke: var(--odin-paper);
+    stroke-width: 2;
+  }
+
+  .odin__chart-bar {
+    fill: var(--odin-signal);
+  }
+
+  // The area a pointer can rest on to show a mark's label, larger than the mark
+  .odin__chart-hit {
+    fill: transparent;
+  }
+
+  .odin__chart-mark {
+    outline: none;
+
+    &:hover .odin__chart-hit,
+    &:focus-visible .odin__chart-hit {
+      fill: var(--odin-rule);
+    }
+  }
+
+  // The chart beside the latest sign-ups, one under the other on a narrow screen
+  .odin__pair {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: $odin-space-block;
+    align-items: start;
+
+    @include odin-narrow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .odin__panel {
+    @include odin-flow($odin-gap);
+
+    padding: $odin-gap;
+    border: $odin-rule-line;
+    border-radius: $odin-radius;
+
+    h2 {
+      font-size: $odin-text-subheading;
+    }
+  }
+
+  .odin__plain-list {
+    @include odin-plain-list;
+
+    li {
+      padding: $odin-gap-tight 0;
+      border-bottom: $odin-rule-line;
+      font-size: $odin-text-caption;
+    }
+  }
+
+  // A table that scrolls sideways on its own when it is wider than the page
+  .odin__table-wrap {
+    overflow-x: auto;
+
+    @include odin-focus-ring;
+  }
+
+  .odin__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: $odin-text-caption;
+
+    caption {
+      padding-bottom: $odin-gap-tight;
+      caption-side: top;
+      font-size: $odin-text-body;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    th,
+    td {
+      padding: $odin-gap-tight $odin-gap;
+      border-bottom: $odin-rule-line;
+      color: var(--odin-ink);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+  }
+
+  .odin__status-cell {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $odin-gap-tight;
+  }
+
+  // An account's runs, folded under their count
+  .odin__runs {
+    summary {
+      color: var(--odin-signal);
+      cursor: pointer;
+
+      @include odin-focus-ring;
+    }
+
+    ul {
+      margin: $odin-gap-tight 0 0;
+      padding-left: 1rem;
+      min-width: 22rem;
+    }
+  }
+}

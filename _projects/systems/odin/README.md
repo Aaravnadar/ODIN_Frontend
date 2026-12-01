@@ -19,10 +19,15 @@ from. This file lists what the kit holds as each part is added.
 | `distribution.json` | Where each source is published. Every destination is an `odin` folder that `.gitignore` covers. |
 | `layouts/site.html` | The whole document of every ODIN page: its own head, header, menu and footer, with no OCS top bar. It loads the OCS stylesheet and the theme script, and no font. The menu is built from the pages the backend lists that have an address in `_config.yml`. The footer carries the notice of the device's regulatory status on every page, and the head takes the tab's icon from the backend. |
 | `pages/` | One file per page. Each names the ODIN layout and its own address. |
-| `data/ui.yml` | The words of the site's own interface: the skip link, the loading line, the error message, the labels of the two menus and the names of the two social networks. Not ODIN's content. |
+| `data/ui.yml` | The words of the site's own interface: the skip link, the loading line, the error message, the labels of the two menus and the names of the two social networks. Under `app`, `eye-test`, `records` and `admin`, the words the three pages with a script of their own build their parts with. Not ODIN's content. |
 | `js/content.js` | Asks the backend for the site basics, the page list, one page and an image's address. |
 | `js/bind.js` | Writes content into markup, by the marks listed below. |
-| `js/page.js` | Shows one page: loads its content, writes it, names the tab and switches the page's state. |
+| `js/page.js` | Shows one page: loads its content, writes it, names the tab and switches the page's state. It also lists the other pages of the menu as `hubs`, which the home page shows as cards, and calls `onReady` each time a page shows. |
+| `js/client.js` | Asks the backend for a signed-in visitor's own data, with the login cookie (the template's `fetchOptions`). Never throws: every answer is `{ status, body }`. |
+| `js/dom.js` | Builds the parts the three scripted pages show (elements, a message box, figures, a table), as text, never HTML. |
+| `js/eye-test.js` | The eye-tracking demo: three pointer tasks (follow, jump, hold) standing in for smooth pursuit, saccades and fixation. Measures each, scores it the same way as the backend and saves the run to `POST /api/odin/assessments`. A visitor who is not signed in keeps the run in `sessionStorage` and is offered to save it after logging in. |
+| `js/records.js` | The signed-in visitor's saved runs from `GET /api/odin/assessments`: figures, a chart of the overall score and a table. |
+| `js/admin.js` | For an Admin, `GET /api/odin/admin`: account and sign-up counts, a chart of sign-ups per day, the latest sign-ups and every account with its runs. An account waiting for verification has an Activate button (`POST /api/user/<uid>/verify`). |
 | `js/tone.js` | Writes `data-odin-tone` (`light` or `dark`) on the html element from the page's real background. The styles use it to turn the black logo white on a dark theme. The backend's `logo_light` is not used: its mark is black, so it is lost on a dark ground. |
 | `sass/` | The kit's styles. `main.scss` imports the partials; `_tokens.scss` holds the sizes, the spaces and the colour aliases. |
 | `tests/` | Node tests. Run `node --test _projects/systems/odin/tests/*.test.mjs` from the repo root. |
@@ -79,9 +84,13 @@ Two choices that differ from other kits, and why:
 
 | Page file | Address | Shows |
 |---|---|---|
-| `pages/home.md` | `/` | The opening (the short line, ODIN's name, the one line, a short line linking to the regulatory notice in the footer, the contact button and the headset photo), the figures as a list with thin rules, and the closing paragraph with a link on to the how it works page. |
-| `pages/how-it-works.md` | `/how-it-works/` | The page title, the explanation with a short line under it linking to the regulatory notice in the footer, beside the backend's picture, and the headset photo beside the features as a list of named facts. |
-| `pages/about.md` | `/about/` | The page title, the page's one line, the lens photo as a band across the page, and the mission's paragraphs. |
+| `pages/home.md` | `/` | The hub: the short line, the question and the line under it, a numbered card for every other page of the menu (its menu words and description, the whole card a link), and the demo singled out with its button and a short line linking to the regulatory notice in the footer. |
+| `pages/how-it-works.md` | `/how-it-works/` | A hub to scroll: the explanation with the line linking to the regulatory notice beside the backend's picture, the figures, the eye movements as cards, the steps of an assessment, the headset photo beside the features, and the closing paragraph with a link on to the demo. |
+| `pages/eye-test.md` | `/eye-test/` | The demo: the page title and line, the not-a-medical-test warning, the demo itself (`odin_app: eye-test`) and the three tasks as steps. |
+| `pages/records.md` | `/records/` | The page title and line, and the visitor's saved runs (`odin_app: records`). |
+| `pages/marketing.md` | `/marketing/` | A hub to scroll, the concept marketing plan: the opening beside the headset photo, who it is for, the message, its pillars, the channels, the funnel from first look to pilot, and the metrics. |
+| `pages/about.md` | `/about/` | The page title, the page's one line, the lens photo as a band across the page, the mission's paragraphs, what the concept site is and what data it keeps. |
+| `pages/admin.md` | `/admin/` | Not in the menu. The page title and line, and the admin data (`odin_app: admin`), which the backend sends only to an Admin. |
 | `pages/not-found.md` | `/404.html` | What a visitor sees at an address the site does not have: the backend's words and a button home. |
 | `pages/contact.md` | `/contact/` | The page title, the line under it, phone, email and address as a list of named facts, and the EvoNexus logo with its link. |
 

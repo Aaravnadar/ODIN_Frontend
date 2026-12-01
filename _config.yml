@@ -29,8 +29,12 @@ odin:
   routes:
     home: "/"
     how_it_works: "/how-it-works/"
+    eye_test: "/eye-test/"
+    records: "/records/"
+    marketing: "/marketing/"
     about: "/about/"
     contact: "/contact/"
+    admin: "/admin/"
     not_found: "/404.html"
   # The template's own account pages, which the ODIN header links to. Their pages, scripts and
   # styles are the template's (the systems/login and systems/profile kits); ODIN adds nothing
