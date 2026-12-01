@@ -41,6 +41,7 @@
     {%- comment -%} The template's own account pages. They are not ODIN's content, so their addresses come from _config.yml and their words from the interface file. {%- endcomment -%}
     <nav aria-label="{{ ui.account_menu | escape }}">
       <ul class="odin__menu">
+        <li><a class="odin__menu-link" href="{{ site.odin.account.preferences | relative_url }}">{{ ui.preferences | escape }}</a></li>
         <li><a class="odin__menu-link" href="{{ site.odin.account.login | relative_url }}">{{ ui.login | escape }}</a></li>
       </ul>
     </nav>

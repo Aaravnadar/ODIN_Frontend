@@ -37,6 +37,7 @@ odin:
   # to them.
   account:
     login: "/login"
+    preferences: "/dashboard"
 
 # ODIN has a Flask backend and no Spring one. With this the template's sign-in asks Flask only.
 spring: false
