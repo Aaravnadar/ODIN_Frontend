@@ -13,10 +13,29 @@ const read = (path) => readFileSync(new URL(path, kit), 'utf8');
 const SITE = ['name', 'tagline', 'phone', 'email', 'address', 'copyright', 'instagram', 'linkedin', 'logo_dark', 'logo_light',
   'icon', 'notice_title', 'notice', 'notice_short'];
 const PAGES = {
-  home: { hero: ['kicker', 'title', 'text', 'action', 'image', 'image_alt'], statistics: ['title', 'text', 'items'], pitch: ['title', 'text'] },
-  how_it_works: { how_it_works: ['text', 'image', 'image_alt'], features: ['image', 'image_alt', 'items'] },
-  about: { mission: ['text', 'image', 'image_alt'] },
+  home: { start: ['kicker', 'title', 'text'], featured: ['kicker', 'title', 'text', 'action'] },
+  how_it_works: {
+    how_it_works: ['text', 'image', 'image_alt'],
+    statistics: ['title', 'text', 'items'],
+    measures: ['title', 'text', 'items'],
+    steps: ['title', 'items'],
+    features: ['image', 'image_alt', 'items'],
+    pitch: ['title', 'text'],
+  },
+  eye_test: { intro: ['text'], tasks: ['title', 'items'], warning: ['title', 'text'] },
+  records: { intro: ['text'] },
+  marketing: {
+    intro: ['kicker', 'title', 'text', 'image', 'image_alt'],
+    audience: ['title', 'items'],
+    message: ['title', 'text'],
+    pillars: ['title', 'items'],
+    channels: ['title', 'items'],
+    funnel: ['title', 'text', 'items'],
+    metrics: ['title', 'items'],
+  },
+  about: { mission: ['text', 'image', 'image_alt'], project: ['title', 'text'], data: ['title', 'items'] },
   contact: { intro: ['text'], phone: ['title'], email: ['title'], address: ['title'], evonexus: ['image', 'image_alt', 'image_link'] },
+  admin: { intro: ['text'] },
   not_found: { message: ['title', 'text', 'action'] },
 };
 const ITEM = ['title', 'text'];
@@ -34,6 +53,7 @@ function contextFor(page) {
     site: record(SITE, 'site'),
     page: record(['name', 'title', 'description', 'tab'], 'page'),
     menu: [record(MENU_ITEM, 'item')],
+    hubs: [record(MENU_ITEM, 'item')],
     // As the page context builds it: only the pages with an address here
     pages: Object.fromEntries(routedNames().map((name) => [name, record(['name', 'title', 'description', 'menu'], `pages.${name}`)])),
     sections,
@@ -103,25 +123,39 @@ function tagWith(file, className) {
   return found[0];
 }
 
-test('the home page\'s button leads to the contact page, with the backend\'s words, and only when both are there', () => {
+test('the home page is a hub: a card for every other page of the menu, each the link to its page', () => {
   const home = read('pages/home.md');
-  assert.match(home, /<p data-odin-if="pages\.contact"><a class="ocs__btn large accent fill"[^>]*>/);
-  const button = tagWith('pages/home.md', 'ocs__btn');
-  assert.match(button, /\bdata-odin-route="pages\.contact\.name"/);
-  assert.match(button, /\bdata-odin-text="sections\.hero\.action"/);
-  assert.match(button, /\bdata-odin-if="sections\.hero\.action"/);
+  assert.match(home, /<ul class="odin__hubs" data-odin-each="hubs">/);
+  assert.match(home, /<a class="odin__hub" data-odin-route="item\.name">/);
+  assert.match(home, /<span class="odin__hub-name" data-odin-text="item\.menu"><\/span>/);
+  // A page without a description still gets its card
+  assert.match(home, /<span class="odin__hub-text" data-odin-if="item\.description" data-odin-text="item\.description"><\/span>/);
 });
 
-test('the home page\'s link on leads to the how it works page with that page\'s menu words, when it has them', () => {
+test('the home page\'s button leads to the demo, with the backend\'s words, and only when both are there', () => {
   const home = read('pages/home.md');
-  const onward = tagWith('pages/home.md', 'odin__onward');
-  assert.match(onward, /\bdata-odin-if="pages\.how_it_works\.menu"/);
-  assert.match(home, /<a data-odin-route="pages\.how_it_works\.name" data-odin-text="pages\.how_it_works\.menu"><\/a>/);
+  assert.match(home, /<section class="odin__feature"[^>]*\bdata-odin-if="pages\.eye_test"/);
+  const button = tagWith('pages/home.md', 'ocs__btn');
+  assert.match(button, /\bdata-odin-route="pages\.eye_test\.name"/);
+  assert.match(button, /\bdata-odin-text="sections\.featured\.action"/);
+  assert.match(button, /\bdata-odin-if="sections\.featured\.action"/);
 });
 
 test('a figure is the name of its fact and what it counts is the fact, so both are read in that order', () => {
-  const home = read('pages/home.md');
-  assert.match(home, /<dt data-odin-text="item\.title"><\/dt>\s*<dd data-odin-text="item\.text"><\/dd>/);
+  const how = read('pages/how-it-works.md');
+  assert.match(how, /<dl class="ocs__facts odin__figures" data-odin-each="sections\.statistics\.items">\s*<template>\s*<div>\s*<dt data-odin-text="item\.title"><\/dt>\s*<dd data-odin-text="item\.text"><\/dd>/);
+});
+
+test('the marketing page shows each part of the plan', () => {
+  const page = read('pages/marketing.md');
+  for (const name of Object.keys(PAGES.marketing)) {
+    assert.match(page, new RegExp(`sections\\.${name}\\.`), `the marketing page does not show ${name}`);
+  }
+});
+
+test('the demo page says it is not a medical test before the demo starts', () => {
+  const page = read('pages/eye-test.md');
+  assert.ok(page.indexOf('sections.warning.text') < page.indexOf('data-odin-app'), 'the warning comes after the demo');
 });
 
 test('a part a section may not have is guarded, so the page shows without it', () => {
@@ -144,7 +178,7 @@ test('the not found page has the backend\'s words and a way home', () => {
 test('the pages that make the product\'s claims point to the regulatory notice right under the claim', () => {
   const pointer = '<p><a href="#odin-notice" data-odin-text="site\\.notice_short"><\\/a><\\/p>';
   const home = read('pages/home.md');
-  assert.match(home, new RegExp(`data-odin-text="sections\\.hero\\.text"><\\/p>\\s*${pointer}`));
+  assert.match(home, new RegExp(`data-odin-text="sections\\.featured\\.text"><\\/p>\\s*${pointer}`));
   const how = read('pages/how-it-works.md');
   assert.match(how, new RegExp(`data-odin-text="sections\\.how_it_works\\.text"><\\/p>\\s*${pointer}`));
   for (const file of ['pages/home.md', 'pages/how-it-works.md']) {

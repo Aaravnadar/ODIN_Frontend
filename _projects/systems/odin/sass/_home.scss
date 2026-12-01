@@ -22,6 +22,11 @@
     overflow-wrap: anywhere;
   }
 
+  // The same opening on another page, whose title is a sentence: a page title's size
+  .odin__opening--page h1 {
+    font-size: $odin-text-title;
+  }
+
   // The short line above the name is the shared ocs__badge. In the stack it keeps its own width
   // instead of stretching, and the stack's gap is its space.
   .ocs__badge {

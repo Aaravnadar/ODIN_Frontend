@@ -15,8 +15,8 @@ export function showState(root, state) {
   for (const part of parts) part.hidden = part.getAttribute('data-odin-state') !== state;
 }
 
-// What the markup's paths read from: the site basics, this page's details, the menu, the pages
-// by name and this page's sections by name. The menu is every page that has menu words and an
+// What the markup's paths read from: the site basics, this page's details, the menu, the other
+// pages of the menu (hubs), the pages by name and this page's sections by name. The menu is every page that has menu words and an
 // address here. `pages` holds every page with an address here, so one page can link to another
 // with the other's own words.
 export function pageContext({ site, pages, page, name, routes }) {
@@ -36,7 +36,9 @@ export function pageContext({ site, pages, page, name, routes }) {
   }
   // The browser tab names the page and then the site, unless the page is named after the site
   const tab = !isText(page.title) || page.title === site.name ? site.name : `${page.title} | ${site.name}`;
-  return { site, page: { name, title: page.title, description: page.description, tab }, menu, pages: byName, sections };
+  // The other pages of the menu, for a page that leads on to them (the home page's hub)
+  const hubs = menu.filter((entry) => !entry.current);
+  return { site, page: { name, title: page.title, description: page.description, tab }, menu, hubs, pages: byName, sections };
 }
 
 // Each page's address on this site: the path _config.yml gives it, after the site's baseurl.
@@ -47,9 +49,10 @@ export function siteRoutes(paths, baseurl) {
 // Loads the page named `name` and shows it in `document`: all of it, or the error block.
 // `content` is createContent's object, `routes` maps each page name to its address, and `titles`
 // gives the tab's words for the loading and error states. `refocus` moves the keyboard to the
-// new state's part, for a load the visitor asked for with the retry button. Resolves to whether
+// new state's part, for a load the visitor asked for with the retry button. `onReady`, when given,
+// is called each time the page is shown. Resolves to whether
 // the page is showing.
-export async function showPage({ document, content, name, routes, titles, report = console.error, refocus = false }) {
+export async function showPage({ document, content, name, routes, titles, report = console.error, refocus = false, onReady }) {
   const root = document.documentElement;
   // Only the newest load may change the page: an older one that finishes late is dropped
   const load = (latestLoad.get(document) ?? 0) + 1;
@@ -73,6 +76,9 @@ export async function showPage({ document, content, name, routes, titles, report
   }
   showState(root, 'ready');
   if (refocus) focusFirst(root, '[data-odin-main]');
+  // A page with a part of its own to start (the demo, the records) starts it once it shows,
+  // whether the first load showed it or a retry did
+  if (onReady) onReady();
   return true;
 }
 

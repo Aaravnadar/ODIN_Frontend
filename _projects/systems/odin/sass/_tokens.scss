@@ -59,6 +59,9 @@ $odin-opening-columns: minmax(0, 5fr) minmax(0, 6fr);
 // The thin line between parts of a page.
 $odin-rule-line: 1px solid var(--odin-rule);
 
+// The rounding of a card, a figure or a box with something in it.
+$odin-radius: 12px;
+
 // The page's column: as wide as the page width, in the middle, with the gutter kept at both
 // sides on a narrow screen. The header, the main part and the footer all sit in it.
 @mixin odin-column {
