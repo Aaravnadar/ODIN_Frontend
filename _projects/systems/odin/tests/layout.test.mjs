@@ -185,6 +185,20 @@ test('the header links to the template\'s login page, by the address _config.yml
   assert.equal(page.match(/^permalink: (\/\S*)$/m)[1], address);
 });
 
+test('the header links to the template\'s preferences page, where a visitor picks a theme', () => {
+  const header = markup(layout).match(/<header\b[\s\S]*?<\/header>/)[0];
+  const account = header.match(/<nav\b[^>]*ui\.account_menu[^>]*>([\s\S]*?)<\/nav>/)[1];
+  assert.match(account, /<a class="odin__menu-link" href="\{\{ site\.odin\.account\.preferences \| relative_url \}\}">\{\{ ui\.preferences \| escape \}\}<\/a>/);
+  const config = readFileSync(new URL('../../../_config.yml', kit), 'utf8');
+  const address = config.match(/^ {2}account:\n(?: {4}.*\n)*? {4}preferences: "(\/[^"]*)"$/m)[1];
+  // The page is the template's own dashboard, which holds its Preferences
+  const page = readFileSync(new URL('../../../navigation/authentication/analytics.md', kit), 'utf8');
+  assert.equal(page.match(/^permalink: (\/\S*)$/m)[1], address);
+  assert.match(page, /^layout: dashboard-v2$/m);
+  // ODIN's own pages read the theme that page saves
+  assert.match(layout, /<script src="\{\{ '\/assets\/js\/user-preferences\.js' \| relative_url \}\}"><\/script>/);
+});
+
 test('the footer shows the tagline, the copyright line and a link for each network the backend has', () => {
   const footer = markup(layout).match(/<footer\b[\s\S]*?<\/footer>/)[0];
   assert.match(footer, /data-odin-text="site\.tagline"/);
