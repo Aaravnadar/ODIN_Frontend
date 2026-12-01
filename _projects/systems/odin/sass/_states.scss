@@ -2,9 +2,11 @@
 // are the interface's own (data/ui.yml).
 
 .odin {
-  // The markup stacks a message's lines with the shared ocs__stack.
-  .odin__status {
+  // The messages use the shared ocs__loading, which centres them in the page, and stack their
+  // lines with the shared ocs__stack. Here they keep a reading width and a section's space.
+  .ocs__loading {
     max-width: 34rem;
+    margin: 0 auto;
     padding: $odin-space-section 0;
 
     // A message about the page, not the page's title

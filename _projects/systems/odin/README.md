@@ -87,19 +87,21 @@ Two choices that differ from other kits, and why:
 
 Pages use the shared OCS pieces where one does the job: `ocs__stack` for things one under
 another (a page's title and the line under it, running text, the home page's opening words, the
-loading and error messages), `ocs__split` for two things side by side, `ocs__lead` and
-`ocs__btn`. `sass/_content.scss` adjusts `ocs__split` for these pages: each side keeps its own
-height, and a split after another keeps a section's space above it.
+loading and error messages), `ocs__split` for two things side by side, `ocs__lead`, `ocs__btn`,
+`ocs__badge` (the short line above ODIN's name), `ocs__image-frame` (a photo), `ocs__facts`
+(named facts, one `div` with a `dt` and a `dd` to each), `ocs__callout` (the regulatory notice)
+and `ocs__loading` (the loading, error and no JavaScript messages). The kit's SCSS adjusts some of
+them for these pages, always under `.odin`: each side of a split keeps its own height, facts are
+one to a row with a thin rule between them instead of cards three across, and the notice is at
+the page's text size and colour.
 
 The kit's own parts, for what OCS has no piece for, are in `sass/_content.scss`:
-`odin__page-head` (the space around a page's title), `odin__photo` (a photo; `odin__photo--wide`
-is a band across the page), `odin__prose` (the width and space of running text), `odin__facts`
-with `odin__fact` rows (named facts with a thin rule between them) and `odin__partner` with
-`odin__partner-logo` (another organisation's logo and its link). Also there:
-`odin__facts--figures` (numbers as the named facts, set large), `odin__section` (a part of a page
-with its own heading), `odin__onward` (the link on to the next page) and `odin__aside` (a line
-that belongs to what is above it). The home page's own parts are in `sass/_home.scss`:
-`odin__opening` and `odin__overline`.
+`odin__page-head` (the space around a page's title), `odin__band` (a photo as a band across the
+page), `odin__figures` (with `ocs__facts`: numbers as the named facts, set large), `odin__prose`
+(the width and space of running text), `odin__partner` with `odin__partner-logo` (another
+organisation's logo and its link), `odin__section` (a part of a page with its own heading),
+`odin__onward` (the link on to the next page) and `odin__aside` (a line that belongs to what is
+above it). The home page's own part is `odin__opening`, in `sass/_home.scss`.
 
 ## Styles
 

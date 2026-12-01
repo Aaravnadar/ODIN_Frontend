@@ -94,7 +94,7 @@ test('the layout holds the three states, all hidden until a script shows one', (
   for (const tag of tags) assert.match(tag, /\shidden[\s>]/, `the ${state(tag)} part is not hidden to start with`);
   assert.match(tags[1], /\brole="status"/);
   assert.match(tags[2], /\brole="alert"/);
-  assert.match(layout, /<noscript>\s*<p class="odin__status">\{\{ ui\.noscript \| escape \}\}<\/p>\s*<\/noscript>/);
+  assert.match(layout, /<noscript>\s*<p class="ocs__loading">\{\{ ui\.noscript \| escape \}\}<\/p>\s*<\/noscript>/);
   // The page's own content sits in the ready part, so none of it shows until the backend answers
   assert.match(markup(layout), /data-odin-state="ready" hidden>\s*\{\{ content \}\}\s*<\/div>/);
   const retry = markup(layout).match(/<button\b[^>]*\bdata-odin-retry[^>]*>/)[0];
@@ -245,9 +245,9 @@ test('every image in the layout and the pages gets its description from the back
 
 test('the footer carries the regulatory notice on every page, and a site without one shows the error', () => {
   const footer = markup(layout).match(/<footer\b[\s\S]*?<\/footer>/)[0];
-  const notice = footer.match(/<div class="odin__notice"[^>]*>[\s\S]*?<\/div>/)[0];
+  const notice = footer.match(/<div class="ocs__callout"[^>]*>[\s\S]*?<\/div>/)[0];
   // The pages' short line links to it by this id
-  assert.match(notice, /^<div class="odin__notice" id="odin-notice">/);
+  assert.match(notice, /^<div class="ocs__callout" id="odin-notice">/);
   assert.match(notice, /<p data-odin-text="site\.notice"><\/p>/);
   assert.match(notice, /<h2 data-odin-if="site\.notice_title" data-odin-text="site\.notice_title"><\/h2>/);
   // No guard on the notice itself: content without it is content the pages must not be shown with

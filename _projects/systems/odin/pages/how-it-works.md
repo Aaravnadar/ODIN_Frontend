@@ -14,16 +14,16 @@ permalink: /how-it-works/
     <p><a href="#odin-notice" data-odin-text="site.notice_short"></a></p>
   </div>
   <figure>
-    <img class="odin__photo" data-odin-src="sections.how_it_works.image" data-odin-alt="sections.how_it_works.image_alt">
+    <img class="ocs__image-frame" data-odin-src="sections.how_it_works.image" data-odin-alt="sections.how_it_works.image_alt">
   </figure>
 </div>
 <div class="ocs__split">
   <figure>
-    <img class="odin__photo" data-odin-src="sections.features.image" data-odin-alt="sections.features.image_alt">
+    <img class="ocs__image-frame" data-odin-src="sections.features.image" data-odin-alt="sections.features.image_alt">
   </figure>
-  <dl class="odin__facts" data-odin-each="sections.features.items">
+  <dl class="ocs__facts" data-odin-each="sections.features.items">
     <template>
-      <div class="odin__fact">
+      <div>
         <dt data-odin-text="item.title"></dt>
         <dd data-odin-text="item.text"></dd>
       </div>
