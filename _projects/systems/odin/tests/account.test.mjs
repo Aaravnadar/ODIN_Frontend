@@ -50,8 +50,9 @@ test('a visitor who is not signed in, or a backend that cannot be reached, keeps
 });
 
 test('the admin link shows for an Admin account and for no one else', async () => {
-  const shownFor = async (answer) => {
+  const shownFor = async (answer, { shownBefore = false } = {}) => {
     const parts = header();
+    if (shownBefore) parts.admin.hidden = false;
     await showAccount({ root: parts.root, client: client(answer), location: at('/ODIN_Frontend/') });
     return !parts.admin.hidden;
   };
@@ -62,6 +63,11 @@ test('the admin link shows for an Admin account and for no one else', async () =
   assert.equal(await shownFor({ status: 200, body: { uid: 'hop', name: 'Grace Hopper', is_admin: 'true' } }), false);
   assert.equal(await shownFor({ status: 401, body: { message: 'no token' } }), false);
   assert.equal(await shownFor({ status: 0, body: null }), false);
+  // An answer that names no account is no account, whatever else it says
+  assert.equal(await shownFor({ status: 200, body: { is_admin: true } }), false);
+  // A link left showing is hidden again: the script sets it both ways, not only to shown
+  assert.equal(await shownFor({ status: 401, body: null }, { shownBefore: true }), false);
+  assert.equal(await shownFor({ status: 200, body: { uid: 'hop', name: 'Grace Hopper', is_admin: false } }, { shownBefore: true }), false);
 });
 
 test('the login link brings the visitor back to the page it was clicked on', async () => {

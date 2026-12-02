@@ -59,7 +59,7 @@
     <nav aria-label="{{ ui.account_menu | escape }}">
       <ul class="odin__menu">
         <li><a class="odin__menu-link" href="{{ site.odin.account.preferences | relative_url }}"{% if page.permalink == site.odin.account.preferences %} aria-current="page"{% endif %}>{{ ui.preferences | escape }}</a></li>
-        {%- comment -%} The login link until the backend says who is signed in (js/account.js), then that account's name, whose menu leads to its records and to signing out. {%- endcomment %}
+        {%- comment -%} The login link until the backend says who is signed in (js/account.js), then that account's name, whose menu leads to its records, to the admin page for an Admin, and to signing out. {%- endcomment %}
         <li data-account="signed-out"><a class="odin__menu-link" href="{{ site.odin.account.login | relative_url }}"{% if page.permalink == site.odin.account.login %} aria-current="page"{% endif %} data-account-login>{{ ui.login | escape }}</a></li>
         <li data-account="signed-in" hidden>
           <details class="odin__account-menu" data-account-menu>

@@ -24,7 +24,7 @@ from. This file lists what the kit holds as each part is added.
 | `js/bind.js` | Writes content into markup, by the marks listed below. |
 | `js/page.js` | Shows one page: loads its content, writes it, names the tab and switches the page's state. It also lists the other pages of the menu as `hubs`, which the home page shows as cards, and calls `onReady` each time a page shows. |
 | `js/client.js` | Asks the backend for a signed-in visitor's own data, with the login cookie (the template's `fetchOptions`). Never throws: every answer is `{ status, body }`. |
-| `js/account.js` | The header's account part on every page. Asks `GET /api/id` who is signed in and shows that account's name, whose menu leads to Profile (the account's records page) and logs out (`DELETE /api/authenticate`, then the same page again). Signed out, it shows the Login link, which carries the current page as `returnTo` so logging in comes back to it. |
+| `js/account.js` | The header's account part on every page. Asks `GET /api/id` who is signed in and shows that account's name, whose menu leads to Profile (the account's records page), to Admin (the admin page, shown only when the answer has `is_admin` true) and logs out (`DELETE /api/authenticate`, then the same page again). Signed out, it shows the Login link, which carries the current page as `returnTo` so logging in comes back to it. |
 | `js/dom.js` | Builds the parts the three scripted pages show (elements, a message box, figures, a table), as text, never HTML. |
 | `js/eye-test.js` | The eye-tracking demo: three pointer tasks (follow, jump, hold) standing in for smooth pursuit, saccades and fixation. Measures each, scores it the same way as the backend and saves the run to `POST /api/odin/assessments`. A visitor who is not signed in keeps the run in `sessionStorage` and is offered to save it after logging in. |
 | `js/records.js` | The signed-in visitor's saved runs from `GET /api/odin/assessments`: figures, a chart of the overall score and a table. |
@@ -91,7 +91,7 @@ Two choices that differ from other kits, and why:
 | `pages/records.md` | `/records/` | The page title and line, and the visitor's saved runs (`odin_app: records`). |
 | `pages/marketing.md` | `/marketing/` | A hub to scroll, the concept marketing plan: the opening beside the headset photo, who it is for, the message, its pillars, the channels, the funnel from first look to pilot, and the metrics. |
 | `pages/about.md` | `/about/` | The page title, the page's one line, the lens photo as a band across the page, the mission's paragraphs, what the concept site is and what data it keeps. |
-| `pages/admin.md` | `/admin/` | Not in the menu. The page title and line, and the admin data (`odin_app: admin`), which the backend sends only to an Admin. |
+| `pages/admin.md` | `/admin/` | Not in the site menu: an Admin reaches it from the account menu. The page title and line, and the admin data (`odin_app: admin`), which the backend sends only to an Admin. |
 | `pages/not-found.md` | `/404.html` | What a visitor sees at an address the site does not have: the backend's words and a button home. |
 | `pages/contact.md` | `/contact/` | The page title, the line under it, phone, email and address as a list of named facts, and the EvoNexus logo with its link. |
 
