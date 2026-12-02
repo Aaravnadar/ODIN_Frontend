@@ -68,9 +68,12 @@ test('a template page that would take an ODIN page\'s address stays out of the b
 test('no template page under navigation takes an ODIN page\'s address, with or without its last slash', () => {
   const routes = config.match(/^ {2}routes:\n((?: {4}.*\n)+)/m);
   assert.ok(routes, '_config.yml has no odin.routes');
-  const bare = (address) => address.replace(/\/$/, '');
+  // One address however it is written: /admin, /admin/, /admin.html and /admin/index.html are
+  // the same page to a visitor. /404.html is the one route that is a file name itself.
+  const bare = (address) => (address === '/404.html' ? address : address.replace(/(\/index)?\.html$/, '').replace(/\/$/, ''));
+  const lines = routes[1].split('\n').filter((line) => line.trim() !== '' && !line.trim().startsWith('#'));
   const taken = [...routes[1].matchAll(/^ {4}\w+: "([^"]+)"$/gm)].map((line) => bare(line[1]));
-  assert.ok(taken.includes('/admin'), 'the routes were not read');
+  assert.equal(taken.length, lines.length, 'odin.routes has a line this test cannot read');
   // navigation/projects holds what the kits publish, ODIN's own pages among them
   const walk = (folder) => readdirSync(new URL(`${folder}/`, root), { withFileTypes: true }).flatMap((entry) => {
     const path = `${folder}/${entry.name}`;
@@ -78,7 +81,7 @@ test('no template page under navigation takes an ODIN page\'s address, with or w
     return /\.(md|html)$/.test(entry.name) ? [path] : [];
   });
   for (const path of walk('navigation')) {
-    const address = readFileSync(new URL(path, root), 'utf8').match(/^permalink: (\S+)\s*$/m)?.[1];
+    const address = readFileSync(new URL(path, root), 'utf8').match(/^permalink:\s*["']?([^\s"'#]+)["']?\s*(?:#.*)?$/m)?.[1];
     if (address === undefined || !taken.includes(bare(address))) continue;
     assert.ok(leftOut(path), `${path} is built at ${address}, an ODIN page's address`);
   }
