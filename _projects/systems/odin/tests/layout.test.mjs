@@ -245,6 +245,8 @@ test('the header links to the template\'s preferences page, where a visitor pick
 test('the footer shows the tagline, the copyright line and a link for each network the backend has', () => {
   const footer = markup(layout).match(/<footer\b[\s\S]*?<\/footer>/)[0];
   assert.match(footer, /data-odin-text="site\.tagline"/);
+  // Under the tagline, the note that this is a student project, from the interface file
+  assert.match(footer, /<p class="odin__footer-note">\{\{ ui\.student_note \| escape \}\}<\/p>/);
   assert.match(footer, /data-odin-text="site\.copyright"/);
   for (const network of ['instagram', 'linkedin']) {
     assert.match(footer, new RegExp(`<li data-odin-if="site\\.${network}"><a data-odin-href="site\\.${network}">\\{\\{ ui\\.${network} \\| escape \\}\\}</a></li>`));

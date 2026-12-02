@@ -99,7 +99,11 @@
     </noscript>
   </main>
   <footer class="odin__footer" data-odin-state="ready" hidden>
-    <p data-odin-text="site.tagline"></p>
+    {%- comment -%} The tagline, and under it a short note that this site is a student project, not ODIN's own. The note is the interface's words: it is about this site, not about ODIN. {%- endcomment %}
+    <div class="odin__footer-about">
+      <p data-odin-text="site.tagline"></p>
+      <p class="odin__footer-note">{{ ui.student_note | escape }}</p>
+    </div>
     <nav class="odin__footer-nav" aria-label="{{ ui.footer_menu | escape }}">
       <ul class="odin__footer-links" data-odin-if="menu" data-odin-each="menu">
         <template>
