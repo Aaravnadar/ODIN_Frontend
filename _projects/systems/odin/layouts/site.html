@@ -204,5 +204,8 @@
     window.handleLogout = handleLogout;
   </script>
   {%- endif %}
+  {%- unless page.odin_app == 'eye-test' %}
+  <script type="module" src="{{ '/assets/js/projects/odin/santa.js' | relative_url }}"></script>
+  {%- endunless %}
 </body>
 </html>

@@ -118,3 +118,14 @@
     translate: 0 -3px;
   }
 }
+
+.odin__cursor-santa {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 32px;
+  height: 32px;
+  z-index: 1000;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
