@@ -21,6 +21,9 @@ $odin-text-caption: 0.875rem;
 $odin-page-width: 72rem;
 $odin-line-width: 40rem;
 $odin-gutter: clamp(1.25rem, 4vw, 3rem);
+// The header's bar is wider than the page's column, so the logo, the menu and the account links
+// fit on one row.
+$odin-header-width: 84rem;
 
 // Small gaps come from the shared OCS scale (open-coding/mixins/_variables.scss).
 $odin-gap-tight: $spacing-xxs;
@@ -58,6 +61,9 @@ $odin-opening-columns: minmax(0, 5fr) minmax(0, 6fr);
 
 // The thin line between parts of a page.
 $odin-rule-line: 1px solid var(--odin-rule);
+
+// The rounding of a card, a figure or a box with something in it.
+$odin-radius: 12px;
 
 // The page's column: as wide as the page width, in the middle, with the gutter kept at both
 // sides on a narrow screen. The header, the main part and the footer all sit in it.

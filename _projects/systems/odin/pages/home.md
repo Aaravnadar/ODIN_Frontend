@@ -5,33 +5,30 @@ permalink: /
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable -->
-<div class="odin__opening">
-  <div class="ocs__stack">
-    <p class="ocs__badge" data-odin-if="sections.hero.kicker" data-odin-text="sections.hero.kicker"></p>
-    <h1 data-odin-text="sections.hero.title"></h1>
-    <p class="ocs__lead" data-odin-text="sections.hero.text"></p>
-    <p><a href="#odin-notice" data-odin-text="site.notice_short"></a></p>
-    <p data-odin-if="pages.contact"><a class="ocs__btn large accent fill" data-odin-if="sections.hero.action" data-odin-route="pages.contact.name" data-odin-text="sections.hero.action"></a></p>
-  </div>
-  <figure>
-    <img class="ocs__image-frame" data-odin-src="sections.hero.image" data-odin-alt="sections.hero.image_alt">
-  </figure>
+<div class="ocs__stack odin__hub-head">
+  <h1 data-odin-text="sections.start.title"></h1>
+  <p class="ocs__lead" data-odin-text="sections.start.text"></p>
 </div>
-<section class="odin__section" aria-labelledby="odin-figures">
-  <h2 id="odin-figures" data-odin-text="sections.statistics.title"></h2>
-  <dl class="ocs__facts odin__figures" data-odin-each="sections.statistics.items">
+<nav aria-labelledby="odin-hubs-title">
+  <h2 class="odin__visually-hidden" id="odin-hubs-title" data-odin-text="sections.start.title"></h2>
+  <ul class="odin__hubs" data-odin-each="hubs">
     <template>
-      <div>
-        <dt data-odin-text="item.title"></dt>
-        <dd data-odin-text="item.text"></dd>
-      </div>
+      <li>
+        <a class="odin__hub" data-odin-route="item.name">
+          <span class="odin__hub-name" data-odin-text="item.menu"></span>
+          <span class="odin__hub-text" data-odin-if="item.description" data-odin-text="item.description"></span>
+        </a>
+      </li>
     </template>
-  </dl>
-  <p class="odin__aside" data-odin-if="sections.statistics.text" data-odin-text="sections.statistics.text"></p>
-</section>
-<section class="odin__section" aria-labelledby="odin-closing">
-  <h2 id="odin-closing" data-odin-text="sections.pitch.title"></h2>
-  <div class="ocs__stack odin__prose" data-odin-paragraphs="sections.pitch.text"></div>
-  <p class="odin__onward" data-odin-if="pages.how_it_works.menu"><a data-odin-route="pages.how_it_works.name" data-odin-text="pages.how_it_works.menu"></a></p>
+  </ul>
+</nav>
+<section class="odin__feature" aria-labelledby="odin-featured" data-odin-if="pages.eye_test">
+  <div class="ocs__stack">
+    <p class="odin__kicker" data-odin-if="sections.featured.kicker" data-odin-text="sections.featured.kicker"></p>
+    <h2 id="odin-featured" data-odin-text="sections.featured.title"></h2>
+    <p data-odin-text="sections.featured.text"></p>
+    <p><a href="#odin-notice" data-odin-text="site.notice_short"></a></p>
+  </div>
+  <p><a class="ocs__btn large accent fill" data-odin-if="sections.featured.action" data-odin-route="pages.eye_test.name" data-odin-text="sections.featured.action"></a></p>
 </section>
 <!-- markdownlint-restore -->

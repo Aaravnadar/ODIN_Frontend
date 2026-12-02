@@ -59,7 +59,17 @@
     <nav aria-label="{{ ui.account_menu | escape }}">
       <ul class="odin__menu">
         <li><a class="odin__menu-link" href="{{ site.odin.account.preferences | relative_url }}"{% if page.permalink == site.odin.account.preferences %} aria-current="page"{% endif %}>{{ ui.preferences | escape }}</a></li>
-        <li><a class="odin__menu-link" href="{{ site.odin.account.login | relative_url }}"{% if page.permalink == site.odin.account.login %} aria-current="page"{% endif %}>{{ ui.login | escape }}</a></li>
+        {%- comment -%} The login link until the backend says who is signed in (js/account.js), then that account's name, whose menu leads to its records and to signing out. {%- endcomment %}
+        <li data-account="signed-out"><a class="odin__menu-link" href="{{ site.odin.account.login | relative_url }}"{% if page.permalink == site.odin.account.login %} aria-current="page"{% endif %} data-account-login>{{ ui.login | escape }}</a></li>
+        <li data-account="signed-in" hidden>
+          <details class="odin__account-menu" data-account-menu>
+            <summary class="odin__menu-link odin__account-name" data-account-name></summary>
+            <ul class="odin__account-list">
+              <li><a href="{{ site.odin.routes.records | relative_url }}">{{ ui.profile | escape }}</a></li>
+              <li><button type="button" data-account-logout>{{ ui.logout | escape }}</button></li>
+            </ul>
+          </details>
+        </li>
       </ul>
     </nav>
   </header>
@@ -89,7 +99,11 @@
     </noscript>
   </main>
   <footer class="odin__footer" data-odin-state="ready" hidden>
-    <p data-odin-text="site.tagline"></p>
+    {%- comment -%} The tagline, and under it a short note that this site is a student project, not ODIN's own. The note is the interface's words: it is about this site, not about ODIN. {%- endcomment %}
+    <div class="odin__footer-about">
+      <p data-odin-text="site.tagline"></p>
+      <p class="odin__footer-note">{{ ui.student_note | escape }}</p>
+    </div>
     <nav class="odin__footer-nav" aria-label="{{ ui.footer_menu | escape }}">
       <ul class="odin__footer-links" data-odin-if="menu" data-odin-each="menu">
         <template>
@@ -129,19 +143,50 @@
   <script type="module">
     // Jekyll fills in the baseurl, this page's name and the interface's words. The odin modules
     // are handed the backend's address, so they never import config.js themselves.
-    import { pythonURI } from '{{ site.baseurl }}/assets/js/api/config.js';
+    import { fetchOptions, pythonURI } from '{{ site.baseurl }}/assets/js/api/config.js';
     import { createContent } from '{{ site.baseurl }}/assets/js/projects/odin/content.js';
     import { siteRoutes, startPage } from '{{ site.baseurl }}/assets/js/projects/odin/page.js';
     import { watchTone } from '{{ site.baseurl }}/assets/js/projects/odin/tone.js';
+    import { createClient } from '{{ site.baseurl }}/assets/js/projects/odin/client.js';
+    import { closeOnOutside, showAccount } from '{{ site.baseurl }}/assets/js/projects/odin/account.js';
+    {%- if page.odin_app %}
+    // A page with a part of its own (the demo, the records, the admin page) names its script in
+    // its front matter as odin_app. It starts once the page's content shows.
+    import { start as startApp } from '{{ site.baseurl }}/assets/js/projects/odin/{{ page.odin_app }}.js';
+    {%- endif %}
 
     watchTone(document.documentElement, { styleOf: getComputedStyle, Observer: MutationObserver });
+
+    const routes = siteRoutes({{ site.odin.routes | jsonify }}, {{ site.baseurl | jsonify }});
+    const client = createClient({ baseUrl: pythonURI, fetchOptions });
+
+    // The header shows who is signed in, so a visitor sent back here after logging in sees it worked
+    showAccount({ root: document.querySelector('.odin__header'), client, location: window.location });
+    closeOnOutside(document);
+    {%- if page.odin_app %}
+    let appStarted = false;
+    const onReady = () => {
+      if (appStarted) return;
+      appStarted = true;
+      startApp({
+        document,
+        mount: document.querySelector('[data-odin-app]'),
+        client,
+        words: { common: {{ ui.app | jsonify }}, page: {{ ui[page.odin_app] | jsonify }} },
+        routes: { ...routes, login: {{ site.odin.account.login | relative_url | jsonify }} },
+      });
+    };
+    {%- endif %}
 
     const shown = startPage({
       document,
       content: createContent({ baseUrl: pythonURI }),
       name: {{ page_name | jsonify }},
-      routes: siteRoutes({{ site.odin.routes | jsonify }}, {{ site.baseurl | jsonify }}),
+      routes,
       titles: { loading: {{ ui.loading | jsonify }}, error: {{ ui.error_title | jsonify }} },
+      {%- if page.odin_app %}
+      onReady,
+      {%- endif %}
     });
     {%- if account_page %}
     // An account page is named in the tab before the site's name, as ODIN's own pages are

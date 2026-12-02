@@ -64,6 +64,23 @@ test('the menu is the pages that have menu words and an address here, in the bac
   assert.deepEqual(context.menu.map((entry) => [entry.name, entry.menu, entry.current]), [['home', 'Home', false], ['about', 'About', true]]);
 });
 
+test('the hubs are the menu without the page being shown, for the home page\'s cards', () => {
+  const home = pageContext({ site: SITE, pages: PAGES, page: HOME, name: 'home', routes: ROUTES });
+  assert.deepEqual(home.hubs.map((entry) => entry.name), ['about']);
+  const about = pageContext({ site: SITE, pages: PAGES, page: HOME, name: 'about', routes: ROUTES });
+  assert.deepEqual(about.hubs.map((entry) => entry.name), ['home']);
+});
+
+test('onReady is called each time the page shows, and not when it fails', async () => {
+  const { document } = page();
+  let calls = 0;
+  const onReady = () => { calls += 1; };
+  await showPage({ document, content: contentOf({ site: new Error('down') }), name: 'home', routes: ROUTES, titles: TITLES, report: () => {}, onReady });
+  assert.equal(calls, 0);
+  await showPage({ document, content: contentOf(), name: 'home', routes: ROUTES, titles: TITLES, onReady });
+  assert.equal(calls, 1);
+});
+
 test('pages are read by name, and only those with an address here', () => {
   const context = pageContext({ site: SITE, pages: PAGES, page: HOME, name: 'home', routes: ROUTES });
   assert.deepEqual(Object.keys(context.pages), ['home', 'about', 'terms']);
