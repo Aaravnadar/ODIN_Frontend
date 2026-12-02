@@ -174,3 +174,33 @@
     font-size: $odin-text-heading;
   }
 }
+
+.odin {
+  .ocs__split.odin__about-intro {
+    align-items: center;
+    padding: $odin-space-section 0;
+
+    .odin__prose {
+      padding-top: 0;
+    }
+
+    img {
+      aspect-ratio: $odin-shape-photo;
+      object-fit: cover;
+    }
+  }
+
+  .ocs__facts.odin__about-facts {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: $odin-space-block;
+    border-bottom: 0;
+
+    > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    dd {
+      font-size: $odin-text-body;
+    }
+  }
+}
