@@ -11,20 +11,20 @@ permalink: /
 </div>
 <nav aria-labelledby="odin-hubs-title">
   <h2 class="odin__visually-hidden" id="odin-hubs-title" data-odin-text="sections.start.title"></h2>
-  <ul class="odin__hubs" data-odin-each="hubs">
+  <ul class="ocs__hub-grid" data-odin-each="hubs">
     <template>
       <li>
-        <a class="odin__hub" data-odin-route="item.name">
-          <span class="odin__hub-name" data-odin-text="item.menu"></span>
-          <span class="odin__hub-text" data-odin-if="item.description" data-odin-text="item.description"></span>
+        <a class="ocs__hub-card" data-odin-route="item.name">
+          <span class="ocs__hub-card-title" data-odin-text="item.menu"></span>
+          <span class="ocs__text" data-odin-if="item.description" data-odin-text="item.description"></span>
         </a>
       </li>
     </template>
   </ul>
 </nav>
-<section class="odin__feature" aria-labelledby="odin-featured" data-odin-if="pages.eye_test">
+<section class="ocs__card odin__feature" aria-labelledby="odin-featured" data-odin-if="pages.eye_test">
   <div class="ocs__stack">
-    <p class="odin__kicker" data-odin-if="sections.featured.kicker" data-odin-text="sections.featured.kicker"></p>
+    <p class="ocs__badge" data-odin-if="sections.featured.kicker" data-odin-text="sections.featured.kicker"></p>
     <h2 id="odin-featured" data-odin-text="sections.featured.title"></h2>
     <p data-odin-text="sections.featured.text"></p>
     <p><a href="#odin-notice" data-odin-text="site.notice_short"></a></p>

@@ -25,6 +25,6 @@ odin_app: eye-test
       </li>
     </template>
   </ol>
-  <p class="odin__onward" data-odin-if="pages.how_it_works.menu"><a data-odin-route="pages.how_it_works.name" data-odin-text="pages.how_it_works.menu"></a></p>
+  <p class="ocs__links" data-odin-if="pages.how_it_works.menu"><a class="ocs__btn" data-odin-route="pages.how_it_works.name" data-odin-text="pages.how_it_works.menu"></a></p>
 </section>
 <!-- markdownlint-restore -->

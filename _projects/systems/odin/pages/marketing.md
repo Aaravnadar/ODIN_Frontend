@@ -17,9 +17,9 @@ permalink: /marketing/
 </div>
 <section class="odin__section" aria-labelledby="odin-audience">
   <h2 id="odin-audience" data-odin-text="sections.audience.title"></h2>
-  <ul class="odin__cards" data-odin-each="sections.audience.items">
+  <ul class="ocs__entity-list" data-odin-each="sections.audience.items">
     <template>
-      <li class="odin__card">
+      <li>
         <h3 data-odin-text="item.title"></h3>
         <p data-odin-text="item.text"></p>
       </li>
@@ -43,9 +43,9 @@ permalink: /marketing/
 </section>
 <section class="odin__section" aria-labelledby="odin-channels">
   <h2 id="odin-channels" data-odin-text="sections.channels.title"></h2>
-  <ul class="odin__cards" data-odin-each="sections.channels.items">
+  <ul class="ocs__entity-list" data-odin-each="sections.channels.items">
     <template>
-      <li class="odin__card">
+      <li>
         <h3 data-odin-text="item.title"></h3>
         <p data-odin-text="item.text"></p>
       </li>
@@ -74,6 +74,6 @@ permalink: /marketing/
       </div>
     </template>
   </dl>
-  <p class="odin__onward" data-odin-if="pages.contact.menu"><a data-odin-route="pages.contact.name" data-odin-text="pages.contact.menu"></a></p>
+  <p class="ocs__links" data-odin-if="pages.contact.menu"><a class="ocs__btn" data-odin-route="pages.contact.name" data-odin-text="pages.contact.menu"></a></p>
 </section>
 <!-- markdownlint-restore -->

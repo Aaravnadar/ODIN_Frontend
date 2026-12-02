@@ -50,7 +50,7 @@ export function when(iso, locale) {
 // a page the visitor may not see, or a request that failed. `action` is { label, href } for a
 // link or { label, onClick } for a button.
 export function messageBox(document, text, action) {
-  const box = h(document, 'div', { class: 'odin__notice-box', role: 'status' }, h(document, 'p', {}, text));
+  const box = h(document, 'div', { class: 'ocs__callout', role: 'status' }, h(document, 'p', {}, text));
   if (action?.href) {
     box.append(h(document, 'p', {}, h(document, 'a', { class: 'ocs__btn medium accent fill', href: action.href }, action.label)));
   } else if (action?.onClick) {
@@ -63,15 +63,15 @@ export function messageBox(document, text, action) {
 
 // A row of figures, each a name and its value: { label, value }.
 export function tiles(document, figures) {
-  return h(document, 'dl', { class: 'odin__tiles' },
-    figures.map(({ label, value }) => h(document, 'div', { class: 'odin__tile' },
-      h(document, 'dt', {}, label), h(document, 'dd', {}, h(document, 'span', { class: 'odin__tile-value' }, value)))));
+  return h(document, 'dl', { class: 'ocs__stats' },
+    figures.map(({ label, value }) => h(document, 'div', { class: 'ocs__stat' },
+      h(document, 'dt', { class: 'ocs__stat-label' }, label), h(document, 'dd', {}, h(document, 'span', { class: 'ocs__stat-value' }, value)))));
 }
 
 // A table with a caption, its column headings and its rows, each row a list of cells.
 export function table(document, caption, headings, rows) {
-  return h(document, 'div', { class: 'odin__table-wrap', tabindex: '0', role: 'region', 'aria-label': caption },
-    h(document, 'table', { class: 'odin__table' },
+  return h(document, 'div', { class: 'ocs__table-wrap', tabindex: '0', role: 'region', 'aria-label': caption },
+    h(document, 'table', { class: 'ocs__table' },
       h(document, 'caption', {}, caption),
       h(document, 'thead', {}, h(document, 'tr', {}, headings.map((heading) => h(document, 'th', { scope: 'col' }, heading)))),
       h(document, 'tbody', {}, rows.map((cells) => h(document, 'tr', {}, cells.map((cell) => h(document, 'td', {}, cell)))))));

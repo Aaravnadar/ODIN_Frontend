@@ -97,14 +97,14 @@ export function start({ document, mount, client, words, routes, storage = global
   const target = make('button', { class: 'odin__dot odin__dot--target', type: 'button', hidden: true, 'aria-label': say.jump_title });
   const panelTitle = make('h2', { class: 'odin__arena-title' });
   const panelText = make('p');
-  const panelStep = make('p', { class: 'odin__kicker' });
+  const panelStep = make('p', { class: 'ocs__badge' });
   const panelButton = make('button', { class: 'ocs__btn large accent fill', type: 'button' });
   // The button sits in the very middle of the box, so the follow task's dot starts under the pointer
   const panel = make('div', { class: 'odin__arena-panel' },
     make('div', { class: 'odin__arena-words' }, panelStep, panelTitle, panelText), panelButton);
   const arena = make('div', { class: 'odin__arena', role: 'region', 'aria-label': say.arena_label },
     dot, centre, distractor, target, panel, hud);
-  const pending = make('div', { class: 'odin__notice-box', hidden: true });
+  const pending = make('div', { class: 'ocs__callout', hidden: true });
   const results = make('section', { class: 'odin__results', hidden: true, 'aria-labelledby': 'odin-results-title', tabindex: '-1' });
   mount.replaceChildren(pending, arena, results);
 
@@ -221,13 +221,13 @@ export function start({ document, mount, client, words, routes, storage = global
   // The scores of a run, the line under them and where saving it stands
   function showResults(measures, scores) {
     const status = make('p', { class: 'odin__status', role: 'status' });
-    const actions = make('p', { class: 'odin__actions' });
-    const tile = (label, value, detail) => make('div', { class: 'odin__tile' },
-      make('dt', {}, label), make('dd', {}, make('span', { class: 'odin__tile-value' }, value), make('span', { class: 'odin__tile-unit' }, say.score_unit)),
-      detail ? make('dd', { class: 'odin__tile-detail' }, detail) : null);
+    const actions = make('p', { class: 'ocs__links' });
+    const tile = (label, value, detail) => make('div', { class: 'ocs__stat' },
+      make('dt', { class: 'ocs__stat-label' }, label), make('dd', {}, make('span', { class: 'ocs__stat-value' }, value), make('span', { class: 'odin__stat-unit' }, say.score_unit)),
+      detail ? make('dd', { class: 'ocs__text' }, detail) : null);
     results.replaceChildren(
       make('h2', { id: 'odin-results-title' }, say.results_title),
-      make('dl', { class: 'odin__tiles' },
+      make('dl', { class: 'ocs__stats' },
         tile(say.overall, scores.score, say[`about_${scores.band}`]),
         tile(say.col_follow, scores.pursuit_score, fill(say.follow_detail, { p: Math.round(measures.pursuit_on_target * 100) })),
         tile(say.col_jump, scores.saccade_score, fill(say.jump_detail, { hits: Math.round(measures.saccade_hit_rate * JUMP_TRIALS), ms: measures.saccade_latency_ms })),
@@ -248,7 +248,7 @@ export function start({ document, mount, client, words, routes, storage = global
     if (answer.status === 201) {
       storage.removeItem(PENDING_KEY);
       status.textContent = say.saved;
-      actions.replaceChildren(make('a', { href: routes.records }, say.view_records));
+      actions.replaceChildren(make('a', { class: 'ocs__btn medium accent fill', href: routes.records }, say.view_records));
       return true;
     }
     if (answer.status === 401 || answer.status === 403) {
@@ -282,7 +282,7 @@ export function start({ document, mount, client, words, routes, storage = global
   const kept = readPending(storage);
   if (kept) {
     const status = make('p', { class: 'odin__status', role: 'status' }, say.pending);
-    const actions = make('p', { class: 'odin__actions' });
+    const actions = make('p', { class: 'ocs__links' });
     const keep = make('button', { class: 'ocs__btn medium accent fill', type: 'button' }, say.save_pending);
     const drop = make('button', { class: 'ocs__btn medium accent', type: 'button' }, say.discard_pending);
     keep.addEventListener('click', () => save(kept, { status, actions }));
