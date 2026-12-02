@@ -47,9 +47,10 @@ test('the exclude list keeps the defaults Jekyll would use without one', () => {
 // back (To_Ryden_05, fix 9).
 const TEMPLATE_PAGES = ['navigation/blog.md', 'navigation/users.md', 'navigation/authentication',
   'navigation/toolkit', '_posts', '_notebooks', 'hacks', 'exam-predictor.html', 'grade-predictor.html', 'testing.html'];
-// Restored template pages that would take an address an ODIN page has: /, /about/ and /404.html.
-// They stay in the repo, out of the build, until Aryan decides where they go.
-const CLASHING = ['index.md', 'navigation/about.md', '404.html'];
+// Restored template pages that would take an address an ODIN page has: /, /about/, /404.html and
+// /admin (ODIN's /admin/ with the last slash left off). They stay in the repo, out of the build,
+// until Aryan decides where they go.
+const CLASHING = ['index.md', 'navigation/about.md', '404.html', 'navigation/authentication/admin.md'];
 
 test('the template files the redesign deleted are back in the repo', () => {
   for (const path of CLASHING) assert.ok(existsSync(new URL(path, root)), `${path} is missing`);
@@ -62,6 +63,25 @@ test('the template\'s pages build again', () => {
 
 test('a template page that would take an ODIN page\'s address stays out of the build', () => {
   for (const path of CLASHING) assert.ok(excluded().includes(path), `${path} would take an ODIN page's address`);
+});
+
+test('no template page under navigation takes an ODIN page\'s address, with or without its last slash', () => {
+  const routes = config.match(/^ {2}routes:\n((?: {4}.*\n)+)/m);
+  assert.ok(routes, '_config.yml has no odin.routes');
+  const bare = (address) => address.replace(/\/$/, '');
+  const taken = [...routes[1].matchAll(/^ {4}\w+: "([^"]+)"$/gm)].map((line) => bare(line[1]));
+  assert.ok(taken.includes('/admin'), 'the routes were not read');
+  // navigation/projects holds what the kits publish, ODIN's own pages among them
+  const walk = (folder) => readdirSync(new URL(`${folder}/`, root), { withFileTypes: true }).flatMap((entry) => {
+    const path = `${folder}/${entry.name}`;
+    if (entry.isDirectory()) return path === 'navigation/projects' ? [] : walk(path);
+    return /\.(md|html)$/.test(entry.name) ? [path] : [];
+  });
+  for (const path of walk('navigation')) {
+    const address = readFileSync(new URL(path, root), 'utf8').match(/^permalink: (\S+)\s*$/m)?.[1];
+    if (address === undefined || !taken.includes(bare(address))) continue;
+    assert.ok(leftOut(path), `${path} is built at ${address}, an ODIN page's address`);
+  }
 });
 
 test('of the template\'s scripts, only config.js, the theme script and what the account pages load are published', () => {

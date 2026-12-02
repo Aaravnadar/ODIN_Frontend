@@ -70,12 +70,14 @@ exclude:
   - README4YML.md
   - LICENSE
   - _projects
-  # The template's pages build again. These three would take an address an ODIN page has
-  # (/, /about/ and /404.html), so they stay in the repo but out of the build until Aryan decides
-  # where they go.
+  # The template's pages build again. These four would take an address an ODIN page has
+  # (/, /about/, /404.html and /admin, which a visitor reaches by leaving the last slash off
+  # ODIN's /admin/), so they stay in the repo but out of the build until Aryan decides where
+  # they go.
   - index.md
   - navigation/about.md
   - 404.html
+  - navigation/authentication/admin.md
   # Two of the template's account pages send the name and password a visitor types to the
   # template's Spring server, whatever `spring` is set to. ODIN has no Spring server, so they
   # stay out of the build. A visitor signs up on /login, which asks Flask.
