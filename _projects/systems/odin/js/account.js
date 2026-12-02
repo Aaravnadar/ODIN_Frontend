@@ -2,7 +2,8 @@
 // (GET /api/id, with the login cookie) and shows one of two parts the layout holds:
 //   [data-account="signed-out"]  the login link, shown until the backend says otherwise
 //   [data-account="signed-in"]   the account's name, which opens its own small menu
-// The name goes into [data-account-name] as text.
+// The name goes into [data-account-name] as text. [data-account-admin], the menu's link to the
+// admin page, shows only when the backend says the account is an Admin.
 //
 // The login link names the page it was clicked on (returnTo), so logging in always comes back to
 // that page, where the header then shows the name. [data-account-logout] signs out here, with no
@@ -26,6 +27,9 @@ export async function showAccount({ root, client, location }) {
   if (account) {
     for (const name of root.querySelectorAll('[data-account-name]')) name.textContent = account.name || account.uid;
   }
+  // The link to the admin page shows for an Admin only. It is a way to the page, not its guard:
+  // the backend answers the page's data to an Admin and to no one else.
+  for (const link of root.querySelectorAll('[data-account-admin]')) link.hidden = account?.is_admin !== true;
   return account;
 }
 

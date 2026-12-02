@@ -15,8 +15,9 @@ function header() {
   const out = h('li', { 'data-account': 'signed-out' }, login);
   const name = h('summary', { 'data-account-name': '' });
   const logout = h('button', { 'data-account-logout': '' }, 'Log out');
-  const signedIn = h('li', { 'data-account': 'signed-in', hidden: '' }, name, logout);
-  return { root: h('header', {}, out, signedIn), login, out, name, logout, signedIn };
+  const admin = h('li', { 'data-account-admin': '', hidden: '' }, h('a', { href: '/ODIN_Frontend/admin/' }, 'Admin'));
+  const signedIn = h('li', { 'data-account': 'signed-in', hidden: '' }, name, admin, logout);
+  return { root: h('header', {}, out, signedIn), login, out, name, admin, logout, signedIn };
 }
 
 function client(answer) {
@@ -46,6 +47,21 @@ test('a visitor who is not signed in, or a backend that cannot be reached, keeps
     assert.equal(parts.out.hidden, false);
     assert.equal(parts.signedIn.hidden, true);
   }
+});
+
+test('the admin link shows for an Admin account and for no one else', async () => {
+  const shownFor = async (answer) => {
+    const parts = header();
+    await showAccount({ root: parts.root, client: client(answer), location: at('/ODIN_Frontend/') });
+    return !parts.admin.hidden;
+  };
+  assert.equal(await shownFor({ status: 200, body: { uid: 'toby', name: 'Thomas Edison', role: 'Admin', is_admin: true } }), true);
+  assert.equal(await shownFor({ status: 200, body: { uid: 'hop', name: 'Grace Hopper', role: 'User', is_admin: false } }), false);
+  // Only the backend's own yes counts: a missing answer or any other value keeps the link hidden
+  assert.equal(await shownFor({ status: 200, body: { uid: 'hop', name: 'Grace Hopper' } }), false);
+  assert.equal(await shownFor({ status: 200, body: { uid: 'hop', name: 'Grace Hopper', is_admin: 'true' } }), false);
+  assert.equal(await shownFor({ status: 401, body: { message: 'no token' } }), false);
+  assert.equal(await shownFor({ status: 0, body: null }), false);
 });
 
 test('the login link brings the visitor back to the page it was clicked on', async () => {

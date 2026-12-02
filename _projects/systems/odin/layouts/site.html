@@ -66,6 +66,8 @@
             <summary class="odin__menu-link odin__account-name" data-account-name></summary>
             <ul class="odin__account-list">
               <li><a href="{{ site.odin.routes.records | relative_url }}">{{ ui.profile | escape }}</a></li>
+              {%- comment -%} Hidden until js/account.js hears from the backend that the account is an Admin. The backend guards the page's data itself. {%- endcomment %}
+              <li data-account-admin hidden><a href="{{ site.odin.routes.admin | relative_url }}">{{ ui.admin_link | escape }}</a></li>
               <li><button type="button" data-account-logout>{{ ui.logout | escape }}</button></li>
             </ul>
           </details>
