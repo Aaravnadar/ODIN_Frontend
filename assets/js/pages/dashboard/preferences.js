@@ -42,7 +42,8 @@ export class PreferencesConfig {
         'Sepia': { bg: '#f4ecd8', text: '#3b2f2f', font: "Georgia, 'Times New Roman', Times, serif", size: 14, accent: '#b45309' },
         'Cyberpunk': { bg: '#0a0a0f', text: '#f0f0f0', font: "'Source Code Pro', monospace", size: 14, accent: '#f72585' },
         'Ocean': { bg: '#0c1929', text: '#e0f2fe', font: "'Open Sans', Arial, sans-serif", size: 15, accent: '#06b6d4' },
-        'Sunset': { bg: '#2a1433', text: '#fbe7d4', font: "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial", size: 14, accent: '#ff7f6b' }
+        'Sunset': { bg: '#2a1433', text: '#fbe7d4', font: "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial", size: 14, accent: '#ff7f6b' },
+        'Christmas': { bg: '#0f2a1d', text: '#f8f8f8', font: "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial", size: 14, accent: '#ff8591', decor: ['🎄', '❄️', '🎁'] }
     };
 
     static MAX_CUSTOM = 10;
@@ -368,7 +369,7 @@ export class ThemeRenderer {
             if (container.dataset.mode === 'fill') { container.appendChild(ThemeRenderer.swatch(name, p)); return; }
             const btn = document.createElement('button');
             btn.className = 'px-3 py-2 rounded bg-neutral-700 hover:bg-neutral-600 text-white text-sm flex items-center gap-2';
-            btn.innerHTML = `<span class="w-3 h-3 rounded-full" style="background:${p.accent}"></span> ${name}`;
+            btn.innerHTML = `<span class="w-3 h-3 rounded-full" style="background:${p.accent}"></span> ${[p.decor?.[0], name].filter(Boolean).join(' ')}`;
             btn.addEventListener('click', async () => {
                 const currentLang = document.getElementById('pref-language')?.value || PreferencesStore.cachedPrefs?.language || '';
                 const currentTTS = {
@@ -487,7 +488,7 @@ export class ThemeRenderer {
         sample.append('Aa', bar);
         const label = document.createElement('span');
         label.className = 'ocs__prefs-swatch-name';
-        label.textContent = name;
+        label.textContent = [theme.decor?.[0], name].filter(Boolean).join(' ');
         btn.append(sample, label);
         btn.addEventListener('click', () => ThemeRenderer.fill(name, theme));
         return btn;
