@@ -24,6 +24,7 @@ from. This file lists what the kit holds as each part is added.
 | `js/bind.js` | Writes content into markup, by the marks listed below. |
 | `js/page.js` | Shows one page: loads its content, writes it, names the tab and switches the page's state. It also lists the other pages of the menu as `hubs`, which the home page shows as cards, and calls `onReady` each time a page shows. |
 | `js/client.js` | Asks the backend for a signed-in visitor's own data, with the login cookie (the template's `fetchOptions`). Never throws: every answer is `{ status, body }`. |
+| `js/account.js` | The header's account part on every page. Asks `GET /api/id` who is signed in and shows that account's name, whose menu leads to Profile (the account's records page) and logs out (`DELETE /api/authenticate`, then the same page again). Signed out, it shows the Login link, which carries the current page as `returnTo` so logging in comes back to it. |
 | `js/dom.js` | Builds the parts the three scripted pages show (elements, a message box, figures, a table), as text, never HTML. |
 | `js/eye-test.js` | The eye-tracking demo: three pointer tasks (follow, jump, hold) standing in for smooth pursuit, saccades and fixation. Measures each, scores it the same way as the backend and saves the run to `POST /api/odin/assessments`. A visitor who is not signed in keeps the run in `sessionStorage` and is offered to save it after logging in. |
 | `js/records.js` | The signed-in visitor's saved runs from `GET /api/odin/assessments`: figures, a chart of the overall score and a table. |

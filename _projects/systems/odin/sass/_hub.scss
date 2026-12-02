@@ -2,10 +2,13 @@
 // and the line above a heading.
 
 .odin {
-  // The words above the hub: the short line, the question and the line under it
+  // The words above the hub: the title and the line under it, in the middle of the page
   .odin__hub-head {
     max-width: $odin-line-width;
+    margin-left: auto;
+    margin-right: auto;
     padding: $odin-space-section 0 $odin-space-block;
+    text-align: center;
   }
 
   // Each other page of the site as a card, as many to a row as fit. The whole card is the link.

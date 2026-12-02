@@ -150,8 +150,10 @@ test('the page script imports config.js and the odin modules from the site, with
     '{{ site.baseurl }}/assets/js/projects/odin/content.js',
     '{{ site.baseurl }}/assets/js/projects/odin/page.js',
     '{{ site.baseurl }}/assets/js/projects/odin/tone.js',
-    // Only on a page with a script of its own (odin_app in its front matter)
+    // The header's account part, on every page
     '{{ site.baseurl }}/assets/js/projects/odin/client.js',
+    '{{ site.baseurl }}/assets/js/projects/odin/account.js',
+    // Only on a page with a script of its own (odin_app in its front matter)
     '{{ site.baseurl }}/assets/js/projects/odin/{{ page.odin_app }}.js',
     // Only on an account page: the template's sign out, which its own layout set up
     '{{ site.baseurl }}/assets/js/api/logout.js',
@@ -206,8 +208,14 @@ test('the header links to the template\'s login page, by the address _config.yml
   const account = header.match(/<nav\b[^>]*ui\.account_menu[^>]*>([\s\S]*?)<\/nav>/)[1];
   // Not behind the menu's guard or a state of its own: it shows whenever the header does
   assert.ok(!/data-odin-/.test(account), 'the account links wait for something from the backend');
-  // The link is marked as the current page on the login page itself
-  assert.match(account, /<a class="odin__menu-link" href="\{\{ site\.odin\.account\.login \| relative_url \}\}"\{% if page\.permalink == site\.odin\.account\.login %\} aria-current="page"\{% endif %\}>\{\{ ui\.login \| escape \}\}<\/a>/);
+  // The link is marked as the current page on the login page itself. It is the signed-out part,
+  // shown from the start, so it is there even when the backend cannot say who is signed in.
+  assert.match(account, /<li data-account="signed-out"><a class="odin__menu-link" href="\{\{ site\.odin\.account\.login \| relative_url \}\}"\{% if page\.permalink == site\.odin\.account\.login %\} aria-current="page"\{% endif %\} data-account-login>\{\{ ui\.login \| escape \}\}<\/a><\/li>/);
+  // The signed-in part is hidden until js/account.js shows it: the name, its records and log out
+  const signedIn = account.match(/<li data-account="signed-in" hidden>([\s\S]*?)<\/details>\s*<\/li>/)[1];
+  assert.match(signedIn, /<summary\b[^>]*\bdata-account-name><\/summary>/);
+  assert.match(signedIn, /href="\{\{ site\.odin\.routes\.records \| relative_url \}\}">\{\{ ui\.profile \| escape \}\}</);
+  assert.match(signedIn, /<button type="button" data-account-logout>\{\{ ui\.logout \| escape \}\}<\/button>/);
   const config = readFileSync(new URL('../../../_config.yml', kit), 'utf8');
   const address = config.match(/^ {2}account:\n(?: {4}.*\n)*? {4}login: "(\/[^"]*)"$/m)[1];
   // The page is the template's own, from the login kit, shown in ODIN's frame
