@@ -65,12 +65,13 @@ export function accountFacts(account, say, locale) {
 // One run as a row: when, its scores, then what the demo measured.
 export function runRow(run, say, locale) {
   const { measures } = run;
+  const amount = (unit, value) => fill(unit, { n: Math.round(value) });
   return [
     when(run.taken_at, locale), `${run.score}${say.score_unit}`, say[`band_${run.band}`] ?? run.band,
     run.pursuit_score, run.saccade_score, run.fixation_score,
-    `${Math.round(measures.pursuit_on_target * 100)}%`, `${Math.round(measures.pursuit_error_px)} px`,
-    `${Math.round(measures.saccade_hit_rate * 100)}%`, `${Math.round(measures.saccade_latency_ms)} ms`,
-    `${Math.round(measures.fixation_drift_px)} px`, `${Math.round(measures.duration_s)} s`,
+    amount(say.percent, measures.pursuit_on_target * 100), amount(say.pixels, measures.pursuit_error_px),
+    amount(say.percent, measures.saccade_hit_rate * 100), amount(say.milliseconds, measures.saccade_latency_ms),
+    amount(say.pixels, measures.fixation_drift_px), amount(say.seconds, measures.duration_s),
   ];
 }
 

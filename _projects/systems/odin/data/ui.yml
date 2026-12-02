@@ -127,4 +127,8 @@ admin:
   col_reaction: "Reaction time"
   col_drift: "Drift while holding"
   col_duration: "Length of run"
+  percent: "{n}%"
+  pixels: "{n} px"
+  milliseconds: "{n} ms"
+  seconds: "{n} s"
   refresh: "Refresh"
