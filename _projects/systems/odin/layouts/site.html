@@ -12,6 +12,12 @@
 {%- for route in site.odin.routes -%}
   {%- if route[1] == page.permalink -%}{%- assign page_name = route[0] -%}{%- endif -%}
 {%- endfor -%}
+{%- comment -%} The template's own account pages (sign in, preferences) show inside ODIN's frame, so they look like the rest of the site. They have no backend page of their own, so the frame takes the site basics and the menu from the home page, and the page keeps its own title. {%- endcomment -%}
+{%- assign account_page = false -%}
+{%- for route in site.odin.account -%}
+  {%- if route[1] == page.permalink -%}{%- assign account_page = true -%}{%- endif -%}
+{%- endfor -%}
+{%- if account_page -%}{%- assign page_name = "home" -%}{%- endif -%}
 <!DOCTYPE html>
 <html lang="en" class="odin">
 <head>
@@ -22,6 +28,17 @@
   {%- comment -%} An empty icon until the backend names ODIN's, so the browser does not go looking for one at the host's root. {%- endcomment -%}
   <link rel="icon" href="data:," data-odin-if="site.icon" data-odin-image-href="site.icon">
   {%- comment -%} No font is loaded here: the page uses the OCS theme's typeface. {%- endcomment -%}
+  {%- if page.active_tab == 'dashboard' -%}
+  {%- comment -%} The template's preferences page (the dashboard) needs the scripts its own layout loads, before the OCS stylesheet as there. {%- endcomment -%}
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/apexcharts/dist/apexcharts.css">
+  <link rel="stylesheet" href="https://preline.co/assets/css/main.min.css">
+  <script>window.baseurl = "{{ site.baseurl }}";</script>
+  <script src="{{ '/assets/js/keyboard-shortcuts.js' | relative_url }}" defer></script>
+  {%- endif %}
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
   <script src="{{ '/assets/js/user-preferences.js' | relative_url }}"></script>
 </head>
@@ -41,8 +58,8 @@
     {%- comment -%} The template's own account pages. They are not ODIN's content, so their addresses come from _config.yml and their words from the interface file. {%- endcomment -%}
     <nav aria-label="{{ ui.account_menu | escape }}">
       <ul class="odin__menu">
-        <li><a class="odin__menu-link" href="{{ site.odin.account.preferences | relative_url }}">{{ ui.preferences | escape }}</a></li>
-        <li><a class="odin__menu-link" href="{{ site.odin.account.login | relative_url }}">{{ ui.login | escape }}</a></li>
+        <li><a class="odin__menu-link" href="{{ site.odin.account.preferences | relative_url }}"{% if page.permalink == site.odin.account.preferences %} aria-current="page"{% endif %}>{{ ui.preferences | escape }}</a></li>
+        <li><a class="odin__menu-link" href="{{ site.odin.account.login | relative_url }}"{% if page.permalink == site.odin.account.login %} aria-current="page"{% endif %}>{{ ui.login | escape }}</a></li>
       </ul>
     </nav>
   </header>
@@ -56,7 +73,16 @@
       <button class="ocs__btn medium accent fill" type="button" data-odin-retry>{{ ui.retry | escape }}</button>
     </div>
     <div data-odin-state="ready" hidden>
+      {%- if account_page %}
+      <div class="ocs__stack odin__page-head">
+        <h1>{{ page.title | escape }}</h1>
+      </div>
+      <div class="odin__account">
+        {{ content }}
+      </div>
+      {%- else %}
       {{ content }}
+      {%- endif %}
     </div>
     <noscript>
       <p class="ocs__loading">{{ ui.noscript | escape }}</p>
@@ -110,13 +136,28 @@
 
     watchTone(document.documentElement, { styleOf: getComputedStyle, Observer: MutationObserver });
 
-    startPage({
+    const shown = startPage({
       document,
       content: createContent({ baseUrl: pythonURI }),
       name: {{ page_name | jsonify }},
       routes: siteRoutes({{ site.odin.routes | jsonify }}, {{ site.baseurl | jsonify }}),
       titles: { loading: {{ ui.loading | jsonify }}, error: {{ ui.error_title | jsonify }} },
     });
+    {%- if account_page %}
+    // An account page is named in the tab before the site's name, as ODIN's own pages are
+    shown.then(() => {
+      if (document.title !== {{ ui.error_title | jsonify }}) document.title = {{ page.title | append: ' | ' | jsonify }} + document.title;
+      // The frame borrows the home page's menu, so no page of the main menu is the current one here
+      for (const link of document.querySelectorAll('[data-odin-each="menu"] [aria-current]')) link.removeAttribute('aria-current');
+    });
+    {%- endif %}
   </script>
+  {%- if account_page %}
+  <script type="module">
+    // The template's account pages sign out through this, as their own layout set it up
+    import { handleLogout } from '{{ site.baseurl }}/assets/js/api/logout.js';
+    window.handleLogout = handleLogout;
+  </script>
+  {%- endif %}
 </body>
 </html>

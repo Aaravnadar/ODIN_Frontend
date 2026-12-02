@@ -1,5 +1,5 @@
 ---
-layout: page
+layout: projects/odin/site
 title: Login
 permalink: /login
 search_exclude: true
