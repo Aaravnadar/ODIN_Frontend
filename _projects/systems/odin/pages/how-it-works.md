@@ -32,9 +32,9 @@ permalink: /how-it-works/
 <section class="odin__section" aria-labelledby="odin-measures" data-odin-if="sections.measures">
   <h2 id="odin-measures" data-odin-text="sections.measures.title"></h2>
   <p class="odin__prose" data-odin-if="sections.measures.text" data-odin-text="sections.measures.text"></p>
-  <ul class="odin__cards" data-odin-each="sections.measures.items">
+  <ul class="ocs__entity-list" data-odin-each="sections.measures.items">
     <template>
-      <li class="odin__card">
+      <li>
         <h3 data-odin-text="item.title"></h3>
         <p data-odin-text="item.text"></p>
       </li>
@@ -70,6 +70,6 @@ permalink: /how-it-works/
 <section class="odin__section" aria-labelledby="odin-closing" data-odin-if="sections.pitch">
   <h2 id="odin-closing" data-odin-text="sections.pitch.title"></h2>
   <div class="ocs__stack odin__prose" data-odin-paragraphs="sections.pitch.text"></div>
-  <p class="odin__onward" data-odin-if="pages.eye_test.menu"><a data-odin-route="pages.eye_test.name" data-odin-text="pages.eye_test.menu"></a></p>
+  <p class="ocs__links" data-odin-if="pages.eye_test.menu"><a class="ocs__btn" data-odin-route="pages.eye_test.name" data-odin-text="pages.eye_test.menu"></a></p>
 </section>
 <!-- markdownlint-restore -->

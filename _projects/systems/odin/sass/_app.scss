@@ -1,5 +1,6 @@
 // The parts the demo, records and admin pages build with a script: the box the demo is played
-// in, figures, charts, tables and messages.
+// in and the charts are the kit's own; figures, tables, messages and button rows are the shared
+// ocs__ pieces, fitted here.
 
 .odin {
   .odin__app {
@@ -121,60 +122,29 @@
     font-weight: 500;
   }
 
-  .odin__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: $odin-gap;
+  // A message in the shared ocs__callout (sign in, not allowed, or something failed), its
+  // lines spaced apart
+  .ocs__callout {
+    @include odin-flow($odin-gap-tight);
+
+    margin-top: 0;
   }
 
-  // A message in a box: sign in, not allowed, or something failed
-  .odin__notice-box {
-    @include odin-flow($odin-gap);
-
-    padding: $odin-gap;
-    border: $odin-rule-line;
-    border-left: 4px solid var(--odin-signal);
-    border-radius: $odin-radius;
-    background-color: var(--odin-tint);
+  // Figures in the shared ocs__stats: a name, the number large, and a line under it. The label
+  // comes first in the markup, so it reads before its number.
+  .ocs__stats {
+    margin-top: 0;
   }
 
-  // Figures, as many to a row as fit: a name, the number large, and a line under it
-  .odin__tiles {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-    gap: $odin-gap;
-  }
-
-  .odin__tile {
+  .ocs__stat {
     display: flex;
     flex-direction: column;
     gap: $odin-gap-tight;
-    padding: $odin-gap;
-    border: $odin-rule-line;
-    border-radius: $odin-radius;
-    background-color: var(--odin-tint);
-
-    dt {
-      color: var(--odin-quiet);
-      font-size: $odin-text-caption;
-      font-weight: 500;
-    }
   }
 
-  .odin__tile-value {
-    @include odin-display-type;
-
-    font-size: $odin-text-figure;
-  }
-
-  .odin__tile-unit {
+  // What a score is out of, after the number. The shared grammar has no unit.
+  .odin__stat-unit {
     margin-left: 0.15em;
-    color: var(--odin-quiet);
-    font-size: $odin-text-caption;
-  }
-
-  .odin__tile-detail {
     color: var(--odin-quiet);
     font-size: $odin-text-caption;
   }
@@ -255,12 +225,11 @@
     }
   }
 
-  .odin__panel {
+  // The latest sign-ups, in a shared ocs__card beside the chart
+  .odin__pair > .ocs__card {
     @include odin-flow($odin-gap);
 
-    padding: $odin-gap;
-    border: $odin-rule-line;
-    border-radius: $odin-radius;
+    margin-bottom: 0;
 
     h2 {
       font-size: $odin-text-subheading;
@@ -277,21 +246,18 @@
     }
   }
 
-  // A table that scrolls sideways on its own when it is wider than the page
-  .odin__table-wrap {
-    overflow-x: auto;
-
+  // A table in the shared ocs__table-wrap, which scrolls sideways on its own when the table is
+  // wider than the page. The kit adds the focus ring, its caption above, and cells that read
+  // from the top.
+  .ocs__table-wrap {
     @include odin-focus-ring;
   }
 
-  .odin__table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: $odin-text-caption;
-
+  .ocs__table {
     caption {
       padding-bottom: $odin-gap-tight;
       caption-side: top;
+      color: var(--odin-ink);
       font-size: $odin-text-body;
       font-weight: 600;
       text-align: left;
@@ -299,15 +265,11 @@
 
     th,
     td {
-      padding: $odin-gap-tight $odin-gap;
-      border-bottom: $odin-rule-line;
-      color: var(--odin-ink);
       text-align: left;
       vertical-align: top;
     }
 
     th {
-      font-weight: 600;
       white-space: nowrap;
     }
   }

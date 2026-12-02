@@ -89,7 +89,7 @@ export function start({ document, mount, client, words, routes }) {
       table(document, say.table_caption,
         [say.col_date, say.col_follow, say.col_jump, say.col_hold, say.col_overall, say.col_band],
         runs.map((run) => [when(run.taken_at, locale), run.pursuit_score, run.saccade_score, run.fixation_score, run.score, band(run)])),
-      h(document, 'p', { class: 'odin__onward' }, h(document, 'a', { href: routes.eye_test }, say.try_demo)),
+      h(document, 'p', { class: 'ocs__links' }, h(document, 'a', { class: 'ocs__btn', href: routes.eye_test }, say.try_demo)),
     );
   }
 

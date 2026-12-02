@@ -1,5 +1,6 @@
-// The home page's hub, and the parts the longer hub pages are built from: cards, numbered steps
-// and the line above a heading.
+// The home page's hub, and the parts the longer hub pages are built from. The cards, the featured
+// box and the line above a heading are the shared ocs__hub-grid, ocs__hub-card, ocs__card and
+// ocs__badge; the kit only fits them to the page.
 
 .odin {
   // The words above the hub: the title and the line under it, in the middle of the page
@@ -11,47 +12,30 @@
     text-align: center;
   }
 
-  // Each other page of the site as a card, as many to a row as fit. The whole card is the link.
-  .odin__hubs {
+  // Each other page of the site as a shared ocs__hub-card, as many to a row as fit (the shared
+  // grid is two across). The whole card is the link, and its number comes before its name.
+  .ocs__hub-grid {
     @include odin-plain-list;
 
-    display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-    gap: $odin-gap;
+    margin-top: 0;
     counter-reset: odin-hub;
   }
 
-  .odin__hubs > li {
+  .ocs__hub-grid > li {
     display: flex;
     counter-increment: odin-hub;
   }
 
-  .odin__hub {
-    display: flex;
-    flex-direction: column;
-    gap: $odin-gap-tight;
+  .ocs__hub-card {
     width: 100%;
-    padding: $odin-gap $odin-gap $odin-space-block;
-    border: $odin-rule-line;
-    border-radius: $odin-radius;
-    background-color: var(--odin-tint);
-    color: var(--odin-ink);
-    text-decoration: none;
-    transition: border-color 0.15s ease, transform 0.15s ease;
 
-    // The card's number, before its name
     &::before {
       content: counter(odin-hub, decimal-leading-zero);
       color: var(--odin-signal);
       font-size: $odin-text-caption;
       font-weight: 600;
       letter-spacing: 0.08em;
-    }
-
-    &:hover {
-      border-color: var(--odin-signal);
-      color: var(--odin-ink);
-      transform: translateY(-2px);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -63,62 +47,28 @@
     }
   }
 
-  .odin__hub-name {
-    @include odin-display-type;
-
-    font-size: $odin-text-subheading;
-  }
-
-  .odin__hub-text {
-    color: var(--odin-quiet);
-    font-size: $odin-text-caption;
-    line-height: 1.5;
-  }
-
-  // One page singled out under the hub, with its button beside it
+  // One page singled out under the hub, in a shared ocs__card, with its button beside it
   .odin__feature {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: $odin-space-block;
     margin: $odin-space-block 0 $odin-space-section;
-    padding: $odin-space-block;
-    border: 2px solid var(--odin-signal);
-    border-radius: $odin-radius;
+    border-color: var(--odin-signal);
 
     @include odin-narrow {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  // The short line above a heading, in small capitals
-  .odin__kicker {
-    color: var(--odin-quiet);
-    font-size: $odin-text-caption;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  // Named things as cards, as many to a row as fit
-  .odin__cards {
-    @include odin-plain-list;
-
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-    gap: $odin-gap;
-  }
-
-  .odin__card {
+  // Named things in the shared ocs__entity-list, as many to a row as fit
+  .ocs__entity-list li {
     @include odin-flow($odin-gap-tight);
 
     padding: $odin-gap;
-    border: $odin-rule-line;
-    border-radius: $odin-radius;
-    background-color: var(--odin-tint);
   }
 
-  // Steps in order, each with its number in the accent
+  // Steps in order, each with its number in the accent. The shared grammar has no numbered list.
   .odin__steps {
     @include odin-plain-list;
 

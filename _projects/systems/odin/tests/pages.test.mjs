@@ -125,16 +125,26 @@ function tagWith(file, className) {
 
 test('the home page is a hub: a card for every other page of the menu, each the link to its page', () => {
   const home = read('pages/home.md');
-  assert.match(home, /<ul class="odin__hubs" data-odin-each="hubs">/);
-  assert.match(home, /<a class="odin__hub" data-odin-route="item\.name">/);
-  assert.match(home, /<span class="odin__hub-name" data-odin-text="item\.menu"><\/span>/);
+  assert.match(home, /<ul class="ocs__hub-grid" data-odin-each="hubs">/);
+  assert.match(home, /<a class="ocs__hub-card" data-odin-route="item\.name">/);
+  assert.match(home, /<span class="ocs__hub-card-title" data-odin-text="item\.menu"><\/span>/);
   // A page without a description still gets its card
-  assert.match(home, /<span class="odin__hub-text" data-odin-if="item\.description" data-odin-text="item\.description"><\/span>/);
+  assert.match(home, /<span class="ocs__text" data-odin-if="item\.description" data-odin-text="item\.description"><\/span>/);
+});
+
+test('the pages use the shared OCS pieces where one does the job, not a kit copy of them', () => {
+  const pagesAndScripts = ['pages/home.md', 'pages/how-it-works.md', 'pages/marketing.md', 'pages/eye-test.md',
+    'js/dom.js', 'js/eye-test.js', 'js/admin.js', 'js/records.js'].map(read).join('\n');
+  for (const replaced of ['odin__hubs', 'odin__hub', 'odin__hub-name', 'odin__hub-text', 'odin__kicker', 'odin__cards',
+    'odin__card', 'odin__onward', 'odin__actions', 'odin__notice-box', 'odin__tiles', 'odin__tile', 'odin__tile-value',
+    'odin__tile-detail', 'odin__panel', 'odin__table', 'odin__table-wrap']) {
+    assert.doesNotMatch(pagesAndScripts, new RegExp(`\\b${replaced}(?![\\w-])`), `${replaced} has a shared ocs__ piece`);
+  }
 });
 
 test('the home page\'s button leads to the demo, with the backend\'s words, and only when both are there', () => {
   const home = read('pages/home.md');
-  assert.match(home, /<section class="odin__feature"[^>]*\bdata-odin-if="pages\.eye_test"/);
+  assert.match(home, /<section class="ocs__card odin__feature"[^>]*\bdata-odin-if="pages\.eye_test"/);
   const button = tagWith('pages/home.md', 'ocs__btn');
   assert.match(button, /\bdata-odin-route="pages\.eye_test\.name"/);
   assert.match(button, /\bdata-odin-text="sections\.featured\.action"/);

@@ -97,7 +97,7 @@ export function start({ document, mount, client, words, routes }) {
       ? make('ul', { class: 'odin__plain-list' }, data.signups.latest.map((row) => make('li', {}, `${row.name} (${row.uid}), ${row.role} · ${when(row.signed_up_at, locale)}`)))
       : make('p', {}, say.no_signups);
     mount.replaceChildren(
-      make('p', { class: 'odin__actions' }, refresh),
+      make('p', { class: 'ocs__links' }, refresh),
       tiles(document, [
         { label: say.accounts, value: data.account_count },
         { label: say.active, value: data.active_count },
@@ -107,7 +107,7 @@ export function start({ document, mount, client, words, routes }) {
       ]),
       make('div', { class: 'odin__pair' },
         signupChart(document, data.signups.by_day, say, locale),
-        make('section', { class: 'odin__panel', 'aria-labelledby': 'odin-latest-signups' },
+        make('section', { class: 'ocs__card', 'aria-labelledby': 'odin-latest-signups' },
           make('h2', { id: 'odin-latest-signups' }, say.latest_signups), latest)),
       table(document, say.table_caption,
         [say.col_name, say.col_uid, say.col_email, say.col_role, say.col_school, say.col_status, say.col_signed_up, say.col_runs, say.col_latest],
