@@ -2,19 +2,61 @@
 // footer. Both are filled from the backend and show only when the page does.
 
 .odin {
-  // One row on a wide screen. On a narrow one the menu wraps under the logo, so every link is
-  // still on the page with nothing to open first.
+  // A bar across the whole window, a shade off the page, with one row in it: the logo at the left,
+  // the site menu in the middle and the account links at the right. Its contents line up with
+  // the page's column. On a screen too narrow for one row, the menu takes a row of its own under
+  // the logo and the account links, still in the middle, so every link is on the page with
+  // nothing to open first.
   .odin__header {
-    @include odin-column;
-
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+    grid-template-areas: "brand menu account";
     align-items: center;
-    justify-content: space-between;
     gap: $odin-gap-tight $odin-space-block;
-    padding-top: $odin-gap;
-    padding-bottom: $odin-gap;
+    // The browser's max(), passed through as text: the site's Sass would read it as its own
+    padding: $odin-gap-tight unquote("max(#{$odin-gutter}, calc((100% - #{$odin-header-width}) / 2 + #{$odin-gutter}))");
     border-bottom: $odin-rule-line;
+    background: var(--odin-tint);
+
+    > .odin__brand {
+      grid-area: brand;
+    }
+
+    > nav:first-of-type {
+      grid-area: menu;
+    }
+
+    > nav:last-of-type {
+      grid-area: account;
+      justify-self: end;
+    }
+
+    // Too narrow for the three side by side: the menu goes under, across the bar
+    @media (max-width: 75rem) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "brand account"
+        "menu menu";
+
+      > nav:first-of-type .odin__menu {
+        justify-content: center;
+      }
+    }
+
+    // A phone: the logo at its full size on a row of its own, then the menu, then the account links
+    @include odin-narrow {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "brand"
+        "menu"
+        "account";
+      padding-top: $odin-gap;
+
+      > .odin__brand,
+      > nav:last-of-type {
+        justify-self: center;
+      }
+    }
   }
 
   .odin__brand {
@@ -26,8 +68,9 @@
   // name beside a black mark, so its mark is lost on a dark ground. One black drawing can be
   // turned white whole. Its space (19 wide to 2 tall) is kept before the file arrives.
   .odin__logo {
+    display: block;
     width: auto;
-    height: 1.375rem;
+    height: 1.625rem;
     aspect-ratio: auto 19 / 2;
   }
 
@@ -40,7 +83,78 @@
 
     display: flex;
     flex-wrap: wrap;
-    gap: 0 $odin-space-block;
+    align-items: center;
+    gap: 0 1.5rem;
+  }
+
+  // The signed-in account's name, which opens a short menu under it: its records and signing out
+  .odin__account-menu {
+    position: relative;
+  }
+
+  .odin__account-name {
+    gap: 0.35rem;
+    cursor: pointer;
+    list-style: none;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    // A small arrow after the name, pointing up while the menu is open
+    &::after {
+      content: "";
+      width: 0.4em;
+      height: 0.4em;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: translateY(-0.15em) rotate(45deg);
+    }
+
+    @include odin-focus-ring;
+  }
+
+  .odin__account-menu[open] .odin__account-name::after {
+    transform: translateY(0.1em) rotate(225deg);
+  }
+
+  .odin__account-list {
+    @include odin-plain-list;
+
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 10;
+    min-width: 11rem;
+    padding: $odin-gap-tight 0;
+    border: $odin-rule-line;
+    border-radius: $odin-radius;
+    background: var(--odin-paper);
+    box-shadow: 0 12px 28px color-mix(in srgb, var(--odin-ink) 14%, transparent);
+
+    a,
+    button {
+      display: block;
+      width: 100%;
+      padding: 0.6rem 1rem;
+      border: 0;
+      background: none;
+      color: var(--odin-ink);
+      font: inherit;
+      font-size: $odin-text-caption;
+      text-align: left;
+      text-decoration: none;
+      cursor: pointer;
+
+      &:hover {
+        background: var(--odin-tint);
+        color: var(--odin-ink);
+      }
+
+      @include odin-focus-ring(-2px);
+    }
   }
 
   // Tall enough for a thumb, whatever size of type a visitor's theme sets. The page being shown
@@ -52,11 +166,12 @@
     border-bottom: 2px solid transparent;
     color: var(--odin-ink);
     font-size: $odin-text-caption;
-    font-weight: 500;
+    font-weight: 600;
+    white-space: nowrap;
     text-decoration: none;
 
     &:hover {
-      color: var(--odin-ink);
+      color: var(--odin-signal);
       border-bottom-color: var(--odin-rule);
     }
 

@@ -21,6 +21,9 @@ $odin-text-caption: 0.875rem;
 $odin-page-width: 72rem;
 $odin-line-width: 40rem;
 $odin-gutter: clamp(1.25rem, 4vw, 3rem);
+// The header's bar is wider than the page's column, so the logo, the menu and the account links
+// fit on one row.
+$odin-header-width: 84rem;
 
 // Small gaps come from the shared OCS scale (open-coding/mixins/_variables.scss).
 $odin-gap-tight: $spacing-xxs;

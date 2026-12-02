@@ -6,7 +6,6 @@ permalink: /
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable -->
 <div class="ocs__stack odin__hub-head">
-  <p class="ocs__badge" data-odin-if="sections.start.kicker" data-odin-text="sections.start.kicker"></p>
   <h1 data-odin-text="sections.start.title"></h1>
   <p class="ocs__lead" data-odin-text="sections.start.text"></p>
 </div>

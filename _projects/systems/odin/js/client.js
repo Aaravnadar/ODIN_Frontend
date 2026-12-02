@@ -37,5 +37,6 @@ export function createClient({ baseUrl, fetchOptions, fetch = globalThis.fetch, 
   return {
     get: (path) => request('GET', path),
     post: (path, body) => request('POST', path, body ?? {}),
+    remove: (path) => request('DELETE', path),
   };
 }
