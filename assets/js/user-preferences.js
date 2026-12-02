@@ -121,6 +121,12 @@
       font: "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial",
       size: 14, accent: '#ff7f6b',
     },
+    // A holiday preset: its first decor emoji labels the swatch and the emoji show as the wallpaper.
+    Christmas: {
+      bg: '#0f2a1d', text: '#f8f8f8',
+      font: "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial",
+      size: 14, accent: '#ff8591', decor: ['🎄', '❄️', '🎁'],
+    },
   };
 
   // Built-in holiday palettes. The dashboard's AI theme offers the holidays as suggestions
