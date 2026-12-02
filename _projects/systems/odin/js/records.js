@@ -31,7 +31,7 @@ export function chartPoints(runs, chart = CHART) {
 }
 
 // The score line: one series, in the theme's accent. Gridlines mark the band floors (50 and 75).
-function scoreChart(document, runs, say, locale) {
+export function scoreChart(document, runs, say, locale) {
   const svg = (tag, attributes, ...children) => s(document, tag, attributes, ...children);
   const points = chartPoints(runs);
   const yOf = (score) => CHART.top + (CHART.height - CHART.top - CHART.bottom) * (1 - score / 100);

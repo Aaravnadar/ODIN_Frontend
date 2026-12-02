@@ -281,19 +281,24 @@
     gap: $odin-gap-tight;
   }
 
-  // An account's runs, folded under their count
-  .odin__runs {
-    summary {
-      color: var(--odin-signal);
-      cursor: pointer;
+  // A button in a table keeps its words on one line, inside its shape
+  .ocs__table .ocs__btn {
+    white-space: nowrap;
+  }
 
-      @include odin-focus-ring;
+  // One account on the admin page, stacked with the shared ocs__stack. The kit only fits its table.
+  .odin__account-view {
+    > h2:focus {
+      outline: none;
     }
 
-    ul {
-      margin: $odin-gap-tight 0 0;
-      padding-left: 1rem;
-      min-width: 22rem;
+    // The runs have many columns: their headings may wrap, and a date stays on one line
+    .ocs__table th {
+      white-space: normal;
+    }
+
+    .ocs__table td:first-child {
+      white-space: nowrap;
     }
   }
 }
