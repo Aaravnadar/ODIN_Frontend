@@ -64,6 +64,13 @@ export class FakeElement {
     this.text = String(value);
   }
 
+  append(...nodes) {
+    for (const node of nodes) {
+      if (typeof node === 'string') this.text += node;
+      else this.children.push(node);
+    }
+  }
+
   replaceChildren(...nodes) {
     this.text = '';
     this.children = nodes.flatMap((node) => (node instanceof FakeFragment ? node.children : [node]));
@@ -119,6 +126,8 @@ export function fakeDocument(...children) {
   const documentElement = h('html', {}, ...children);
   return {
     documentElement,
+    createElement: (name) => new FakeElement(name),
+    createElementNS: (namespace, name) => new FakeElement(name),
     title: '',
     querySelectorAll: (selector) => documentElement.querySelectorAll(selector),
   };

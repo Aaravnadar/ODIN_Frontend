@@ -1,8 +1,10 @@
 // The admin page: every account, its demo runs and how many people have signed up
 // (GET /api/odin/admin, which only an Admin may read). An account still waiting for verification
-// can be activated here, through the template's own POST /api/user/<uid>/verify.
+// can be activated here, through the template's own POST /api/user/<uid>/verify. An account's name
+// opens everything about it: its details, its figures and every run.
 
 import { day, fill, h, messageBox, s, table, tiles, when } from './dom.js';
+import { scoreChart, summary } from './records.js';
 
 // The sign-ups chart's geometry, and each day's bar: one series, so one colour, from a zero line.
 export const CHART = { width: 640, height: 200, left: 28, right: 8, top: 12, bottom: 28, gap: 2 };
@@ -46,19 +48,73 @@ function signupChart(document, days, say, locale) {
       marks));
 }
 
+// Everything the backend sends about an account, as [name, value] pairs. It never sends a password.
+export function accountFacts(account, say, locale) {
+  const given = (value) => (value === null || value === undefined || value === '' || value === '?' ? say.not_given : value);
+  return [
+    [say.col_uid, account.uid],
+    [say.col_email, given(account.email)],
+    [say.col_role, given(account.role)],
+    [say.col_school, given(account.school)],
+    [say.col_status, account.active ? say.status_active : say.status_waiting],
+    [say.last_verified, account.last_verified ? when(account.last_verified, locale) : say.not_given],
+    [say.col_signed_up, account.signed_up_at ? when(account.signed_up_at, locale) : say.before_tracking],
+  ];
+}
+
+// One run as a row: when, its scores, then what the demo measured.
+export function runRow(run, say, locale) {
+  const { measures } = run;
+  return [
+    when(run.taken_at, locale), `${run.score}${say.score_unit}`, say[`band_${run.band}`] ?? run.band,
+    run.pursuit_score, run.saccade_score, run.fixation_score,
+    `${Math.round(measures.pursuit_on_target * 100)}%`, `${Math.round(measures.pursuit_error_px)} px`,
+    `${Math.round(measures.saccade_hit_rate * 100)}%`, `${Math.round(measures.saccade_latency_ms)} ms`,
+    `${Math.round(measures.fixation_drift_px)} px`, `${Math.round(measures.duration_s)} s`,
+  ];
+}
+
 export function start({ document, mount, client, words, routes }) {
   const say = { ...words.common, ...words.page };
   const locale = document.documentElement.lang || undefined;
   const make = (tag, attributes, ...children) => h(document, tag, attributes, ...children);
-  const band = (run) => say[`band_${run.band}`] ?? run.band;
 
-  // An account's runs, folded away under their count
-  function runsCell(account) {
-    if (account.run_count === 0) return '0';
-    return make('details', { class: 'odin__runs' },
-      make('summary', { 'aria-label': fill(say.show_runs, { name: account.name }) }, account.run_count),
-      make('ul', {}, account.runs.map((run) => make('li', {},
-        `${when(run.taken_at, locale)}: ${run.score}${say.score_unit} (${band(run)}) · ${say.col_follow} ${run.pursuit_score}, ${say.col_jump} ${run.saccade_score}, ${say.col_hold} ${run.fixation_score}`))));
+  // An account's name in the table, as a button that opens everything about the account
+  function nameCell(account) {
+    const button = make('button', { class: 'ocs__btn small accent', type: 'button', 'aria-label': fill(say.open_account, { name: account.name }) }, account.name);
+    button.addEventListener('click', () => showAccount(account));
+    return button;
+  }
+
+  // One account: its details, its figures, its scores over time and every run it saved. All of it
+  // came from GET /api/odin/admin, which the backend answers for an Admin alone.
+  function showAccount(account) {
+    const back = make('button', { class: 'ocs__btn medium accent', type: 'button' }, say.back);
+    back.addEventListener('click', load);
+    const title = make('h2', { id: 'odin-account-title', tabindex: '-1' }, account.name);
+    const { runs } = account;
+    const figures = summary(runs);
+    const parts = figures === null ? [messageBox(document, say.no_runs)] : [
+      tiles(document, [
+        { label: say.account_runs, value: figures.count },
+        { label: say.col_latest, value: `${figures.latest}${say.score_unit}` },
+        { label: say.best, value: `${figures.best}${say.score_unit}` },
+        { label: say.average, value: `${figures.average}${say.score_unit}` },
+      ]),
+      scoreChart(document, runs, { ...say, chart_title: say.account_chart_title }, locale),
+      table(document, say.account_table_caption,
+        [say.col_date, say.col_overall, say.col_band, say.col_follow, say.col_jump, say.col_hold,
+          say.col_on_dot, say.col_dot_distance, say.col_reached, say.col_reaction, say.col_drift, say.col_duration],
+        runs.map((run) => runRow(run, say, locale))),
+    ];
+    mount.replaceChildren(
+      make('p', { class: 'ocs__links' }, back),
+      make('section', { class: 'ocs__stack ocs__stack--wide odin__account-view', 'aria-labelledby': 'odin-account-title' },
+        title,
+        make('dl', { class: 'ocs__facts' }, accountFacts(account, say, locale).map(([name, value]) =>
+          make('div', {}, make('dt', {}, name), make('dd', {}, value)))),
+        ...parts));
+    title.focus();
   }
 
   function statusCell(account) {
@@ -112,9 +168,9 @@ export function start({ document, mount, client, words, routes }) {
       table(document, say.table_caption,
         [say.col_name, say.col_uid, say.col_email, say.col_role, say.col_school, say.col_status, say.col_signed_up, say.col_runs, say.col_latest],
         data.accounts.map((account) => [
-          account.name, account.uid, account.email ?? '', account.role, account.school ?? '', statusCell(account),
+          nameCell(account), account.uid, account.email ?? '', account.role, account.school ?? '', statusCell(account),
           account.signed_up_at ? when(account.signed_up_at, locale) : say.before_tracking,
-          runsCell(account), account.latest_score === null ? '' : `${account.latest_score}${say.score_unit}`,
+          account.run_count, account.latest_score === null ? '' : `${account.latest_score}${say.score_unit}`,
         ])),
     );
   }
