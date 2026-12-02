@@ -13,6 +13,8 @@ login: "Login"
 profile: "Profile"
 logout: "Log out"
 preferences: "Preferences"
+# Under the footer's tagline, in small type
+student_note: "This website is a student project, built by students in Open Coding Society's AP Computer Science Principles course to practise designing and building a full website. It is a concept site, not the official ODIN Diagnostics website, and it is not run by ODIN Diagnostics. The eye-tracking demo is a practice exercise, not a medical test, so nothing on this site should be used to check for a concussion."
 instagram: "Instagram"
 linkedin: "LinkedIn"
 

@@ -198,6 +198,18 @@
     }
   }
 
+  // The tagline, and the note under it that the site is a student project, in small type
+  .odin__footer-about {
+    @include odin-flow($odin-gap);
+  }
+
+  .odin__footer-note {
+    max-width: 28rem;
+    color: var(--odin-quiet);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+  }
+
   .odin__footer-nav {
     display: flex;
     flex-wrap: wrap;
