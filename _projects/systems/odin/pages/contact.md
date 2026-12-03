@@ -1,6 +1,7 @@
 ---
 layout: projects/odin/site
 permalink: /contact/
+odin_app: contact
 ---
 
 <!-- markdownlint-capture -->
@@ -23,6 +24,7 @@ permalink: /contact/
     <dd data-odin-text="site.address"></dd>
   </div>
 </dl>
+<div class="odin__app" data-odin-app></div>
 <p class="odin__partner" data-odin-if="sections.evonexus.image_link">
   <a data-odin-href="sections.evonexus.image_link">
     <img class="odin__partner-logo" data-odin-src="sections.evonexus.image" data-odin-alt="sections.evonexus.image_alt">

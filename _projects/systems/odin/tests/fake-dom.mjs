@@ -114,6 +114,27 @@ export class FakeElement {
   press() {
     return Promise.all((this.listeners.click ?? []).map((listener) => listener()));
   }
+
+  // The same for a form's submit listeners, with an event whose default can be prevented.
+  // `prevented` says whether a listener stopped the browser sending the form itself.
+  async submit() {
+    const event = { prevented: false, preventDefault() { this.prevented = true; } };
+    await Promise.all((this.listeners.submit ?? []).map((listener) => listener(event)));
+    return event;
+  }
+
+  // Elements inside this one with this tag name, in document order.
+  byTag(tagName) {
+    const found = [];
+    const visit = (element) => {
+      for (const child of element.children) {
+        if (child.tagName === tagName.toUpperCase()) found.push(child);
+        visit(child);
+      }
+    };
+    visit(this);
+    return found;
+  }
 }
 
 // h('p', { class: 'x' }, 'words', h('span')) builds an element. A string child is its text.
