@@ -7,8 +7,9 @@ import { isChristmas } from '../js/season.js';
 
 // The theme script's own presets, read from its source, so the test follows the real colours
 const source = readFileSync(new URL('../../../../assets/js/user-preferences.js', import.meta.url), 'utf8');
+const block = source.slice(source.indexOf('const PRESETS = {'), source.indexOf('const SEASONAL_THEMES'));
 const presets = Object.fromEntries(
-  [...source.slice(source.indexOf('const PRESETS = {'), source.indexOf('const SEASONAL_THEMES')).matchAll(
+  [...block.matchAll(
     /^\s*'?([A-Za-z ]+)'?: \{\s*bg: '(#[0-9a-fA-F]+)', text: '(#[0-9a-fA-F]+)',[\s\S]*?accent: '(#[0-9a-fA-F]+)'/gm,
   )].map(([, name, bg, text, accent]) => [name, { bg, text, accent }]),
 );
@@ -21,8 +22,12 @@ function root(theme) {
   return { style: { getPropertyValue: (name) => written[name] ?? '' } };
 }
 
-test('the test reads the presets of the theme script, the Christmas one among them', () => {
-  assert.ok(Object.keys(presets).length >= 8, Object.keys(presets).join(', '));
+test('the test reads every preset of the theme script, the Christmas one among them', () => {
+  // Every preset that names its colours writes one bg and one accent, so a preset the pattern
+  // above cannot read (a new form of name, another order of keys) fails here instead of going untested
+  const written = block.match(/\bbg: '#/g).length;
+  assert.equal(block.match(/\baccent: '#/g).length, written);
+  assert.equal(Object.keys(presets).length, written, Object.keys(presets).join(', '));
   assert.ok(presets.Christmas);
 });
 
@@ -57,4 +62,6 @@ test('the Santa script asks for the Christmas theme before it shows', () => {
   const santa = readFileSync(new URL('../js/santa.js', import.meta.url), 'utf8');
   assert.match(santa, /import \{ isChristmas \} from '\.\/season\.js';/);
   assert.match(santa, /if \(!enabled \|\| !festive\(\) \|\|/);
+  // and leaves when the theme changes under a pointer at rest
+  assert.match(santa, /new MutationObserver\(\(\) => \{ if \(!festive\(\)\) hide\(\); \}\)\s*\.observe\(document\.documentElement, \{ attributes: true, attributeFilter: \['style'\] \}\)/);
 });

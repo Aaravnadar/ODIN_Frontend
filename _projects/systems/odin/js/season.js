@@ -6,6 +6,9 @@
 // by its colours, as its own wallpaper does. So this reads the same three properties and compares
 // them with the Christmas preset the theme script holds. The colours are never copied here: a
 // change to the preset is followed without a change in this file.
+//
+// Matching by colour means any theme with those three colours counts: the preset itself, the AI
+// theme's Christmas suggestion (it has the same colours) and a custom theme saved from either.
 
 // The custom properties the theme script writes for a theme's ground, text and accent
 const PROPERTIES = { bg: '--pref-bg-color', text: '--pref-text-color', accent: '--pref-accent-color' };
