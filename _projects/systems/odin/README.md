@@ -139,8 +139,9 @@ This repo began as the OCS portfolio template, which holds its own pages, lesson
 media.
 
 - The template's pages are kept and build with the site (Aryan's call, To_Ryden_05 fix 9).
-  Three of them would take an address an ODIN page has: `index.md` (`/`),
-  `navigation/about.md` (`/about/`) and `404.html`. Those stay in the repo but are in the
+  Four of them would take an address an ODIN page has: `index.md` (`/`),
+  `navigation/about.md` (`/about/`), `404.html` and `navigation/authentication/admin.md`
+  (`/admin`, which is ODIN's `/admin/` with the last slash left off). Those stay in the repo but are in the
   `exclude` list of `_config.yml` until Aryan decides where they go.
 - `_projects/.makeprojects` registers this kit and the template's two account kits,
   `systems/login` and `systems/profile`. The template's other kits are commented out there, not
@@ -167,8 +168,8 @@ media.
   media that ODIN's pages do not use. The files stay in the repo untouched, so an upstream sync
   still applies.
 
-`tests/site.test.mjs` checks that the template's pages build, that the three above stay out of
-the build, and that nothing ODIN's pages or the account pages need is left out.
+`tests/site.test.mjs` checks that the template's pages build, that the four above stay out of
+the build, that no page under `navigation` takes an ODIN page's address, and that nothing ODIN's pages or the account pages need is left out.
 
 After changing which kits are registered, remove the copies the old ones published:
 `git clean -fdX -- navigation _includes/projects _layouts/projects _data/projects _plugins/projects assets/js/projects assets/css/projects assets/js/login assets/js/api _sass/projects images/projects _posts/projects`,
