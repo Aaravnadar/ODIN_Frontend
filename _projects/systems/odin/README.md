@@ -30,6 +30,8 @@ from. This file lists what the kit holds as each part is added.
 | `js/records.js` | The signed-in visitor's saved runs from `GET /api/odin/assessments`: figures, a chart of the overall score and a table. |
 | `js/admin.js` | For an Admin, `GET /api/odin/admin`: account and sign-up counts, a chart of sign-ups per day, the latest sign-ups and every account with its runs. An account waiting for verification has an Activate button (`POST /api/user/<uid>/verify`). |
 | `js/tone.js` | Writes `data-odin-tone` (`light` or `dark`) on the html element from the page's real background. The styles use it to turn the black logo white on a dark theme. The backend's `logo_light` is not used: its mark is black, so it is lost on a dark ground. |
+| `js/santa.js` | A small pixel Santa that follows the pointer, on every page but the demo. It shows only while the visitor's theme is the Christmas one, and the Pixel Santa switch on the Preferences page turns it off. |
+| `js/season.js` | Says whether the page is wearing the Christmas theme: the three colours the OCS theme script writes on the html element are the Christmas preset's. |
 | `sass/` | The kit's styles. `main.scss` imports the partials; `_tokens.scss` holds the sizes, the spaces and the colour aliases. |
 | `tests/` | Node tests. Run `node --test _projects/systems/odin/tests/*.test.mjs` from the repo root. |
 
