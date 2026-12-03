@@ -215,6 +215,8 @@ test('the header links to the template\'s login page, by the address _config.yml
   const signedIn = account.match(/<li data-account="signed-in" hidden>([\s\S]*?)<\/details>\s*<\/li>/)[1];
   assert.match(signedIn, /<summary\b[^>]*\bdata-account-name><\/summary>/);
   assert.match(signedIn, /href="\{\{ site\.odin\.routes\.records \| relative_url \}\}">\{\{ ui\.profile \| escape \}\}</);
+  // The admin link sits between the two, hidden until js/account.js hears the account is an Admin
+  assert.match(signedIn, /ui\.profile \| escape \}\}<\/a><\/li>\s*<li data-account-admin hidden><a href="\{\{ site\.odin\.routes\.admin \| relative_url \}\}">\{\{ ui\.admin_link \| escape \}\}<\/a><\/li>\s*<li><button type="button" data-account-logout>/);
   assert.match(signedIn, /<button type="button" data-account-logout>\{\{ ui\.logout \| escape \}\}<\/button>/);
   const config = readFileSync(new URL('../../../_config.yml', kit), 'utf8');
   const address = config.match(/^ {2}account:\n(?: {4}.*\n)*? {4}login: "(\/[^"]*)"$/m)[1];

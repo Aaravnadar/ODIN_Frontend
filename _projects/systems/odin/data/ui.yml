@@ -11,6 +11,7 @@ footer_menu: "Footer links"
 account_menu: "Account"
 login: "Login"
 profile: "Profile"
+admin_link: "Admin"
 logout: "Log out"
 preferences: "Preferences"
 # Under the footer's tagline, in small type
