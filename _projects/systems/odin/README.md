@@ -19,16 +19,19 @@ from. This file lists what the kit holds as each part is added.
 | `distribution.json` | Where each source is published. Every destination is an `odin` folder that `.gitignore` covers. |
 | `layouts/site.html` | The whole document of every ODIN page: its own head, header, menu and footer, with no OCS top bar. It loads the OCS stylesheet and the theme script, and no font. The menu is built from the pages the backend lists that have an address in `_config.yml`. The footer carries the notice of the device's regulatory status on every page, and the head takes the tab's icon from the backend. |
 | `pages/` | One file per page. Each names the ODIN layout and its own address. |
-| `data/ui.yml` | The words of the site's own interface: the skip link, the loading line, the error message, the labels of the two menus and the names of the two social networks. Under `app`, `eye-test`, `records` and `admin`, the words the three pages with a script of their own build their parts with. Not ODIN's content. |
+| `data/ui.yml` | The words of the site's own interface: the skip link, the loading line, the error message, the labels of the two menus and the names of the two social networks. Under `app`, `eye-test`, `records`, `admin` and `contact`, the words the four pages with a script of their own build their parts with. Not ODIN's content. |
 | `js/content.js` | Asks the backend for the site basics, the page list, one page and an image's address. |
 | `js/bind.js` | Writes content into markup, by the marks listed below. |
 | `js/page.js` | Shows one page: loads its content, writes it, names the tab and switches the page's state. It also lists the other pages of the menu as `hubs`, which the home page shows as cards, and calls `onReady` each time a page shows. |
-| `js/client.js` | Asks the backend for a signed-in visitor's own data, with the login cookie (the template's `fetchOptions`). Never throws: every answer is `{ status, body }`. |
+| `js/client.js` | Asks the backend for a signed-in visitor's own data, sends the contact form and saves an Admin's changes, with the login cookie (the template's `fetchOptions`): `get`, `post`, `put` and `remove`. Never throws: every answer is `{ status, body }`. |
 | `js/account.js` | The header's account part on every page. Asks `GET /api/id` who is signed in and shows that account's name, whose menu leads to Profile (the account's records page), to Admin (the admin page, shown only when the answer has `is_admin` true) and logs out (`DELETE /api/authenticate`, then the same page again). Signed out, it shows the Login link, which carries the current page as `returnTo` so logging in comes back to it. |
-| `js/dom.js` | Builds the parts the three scripted pages show (elements, a message box, figures, a table), as text, never HTML. |
+| `js/dom.js` | Builds the parts the scripted pages show (elements, a message box, figures, a table), as text, never HTML. |
 | `js/eye-test.js` | The eye-tracking demo: three pointer tasks (follow, jump, hold) standing in for smooth pursuit, saccades and fixation. Measures each, scores it the same way as the backend and saves the run to `POST /api/odin/assessments`. A visitor who is not signed in keeps the run in `sessionStorage` and is offered to save it after logging in. |
 | `js/records.js` | The signed-in visitor's saved runs from `GET /api/odin/assessments`: figures, a chart of the overall score and a table. |
-| `js/admin.js` | For an Admin, `GET /api/odin/admin`: account and sign-up counts, a chart of sign-ups per day, the latest sign-ups and every account with its runs. An account waiting for verification has an Activate button (`POST /api/user/<uid>/verify`). |
+| `js/admin.js` | The admin page, in three OCS tabs (`ocs__tabs`). Accounts: for an Admin, `GET /api/odin/admin`: account and sign-up counts, a chart of sign-ups per day, the latest sign-ups and every account with its runs. An account waiting for verification has an Activate button (`POST /api/user/<uid>/verify`). The other two tabs are the next two scripts. A visitor who is not signed in is sent to the template's login, and one who is not an Admin sees nothing. |
+| `js/admin-messages.js` | The admin page's Messages tab: every message from the contact form, newest first (`GET /api/odin/messages`), the new and handled counts, and a button on each to mark it handled or new again (`PUT /api/odin/messages`). |
+| `js/admin-content.js` | The admin page's Site content tab: a form for the site basics, and for the page chosen in a list, a form for its title, description and menu words and one for each section, its items included. Each form sends only the fields that changed (`PUT /api/odin/site`, `/page?name=` or `/section?page=&name=`); an emptied field is sent as `null`, which clears it. A refused save shows the backend's reason beside each field it names and keeps what was typed. |
+| `js/contact.js` | The contact page's form: name, email and message, sent to `POST /api/odin/contact` with no account needed. It shows sending (the button waits), sent (a thank-you and a way to send another), the backend's reason beside each field it refused, too many messages, and no connection, and keeps what was typed until the message is sent. |
 | `js/tone.js` | Writes `data-odin-tone` (`light` or `dark`) on the html element from the page's real background. The styles use it to turn the black logo white on a dark theme. The backend's `logo_light` is not used: its mark is black, so it is lost on a dark ground. |
 | `js/santa.js` | A small pixel Santa that follows the pointer, on every page but the demo. It shows only while the visitor's theme is the Christmas one, and the Pixel Santa switch on the Preferences page turns it off. |
 | `js/season.js` | Says whether the page is wearing the Christmas theme: the three colours the OCS theme script writes on the html element are the Christmas preset's. Any theme with those colours counts, so the AI theme's Christmas suggestion does too. |
@@ -93,9 +96,9 @@ Two choices that differ from other kits, and why:
 | `pages/records.md` | `/records/` | The page title and line, and the visitor's saved runs (`odin_app: records`). |
 | `pages/marketing.md` | `/marketing/` | A hub to scroll, the concept marketing plan: the opening beside the headset photo, who it is for, the message, its pillars, the channels, the funnel from first look to pilot, and the metrics. |
 | `pages/about.md` | `/about/` | The page title, the page's one line, the lens photo as a band across the page, the mission's paragraphs, what the concept site is and what data it keeps. |
-| `pages/admin.md` | `/admin/` | Not in the site menu: an Admin reaches it from the account menu. The page title and line, and the admin data (`odin_app: admin`), which the backend sends only to an Admin. |
+| `pages/admin.md` | `/admin/` | Not in the site menu: an Admin reaches it from the account menu. The page title and line, and the admin console (`odin_app: admin`): accounts, messages and site content, which the backend sends and takes only from an Admin. |
 | `pages/not-found.md` | `/404.html` | What a visitor sees at an address the site does not have: the backend's words and a button home. |
-| `pages/contact.md` | `/contact/` | The page title, the line under it, phone, email and address as a list of named facts, and the EvoNexus logo with its link. |
+| `pages/contact.md` | `/contact/` | The page title, the line under it, phone, email and address as a list of named facts, the contact form (`odin_app: contact`), and the EvoNexus logo with its link. |
 
 Pages use the shared OCS pieces where one does the job: `ocs__stack` for things one under
 another (a page's title and the line under it, running text, the home page's opening words, the
@@ -106,7 +109,10 @@ the demo's warning and every message the demo, records and admin pages show), `o
 (the loading, error and no JavaScript messages), `ocs__hub-grid` and `ocs__hub-card` (the home
 page's card for each page), `ocs__card` (the featured demo and the admin page's latest sign-ups),
 `ocs__entity-list` (named things as cards), `ocs__links` (a row of buttons, and the way on to the
-next page as an `ocs__btn`), `ocs__stats` (figures) and `ocs__table-wrap` with `ocs__table`.
+next page as an `ocs__btn`), `ocs__stats` (figures), `ocs__table-wrap` with `ocs__table`,
+`ocs__field`, `ocs__label` and `ocs__input` (the contact form and the admin page's forms),
+`ocs__grid--col2` (the form's name and email side by side), `ocs__tabs` (the admin page's tabs)
+and `ocs__status-pill` (a message's status).
 The kit's SCSS adjusts some of them for these pages, always under `.odin`: each side of a split
 keeps its own height, facts are one to a row with a thin rule between them instead of cards three
 across, the notice is at the page's text size and colour, and the hub cards fill a row and carry

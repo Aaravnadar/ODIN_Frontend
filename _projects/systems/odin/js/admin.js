@@ -1,10 +1,14 @@
-// The admin page: every account, its demo runs and how many people have signed up
-// (GET /api/odin/admin, which only an Admin may read). An account still waiting for verification
-// can be activated here, through the template's own POST /api/user/<uid>/verify. An account's name
-// opens everything about it: its details, its figures and every run.
+// The admin page, in three tabs. Accounts: every account, its demo runs and how many people have
+// signed up (GET /api/odin/admin, which only an Admin may read). An account still waiting for
+// verification can be activated here, through the template's own POST /api/user/<uid>/verify. An
+// account's name opens everything about it: its details, its figures and every run. Messages: what
+// visitors sent from the contact form (admin-messages.js). Site content: the words every page
+// shows, edited in place (admin-content.js). The Admin signs in with the template's own login.
 
 import { day, fill, h, messageBox, s, table, tiles, when } from './dom.js';
 import { scoreChart, summary } from './records.js';
+import { showMessages } from './admin-messages.js';
+import { showContent } from './admin-content.js';
 
 // The sign-ups chart's geometry, and each day's bar: one series, so one colour, from a zero line.
 export const CHART = { width: 640, height: 200, left: 28, right: 8, top: 12, bottom: 28, gap: 2 };
@@ -75,10 +79,54 @@ export function runRow(run, say, locale) {
   ];
 }
 
-export function start({ document, mount, client, words, routes }) {
+// The admin page's views, in the order of its tabs.
+export const VIEWS = ['accounts', 'messages', 'content'];
+
+export function start({ document, mount: root, client, words, routes }) {
   const say = { ...words.common, ...words.page };
   const locale = document.documentElement.lang || undefined;
   const make = (tag, attributes, ...children) => h(document, tag, attributes, ...children);
+
+  // A request the backend did not answer for this visitor: not signed in, not an Admin, or no
+  // connection. Shows the page's message for it in the view, and says whether it did.
+  function refused(answer, retry) {
+    if (answer.status === 401) {
+      mount.replaceChildren(messageBox(document, say.sign_in_needed, { label: say.sign_in, href: routes.login }));
+    } else if (answer.status === 403) {
+      mount.replaceChildren(messageBox(document, say.forbidden));
+    } else if (answer.status === 0) {
+      mount.replaceChildren(messageBox(document, say.offline, { label: say.retry, onClick: retry }));
+    } else {
+      return false;
+    }
+    return true;
+  }
+
+  // The tabs that switch between the views, and the panel that shows the chosen one. The OCS
+  // tab bar marks the chosen tab with the active, text-blue-500 and border-blue-500 tokens.
+  const mount = make('div', { class: 'ocs__tabs-panels', id: 'odin-admin-panel', role: 'tabpanel', tabindex: '-1' });
+  const tabs = VIEWS.map((view) => make('button', {
+    class: 'ocs__tabs-btn', type: 'button', role: 'tab', id: `odin-admin-tab-${view}`,
+    'aria-controls': 'odin-admin-panel', 'data-view': view,
+  }, say[`tab_${view}`]));
+  const show = {
+    accounts: load,
+    messages: () => showMessages({ document, mount, client, say, locale, refused }),
+    content: () => showContent({ document, mount, client, say, refused }),
+  };
+  function choose(view) {
+    for (const tab of tabs) {
+      const chosen = tab.getAttribute('data-view') === view;
+      tab.setAttribute('aria-selected', chosen ? 'true' : 'false');
+      tab.setAttribute('class', chosen ? 'ocs__tabs-btn active text-blue-500 border-blue-500' : 'ocs__tabs-btn');
+    }
+    mount.setAttribute('aria-labelledby', `odin-admin-tab-${view}`);
+    return show[view]();
+  }
+  for (const tab of tabs) tab.addEventListener('click', () => choose(tab.getAttribute('data-view')));
+  root.replaceChildren(
+    make('div', { class: 'ocs__tabs' }, make('div', { class: 'ocs__tabs-list', role: 'tablist', 'aria-label': say.tabs_label }, tabs)),
+    mount);
 
   // An account's name in the table, as a button that opens everything about the account
   function nameCell(account) {
@@ -176,5 +224,5 @@ export function start({ document, mount, client, words, routes }) {
     );
   }
 
-  load();
+  choose('accounts');
 }

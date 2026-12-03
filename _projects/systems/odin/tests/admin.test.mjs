@@ -51,7 +51,7 @@ test('pressing an account opens its details and runs, and the way back lists eve
   assert.match(mount.textContent, /account_table_caption/);
   assert.doesNotMatch(mount.textContent, /Indy Technologist/);
   assert.equal(focus.element.textContent, 'Grace Hopper');
-  await mount.children[0].children[0].press();
+  await mount.querySelectorAll('[type="button"]').find((found) => found.textContent === 'back').press();
   await settled();
   assert.ok(button('Open Indy Technologist'));
 });
