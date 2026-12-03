@@ -34,6 +34,7 @@ odin:
     marketing: "/marketing/"
     about: "/about/"
     contact: "/contact/"
+    details: "/details/"
     admin: "/admin/"
     not_found: "/404.html"
   # The template's own account pages, which the ODIN header links to. Their pages, scripts and

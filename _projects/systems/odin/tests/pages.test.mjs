@@ -22,6 +22,7 @@ const PAGES = {
     features: ['image', 'image_alt', 'items'],
     pitch: ['title', 'text'],
   },
+  details: { guide: ['items'] },
   eye_test: { intro: ['text'], tasks: ['title', 'items'], warning: ['title', 'text'] },
   records: { intro: ['text'] },
   marketing: {
