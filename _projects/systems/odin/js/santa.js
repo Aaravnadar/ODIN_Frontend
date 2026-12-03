@@ -1,3 +1,8 @@
+// A small pixel Santa that follows the pointer. It is a Christmas decoration: it shows only while
+// the visitor's theme is the Christmas one (js/season.js), and the Pixel Santa switch on the
+// Preferences page can still turn it off.
+import { isChristmas } from './season.js';
+
 // Pixel art uses one character per pixel. Dots are transparent.
 const sprite = [
   '......WWW.......',
@@ -39,6 +44,10 @@ function readPreference() {
 }
 
 let enabled = readPreference();
+
+// Asked on every move, and whenever the theme script rewrites the html element's style (below),
+// so picking, previewing or resetting a theme is followed without a reload
+const festive = () => isChristmas(document.documentElement, window.SitePreferences?.PRESETS);
 
 const mouseMotion = window.matchMedia(
   '(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)',
@@ -82,7 +91,7 @@ if (pixels) {
   });
 
   window.addEventListener('pointermove', (event) => {
-    if (!enabled || !mouseMotion.matches || event.pointerType !== 'mouse') {
+    if (!enabled || !festive() || !mouseMotion.matches || event.pointerType !== 'mouse') {
       hide();
       return;
     }
@@ -102,4 +111,8 @@ if (pixels) {
   document.documentElement.addEventListener('pointerleave', hide);
   window.addEventListener('blur', hide);
   mouseMotion.addEventListener('change', hide);
+  // A theme can change while the pointer rests (a preview picked by keyboard, a theme that
+  // arrives from the account), so the Santa also leaves as soon as the colours stop being Christmas's
+  new MutationObserver(() => { if (!festive()) hide(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
 }
