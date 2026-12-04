@@ -1,0 +1,120 @@
+{%- comment -%}
+  The sign-in page: the eyes opening on one side, log in and sign up on the other. The look is
+  this kit's. The template's login kit runs the forms and finds each part by its id, so the ids
+  and the form-group class stay as that kit names them. Words come from the interface file. The
+  schools are Flask's own list, loaded by that kit.
+{%- endcomment -%}
+{%- assign ui = site.data.projects.odin.ui -%}
+<div class="odin__sign-in">
+  <div class="odin__sign-in-side" data-odin-if="sections.eyes">
+    <img class="odin__eyes" data-odin-src="sections.eyes.image" data-odin-alt="sections.eyes.image_alt">
+    <p data-odin-text="site.tagline"></p>
+  </div>
+  <div class="ocs__stack ocs__stack--wide odin__sign-in-form">
+    <h1>{{ ui.sign_in_title | escape }}</h1>
+    <div class="ocs__links" role="group" aria-label="{{ ui.sign_in_title | escape }}">
+      <button class="ocs__btn medium accent" type="button" data-sign-in-tab="login" aria-pressed="true">{{ ui.login | escape }}</button>
+      <button class="ocs__btn medium accent" type="button" data-sign-in-tab="signup" aria-pressed="false">{{ ui.sign_up | escape }}</button>
+    </div>
+    <section data-sign-in-part="login" aria-label="{{ ui.login | escape }}">
+      <form class="ocs__stack" id="pythonForm" onsubmit="loginBoth(); return false;">
+        <div class="ocs__field form-group">
+          <label class="ocs__label" for="uid">{{ ui.field_uid | escape }}</label>
+          <input class="ocs__input" id="uid" type="text" autocomplete="username" required>
+        </div>
+        <div class="ocs__field form-group">
+          <label class="ocs__label" for="password">{{ ui.field_password | escape }}</label>
+          <input class="ocs__input" id="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="ocs__btn large accent fill" type="submit">{{ ui.login | escape }}</button>
+        <p class="odin__status" id="message" role="alert"></p>
+        <div class="ocs__stack" id="reverify" hidden>
+          <p>{{ ui.reverify | escape }}</p>
+          <div class="g_id_signin" data-type="standard" data-size="large" data-text="signin_with" data-shape="rectangular"></div>
+          <p id="reverify-status"></p>
+        </div>
+        <p><a href="{{ '/support?topic=reset' | relative_url }}">{{ ui.forgot | escape }}</a></p>
+      </form>
+    </section>
+    <section data-sign-in-part="signup" aria-label="{{ ui.sign_up | escape }}" hidden>
+      <div class="ocs__stack" id="oauth-verification" hidden>
+        <p>{{ ui.verify_school | escape }}</p>
+        <div id="g_id_onload" data-client_id="{{ site.google_client_id }}" data-callback="handleGoogleSignIn" data-auto_prompt="false"></div>
+        <div class="g_id_signin" data-type="standard" data-size="large" data-text="signin_with" data-shape="rectangular"></div>
+        <p class="ocs__links"><button class="ocs__btn medium accent" type="button" onclick="showSignupForm()">{{ ui.back | escape }}</button></p>
+        <div id="oauth-status" role="status"></div>
+      </div>
+      <form class="ocs__stack" id="signupForm" onsubmit="handleSignupSubmit(event);">
+        <div class="ocs__field form-group">
+          <label class="ocs__label" for="signupRole">{{ ui.field_role | escape }}</label>
+          <select class="ocs__input" id="signupRole">
+            <option value="student" selected>{{ ui.role_student | escape }}</option>
+            <option value="mentor">{{ ui.role_mentor | escape }}</option>
+            <option value="guest" id="guestOption" hidden disabled>{{ ui.role_guest | escape }}</option>
+          </select>
+          <p id="guest-note" hidden>{{ ui.guest_note | escape }} <span id="guest-closes"></span></p>
+        </div>
+        <div class="ocs__field form-group">
+          <label class="ocs__label" for="name">{{ ui.field_name | escape }}</label>
+          <input class="ocs__input" id="name" type="text" autocomplete="name" required>
+        </div>
+        <div class="ocs__field form-group">
+          <label class="ocs__label" for="signupUid">{{ ui.field_uid | escape }}</label>
+          <input class="ocs__input" id="signupUid" type="text" autocomplete="username" required>
+        </div>
+        <div class="ocs__field form-group">
+          <label class="ocs__label" for="signupSid">{{ ui.field_sid | escape }}</label>
+          <input class="ocs__input" id="signupSid" type="text" required>
+        </div>
+        <div class="ocs__field form-group">
+          <label class="ocs__label" for="signupSchool">{{ ui.field_school | escape }}</label>
+          <select class="ocs__input" id="signupSchool" required>
+            <option value="" disabled selected>{{ ui.choose_school | escape }}</option>
+          </select>
+        </div>
+        <div class="ocs__field form-group">
+          <label class="ocs__label" for="signupEmail">{{ ui.field_email | escape }}</label>
+          <input class="ocs__input" id="signupEmail" type="email" autocomplete="email" required>
+        </div>
+        <div class="ocs__field form-group">
+          <label class="ocs__label" for="signupPassword">{{ ui.field_password | escape }}</label>
+          <input class="ocs__input" id="signupPassword" type="password" autocomplete="new-password" required>
+        </div>
+        <div class="ocs__field form-group">
+          <label class="ocs__label" for="confirmPassword">{{ ui.field_confirm | escape }}</label>
+          <input class="ocs__input" id="confirmPassword" type="password" autocomplete="new-password" required>
+        </div>
+        <p id="password-validation-message" role="status"></p>
+        <button class="ocs__btn large accent fill" type="submit">{{ ui.sign_up | escape }}</button>
+        <p class="odin__backend-status" aria-hidden="true">
+          <span id="flaskStatus"><span class="status-icon"></span><span class="status-text"></span></span>
+          <span id="springStatus"><span class="status-icon"></span><span class="status-text"></span></span>
+        </p>
+        <p id="overallStatus" class="hidden" role="status"></p>
+      </form>
+    </section>
+  </div>
+</div>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script type="module">
+  import { baseurl, pythonURI, javaURI, fetchOptions, GOOGLE_CLIENT_ID, springEnabled } from '{{ site.baseurl }}/assets/js/api/config.js';
+  import { loginReturnPath } from '{{ site.baseurl }}/assets/js/api/login-return.js';
+  import { reverifyNeeded, staffMustVerify, reverify } from '{{ site.baseurl }}/assets/js/api/reverify.js';
+  import { SPRING_PASSWORD_RULES, meetsSpringPasswordRules, attachPasswordChecklist } from '{{ site.baseurl }}/assets/js/api/passwordRules.js';
+  import { createBackends } from '{{ site.baseurl }}/assets/js/login/backend.js';
+  import { createSession } from '{{ site.baseurl }}/assets/js/login/session.js';
+  import { startLoginPage } from '{{ site.baseurl }}/assets/js/login/login-page.js';
+  import { startSignIn, withReturn } from '{{ site.baseurl }}/assets/js/projects/odin/sign-in.js';
+
+  // Signing in goes back to the page the visitor came from, or to their account
+  history.replaceState(null, '', withReturn(window.location.href, {{ site.odin.routes.account | relative_url | jsonify }}));
+  startSignIn(document, window.location.hash);
+  startLoginPage({
+    session: createSession(createBackends({ pythonURI, javaURI, fetchOptions, springEnabled })),
+    pythonURI, javaURI, fetchOptions, GOOGLE_CLIENT_ID, loginReturnPath,
+    reverifyNeeded, staffMustVerify, reverify,
+    SPRING_PASSWORD_RULES, meetsSpringPasswordRules, attachPasswordChecklist,
+    baseurl,
+  });
+</script>
+<script type="module" src="{{ '/assets/js/api/passwordFields.js' | relative_url }}"></script>

@@ -1,0 +1,763 @@
+// The home page's opening, the product page, the team, the sign-in page and the account tabs.
+// Built from the shared ocs__ pieces where there is one; every colour is the theme's.
+
+.odin {
+  // Home: the photo is the whole window, behind the header too, faded so any theme's text reads on
+  // it. The page is exactly one screen and does not scroll, unless the window is too short for it.
+  &:has(.odin__hero) {
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+
+      @media (min-height: 38rem) {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+      }
+    }
+
+    .odin__header {
+      position: relative;
+      border-bottom-color: transparent;
+      background: none;
+    }
+
+    .odin__main {
+      display: grid;
+      flex: 1;
+      align-items: center;
+      min-height: 0;
+    }
+
+    // A picked theme paints the page itself, so the photo sits over that and under everything else
+    .odin__hero-inner,
+    .odin__small-print {
+      position: relative;
+      z-index: 1;
+    }
+  }
+
+  .odin__hero-photo {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    opacity: 0.5;
+  }
+
+  // A dark photo greys a light page more than it darkens a dark one
+  &[data-odin-tone="light"] .odin__hero-photo {
+    opacity: 0.16;
+  }
+
+  // The name at the top, in the middle, and the ways in below it in one row
+  .odin__hero-inner {
+    display: grid;
+    gap: clamp(2rem, 8vh, 5.5rem);
+    text-align: center;
+
+    .ocs__lead {
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 8vw, 7rem);
+      line-height: 1;
+    }
+  }
+
+  .odin__hubs {
+    @include odin-plain-list;
+
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: $odin-gap;
+    text-align: left;
+
+    @media (max-width: 64rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    // A phone: two by two, names only, so all four fit on the one screen
+    @include odin-narrow {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .ocs__nav-card {
+    position: relative;
+    height: 100%;
+    padding: $odin-space-block $odin-space-block ($odin-space-block * 2);
+
+    @include odin-narrow {
+      padding: $odin-gap;
+    }
+
+    border-radius: $odin-radius;
+    background: var(--odin-paper);
+
+    @include odin-focus-ring;
+
+    .ocs__nav-card-title {
+      flex: none;
+      color: var(--odin-ink);
+      font-size: $odin-text-subheading;
+    }
+
+    .ocs__text {
+      flex-basis: auto;
+      color: var(--odin-quiet);
+      font-size: $odin-text-caption;
+
+      @include odin-narrow {
+        display: none;
+      }
+    }
+
+    // An arrow that moves on with the pointer
+    &::after {
+      content: "\2192";
+      position: absolute;
+      bottom: $odin-gap;
+      left: $odin-space-block;
+      color: var(--odin-signal);
+      font-size: $odin-text-subheading;
+      transition: translate 0.2s ease;
+
+      @include odin-narrow {
+        display: none;
+      }
+    }
+
+    &:hover::after {
+      translate: 0.4rem 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+
+      &:hover {
+        transform: none;
+      }
+    }
+  }
+
+  // Product: words beside a picture
+  .odin__opening-split {
+    padding: $odin-space-section 0;
+  }
+
+  .ocs__split.odin__opening-split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+
+    @include odin-narrow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .ocs__split.odin__opening-split,
+  .ocs__split.odin__split-center {
+    align-items: center;
+    gap: $odin-space-section;
+
+    @include odin-narrow {
+      gap: $odin-space-block;
+    }
+  }
+
+  // The picture of the eyes opening is wide and short
+  img.odin__eyes {
+    width: 100%;
+    aspect-ratio: auto 547 / 253;
+  }
+
+  // A picture that repeats. A visitor who asked for less motion gets the still one in its place.
+  .odin__loop-still {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .odin__loop-moving {
+      display: none;
+    }
+
+    .odin__loop-still {
+      display: block;
+    }
+  }
+
+  // Parts of a page are set apart by their space. Said again here, after the shared pieces take
+  // their own margins away, so a list keeps its gap under the words before it.
+  .odin__section {
+    @include odin-flow($odin-space-block);
+
+    border-top: 0;
+    scroll-margin-top: 5rem;
+  }
+
+  .odin__main section > h2 + * {
+    margin-top: $odin-space-block;
+  }
+
+  // Nothing runs off the side: a band reaches both edges of the window
+  &,
+  body {
+    overflow-x: clip;
+  }
+
+  .odin__section {
+    padding: $odin-space-section 0;
+  }
+
+  .odin__section + .odin__section {
+    margin-top: 0;
+  }
+
+  // A band a shade off the page, across the window, so the parts of a long page are told apart
+  .odin__band-section {
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    padding-left: calc(50vw - 50%);
+    padding-right: calc(50vw - 50%);
+    background: var(--odin-tint);
+  }
+
+  .odin__section h2 {
+    font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+  }
+
+  // A heading on one side, what it is about on the other, so no half of the page is empty
+  .ocs__split.odin__split-lead {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: $odin-space-section;
+    margin-top: 0;
+
+    @include odin-narrow {
+      grid-template-columns: minmax(0, 1fr);
+      gap: $odin-space-block;
+    }
+
+    .ocs__facts > div {
+      grid-template-columns: $odin-facts-columns;
+
+      @include odin-narrow {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .ocs__facts dt {
+      font-size: $odin-text-body;
+      font-weight: 600;
+    }
+
+    .ocs__facts dd {
+      font-size: $odin-text-body;
+    }
+  }
+
+  .ocs__entity-list {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: $odin-gap;
+
+    li {
+      padding: $odin-space-block;
+      border-top: 3px solid var(--odin-signal);
+      border-radius: $odin-radius;
+    }
+
+    p {
+      font-size: $odin-text-body;
+    }
+  }
+
+  // The figures side by side, large, in the accent
+  .ocs__facts.odin__figures {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: $odin-space-section;
+    border-bottom: 0;
+
+    > div {
+      grid-template-columns: minmax(0, 1fr);
+      border-top: 3px solid var(--odin-signal);
+    }
+
+    dt {
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+    }
+
+    dd {
+      font-size: $odin-text-subheading;
+    }
+  }
+
+  .odin__demo-head.ocs__split {
+    align-items: stretch;
+    margin-top: 0;
+  }
+
+  .odin__contact.ocs__split {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: $odin-space-section;
+
+    @include odin-narrow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .odin__app {
+      margin-top: 0;
+      padding: $odin-space-block;
+      border-radius: $odin-radius;
+      background: var(--odin-tint);
+    }
+  }
+
+  // The account: who it is on one side, their runs on the other
+  .odin__account-view-split {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+    gap: $odin-space-section;
+    align-items: start;
+
+    @include odin-narrow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    > div .ocs__facts > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .odin__logout {
+      border-top: 0;
+    }
+  }
+
+  .odin__page-head {
+    max-width: none;
+    padding: $odin-space-section 0 $odin-space-block;
+
+    .ocs__lead {
+      max-width: $odin-line-width * 1.5;
+    }
+  }
+
+  .odin__prose {
+    max-width: $odin-line-width * 1.4;
+  }
+
+  // The demo stands out from the rest: it is the thing to do on the page
+  .odin__section.odin__demo {
+    margin: $odin-space-section 0;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    border: $odin-rule-line;
+    border-radius: $odin-radius;
+    background: var(--odin-tint);
+
+    .odin__arena {
+      background-color: var(--odin-paper);
+    }
+
+    .odin__arena-panel {
+      background-color: var(--odin-paper);
+    }
+  }
+
+  // About: each person is a card that opens on a press
+  .odin__team {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    align-items: start;
+    gap: $odin-gap;
+  }
+
+  .odin__person {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+
+    summary {
+      display: grid;
+      gap: 0.25rem;
+      padding: $odin-gap;
+      list-style: none;
+      cursor: pointer;
+
+      @include odin-focus-ring(-3px);
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    summary {
+      padding: 0 0 $odin-gap;
+    }
+
+    summary > span {
+      padding: 0 $odin-gap;
+    }
+
+    img.ocs__image-frame {
+      aspect-ratio: 1;
+      object-fit: cover;
+      margin-bottom: $odin-gap-tight;
+      border-radius: 0;
+      transition: transform 0.3s ease;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+
+    summary:hover img {
+      transform: scale(1.03);
+    }
+
+    &:hover,
+    &[open] {
+      border-color: var(--odin-signal);
+    }
+
+    > .ocs__stack {
+      padding: 0 $odin-gap $odin-gap;
+      font-size: $odin-text-caption;
+    }
+
+    h3 {
+      font-size: $odin-text-caption;
+    }
+  }
+
+  .odin__person-name {
+    font-size: $odin-text-subheading;
+    font-weight: 600;
+  }
+
+  // Sign in: the eyes on one side, the form on the other, in one frame
+  .odin__sign-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 38rem;
+    margin-top: $odin-space-section;
+    overflow: hidden;
+    border: $odin-rule-line;
+    border-radius: $odin-radius;
+
+    @include odin-narrow {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+      margin-top: $odin-space-block;
+    }
+  }
+
+  .odin__sign-in-side {
+    display: grid;
+    align-content: center;
+    background: var(--odin-tint);
+    border-right: $odin-rule-line;
+
+    @include odin-narrow {
+      border-right: 0;
+      border-bottom: $odin-rule-line;
+    }
+
+    p {
+      padding: $odin-gap $odin-space-block;
+      font-weight: 600;
+    }
+  }
+
+  .odin__sign-in-form {
+    justify-content: center;
+    padding: clamp(1.5rem, 5vw, 4rem);
+
+    h1 {
+      font-size: $odin-text-title;
+    }
+
+    [aria-pressed="true"] {
+      border-color: var(--odin-signal);
+      text-decoration: underline;
+      text-underline-offset: 0.3em;
+    }
+
+    [aria-pressed="false"] {
+      border-color: var(--odin-rule);
+    }
+
+    .ocs__input {
+      min-height: 3rem;
+    }
+
+    .hidden,
+    .odin__backend-status {
+      display: none;
+    }
+  }
+
+  // The account's pages as tabs, the one being shown underlined in the accent
+  .odin__account-tabs {
+    margin-top: $odin-space-block;
+
+    .ocs__tabs-btn {
+      color: var(--odin-ink);
+
+      &[aria-current="page"] {
+        border-bottom-color: var(--odin-signal);
+        font-weight: 600;
+      }
+    }
+  }
+
+  .odin__account-tabs + .odin__page-head {
+    padding-top: $odin-space-block;
+  }
+
+  .odin__logout {
+    padding-top: $odin-space-block;
+    border-top: $odin-rule-line;
+  }
+
+  // Larger, tighter headings on every page
+  h1,
+  h2 {
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .odin__page-head h1,
+  .odin__opening-split h1,
+  .odin__cover h1 {
+    font-size: clamp(2.75rem, 6vw, 5rem);
+    line-height: 1.02;
+  }
+
+  .odin__opening-split {
+    min-height: min(40rem, calc(100vh - 5rem));
+  }
+
+  // A page that opens on a photo across the window, faded into the theme's own ground
+  .odin__cover {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: min(32rem, 62vh);
+    margin: 0 calc(50% - 50vw);
+    padding: $odin-space-section calc(50vw - 50%);
+    overflow: hidden;
+  }
+
+  .odin__cover-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 45%;
+    opacity: 0.55;
+  }
+
+  &[data-odin-tone="light"] .odin__cover-photo {
+    opacity: 0.16;
+  }
+
+  .odin__cover-words {
+    position: relative;
+  }
+
+  // What ODIN is for, said large across the page
+  .odin__statement {
+    > .ocs__stack p:first-child {
+      max-width: 24em;
+      font-size: clamp(1.5rem, 3.2vw, 2.6rem);
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    > .ocs__stack p + p {
+      max-width: $odin-line-width * 1.2;
+      font-size: $odin-text-subheading;
+    }
+
+    .ocs__badge {
+      width: fit-content;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+    }
+  }
+
+  // The one bold part of a page: the theme's accent as the ground, its background as the text
+  .odin__bold {
+    background: var(--odin-signal);
+
+    h2,
+    p,
+    dt,
+    dd {
+      color: var(--odin-paper) !important;
+    }
+
+    .ocs__facts.odin__figures > div {
+      align-content: start;
+      border-top: 2px solid var(--odin-paper);
+    }
+
+    .ocs__facts.odin__figures dt {
+      font-size: clamp(2.25rem, 5.2vw, 4.5rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+  }
+
+  // Steps as one line across the page, each number on it
+  .odin__steps--row {
+    gap: $odin-space-block;
+
+    > li {
+      padding: 4rem 0 0;
+      border-top: 0;
+
+      &::before {
+        width: 2.75rem;
+        height: 2.75rem;
+        border: 0;
+        background: var(--odin-signal);
+        color: var(--odin-paper);
+        font-weight: 700;
+      }
+
+      &:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        top: 1.375rem;
+        left: 3.5rem;
+        right: calc(#{$odin-space-block} * -1 + 0.75rem);
+        border-top: 2px solid var(--odin-rule);
+
+        @include odin-narrow {
+          display: none;
+        }
+      }
+    }
+
+    @include odin-narrow {
+      > li {
+        padding: 0 0 0 4rem;
+      }
+    }
+  }
+
+  // Short facts two by two, with a line above each in place of a box
+  .ocs__entity-list.odin__pairs {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: $odin-space-block;
+
+    li {
+      padding: $odin-gap 0 0;
+      border: 0;
+      border-top: 2px solid var(--odin-signal);
+      border-radius: 0;
+      background: none;
+    }
+  }
+
+  // The team: larger photos, and a mark that says the card opens
+  .odin__team {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: $odin-space-block;
+  }
+
+  .odin__person summary {
+    position: relative;
+
+    &::after {
+      content: "+";
+      position: absolute;
+      right: $odin-gap;
+      bottom: $odin-gap;
+      display: grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      background: var(--odin-signal);
+      color: var(--odin-paper);
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1;
+      transition: rotate 0.2s ease;
+    }
+  }
+
+  .odin__person[open] summary::after {
+    rotate: 45deg;
+  }
+
+  .odin__person img.ocs__image-frame {
+    aspect-ratio: 1;
+  }
+
+  // Sign in: the whole window, the eyes on one half
+  .odin__sign-in {
+    width: 100vw;
+    min-height: calc(100vh - 4rem);
+    margin: 0 0 0 calc(50% - 50vw);
+    border: 0;
+    border-radius: 0;
+  }
+
+  .odin__sign-in-side p {
+    padding: $odin-space-block;
+    font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .odin__sign-in-form {
+    width: 100%;
+    max-width: 36rem;
+    margin: 0 auto;
+  }
+
+  .odin__sign-in-form h1 {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  // The account's card
+  .odin__account-view-split .ocs__card {
+    margin-bottom: 0;
+
+    .ocs__avatar {
+      width: 4.5rem;
+      height: 4.5rem;
+      margin-bottom: $odin-gap;
+      font-size: 1.5rem;
+      text-decoration: none;
+    }
+
+    h2 {
+      margin-bottom: $odin-gap;
+      font-size: $odin-text-subheading;
+    }
+  }
+
+  // Tiles and cards rise a little under the pointer
+  .ocs__stat {
+    transition: border-color 0.2s ease;
+
+    &:hover {
+      border-color: var(--odin-signal);
+    }
+  }
+}

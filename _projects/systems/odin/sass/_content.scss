@@ -15,8 +15,13 @@
 
   // A photo, in the shared ocs__image-frame. It fills the width it is given. A photo's own shape
   // is used once its file arrives; until then its space is kept in a usual photo's shape.
-  .ocs__image-frame {
+  // The shared frame's border and padding are taken away: a photo stands on its own.
+  img.ocs__image-frame {
     width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: $odin-radius;
+    background: none;
     aspect-ratio: auto $odin-shape-photo;
   }
 
@@ -176,20 +181,6 @@
 }
 
 .odin {
-  .ocs__split.odin__about-intro {
-    align-items: center;
-    padding: $odin-space-section 0;
-
-    .odin__prose {
-      padding-top: 0;
-    }
-
-    img {
-      aspect-ratio: $odin-shape-photo;
-      object-fit: cover;
-    }
-  }
-
   .ocs__facts.odin__about-facts {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
     gap: $odin-space-block;

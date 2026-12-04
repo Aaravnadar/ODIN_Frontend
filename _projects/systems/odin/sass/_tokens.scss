@@ -18,7 +18,7 @@ $odin-text-caption: 0.875rem;
 
 // The widest the page's column runs, the widest a line of reading text runs, and the space kept
 // at the column's sides.
-$odin-page-width: 72rem;
+$odin-page-width: 80rem;
 $odin-line-width: 40rem;
 $odin-gutter: clamp(1.25rem, 4vw, 3rem);
 // The header's bar is wider than the page's column, so the logo, the menu and the account links
@@ -31,7 +31,7 @@ $odin-gap: $spacing-md;
 // The space between the blocks of a page, from the shared scale, and the space above and below a
 // whole section. The shared scale stops at 30px, so the larger one is the kit's own.
 $odin-space-block: $spacing-xl;
-$odin-space-section: clamp(3.5rem, 8vw, 6rem);
+$odin-space-section: clamp(2.75rem, 5.5vw, 4.5rem);
 
 // The names every other rule in the kit uses. Each one is the theme's text or accent, or the text
 // mixed into the theme's background, so the page reads in any theme. The quiet shade keeps 80% of

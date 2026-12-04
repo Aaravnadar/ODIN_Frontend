@@ -1,5 +1,5 @@
-// What every page has around its own content: the header with the logo and the menu, and the
-// footer. Both are filled from the backend and show only when the page does.
+// What every page has around its own content: the header with the logo and the menu, and one
+// line of small print.
 
 .odin {
   // A bar across the whole window, a shade off the page, with one row in it: the logo at the left,
@@ -10,13 +10,16 @@
   .odin__header {
     display: grid;
     grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+    position: sticky;
+    top: 0;
+    z-index: 20;
     grid-template-areas: "brand menu account";
     align-items: center;
     gap: $odin-gap-tight $odin-space-block;
     // The browser's max(), passed through as text: the site's Sass would read it as its own
     padding: $odin-gap-tight unquote("max(#{$odin-gutter}, calc((100% - #{$odin-header-width}) / 2 + #{$odin-gutter}))");
     border-bottom: $odin-rule-line;
-    background: var(--odin-tint);
+    background: color-mix(in srgb, var(--odin-ink) 4%, var(--odin-paper));
 
     > .odin__brand {
       grid-area: brand;
@@ -31,8 +34,9 @@
       justify-self: end;
     }
 
-    // Too narrow for the three side by side: the menu goes under, across the bar
-    @media (max-width: 75rem) {
+    // A phone: the logo and the account button, then the menu across the bar
+    @include odin-narrow {
+      position: static;
       grid-template-columns: minmax(0, 1fr) auto;
       grid-template-areas:
         "brand account"
@@ -41,20 +45,10 @@
       > nav:first-of-type .odin__menu {
         justify-content: center;
       }
-    }
 
-    // A phone: the logo at its full size on a row of its own, then the menu, then the account links
-    @include odin-narrow {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas:
-        "brand"
-        "menu"
-        "account";
-      padding-top: $odin-gap;
-
-      > .odin__brand,
-      > nav:last-of-type {
-        justify-self: center;
+      .odin__logo {
+        max-width: 100%;
+        height: auto;
       }
     }
   }
@@ -87,74 +81,9 @@
     gap: 0 1.5rem;
   }
 
-  // The signed-in account's name, which opens a short menu under it: its records, the admin page for an Admin, and signing out
-  .odin__account-menu {
-    position: relative;
-  }
-
-  .odin__account-name {
-    gap: 0.35rem;
-    cursor: pointer;
-    list-style: none;
-    text-decoration: underline;
-    text-underline-offset: 0.3em;
-
-    &::-webkit-details-marker {
-      display: none;
-    }
-
-    // A small arrow after the name, pointing up while the menu is open
-    &::after {
-      content: "";
-      width: 0.4em;
-      height: 0.4em;
-      border-right: 2px solid currentColor;
-      border-bottom: 2px solid currentColor;
-      transform: translateY(-0.15em) rotate(45deg);
-    }
-
-    @include odin-focus-ring;
-  }
-
-  .odin__account-menu[open] .odin__account-name::after {
-    transform: translateY(0.1em) rotate(225deg);
-  }
-
-  .odin__account-list {
-    @include odin-plain-list;
-
-    position: absolute;
-    top: 100%;
-    right: 0;
-    z-index: 10;
-    min-width: 11rem;
-    padding: $odin-gap-tight 0;
-    border: $odin-rule-line;
-    border-radius: $odin-radius;
-    background: var(--odin-paper);
-    box-shadow: 0 12px 28px color-mix(in srgb, var(--odin-ink) 14%, transparent);
-
-    a,
-    button {
-      display: block;
-      width: 100%;
-      padding: 0.6rem 1rem;
-      border: 0;
-      background: none;
-      color: var(--odin-ink);
-      font: inherit;
-      font-size: $odin-text-caption;
-      text-align: left;
-      text-decoration: none;
-      cursor: pointer;
-
-      &:hover {
-        background: var(--odin-tint);
-        color: var(--odin-ink);
-      }
-
-      @include odin-focus-ring(-2px);
-    }
+  // The one account button: log in, or the signed-in account's name
+  .odin__header .ocs__btn {
+    white-space: nowrap;
   }
 
   // Tall enough for a thumb, whatever size of type a visitor's theme sets. The page being shown
@@ -181,80 +110,33 @@
     }
   }
 
-  .odin__footer {
+  // One quiet line at the end of every page
+  .odin__small-print {
     @include odin-column;
 
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    gap: $odin-space-block;
+    padding-top: $odin-gap;
+    padding-bottom: $odin-gap;
+
+    p {
+      color: var(--odin-quiet);
+      font-size: 0.75rem;
+      text-align: center;
+    }
+  }
+
+  // The device's regulatory status in ODIN's words, on the pages that make its claims
+  .odin__notice {
     margin-top: $odin-space-section;
-    padding-top: $odin-space-block;
-    padding-bottom: $odin-space-block;
-    border-top: $odin-rule-line;
-    font-size: $odin-text-caption;
-
-    @include odin-narrow {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  // The tagline, and the note under it that the site is a student project, in small type
-  .odin__footer-about {
-    @include odin-flow($odin-gap);
-  }
-
-  .odin__footer-note {
-    max-width: 28rem;
-    color: var(--odin-quiet);
-    font-size: 0.8125rem;
-    line-height: 1.55;
-  }
-
-  .odin__footer-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: $odin-gap $odin-space-block;
-  }
-
-  // The same links as the menu, in the text colour and underlined: the accent is kept for the
-  // page's one main action.
-  .odin__footer-links {
-    @include odin-plain-list;
-
-    a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-      color: var(--odin-ink);
-
-      &:hover {
-        color: var(--odin-ink);
-      }
-    }
-  }
-
-  // The notice every page carries: the device's regulatory status, in ODIN's words, in the
-  // shared ocs__callout. It has a row of the footer to itself, at the size of the page's own text
-  // and in the text colour, so it is not passed over. Its lines run no longer than a reading line.
-  .ocs__callout {
-    @include odin-flow($odin-gap-tight);
-
-    grid-column: 1 / -1;
-    margin-top: 0;
     color: var(--odin-ink);
-    font-size: $odin-text-body;
-
-    > * {
-      max-width: $odin-line-width;
-    }
+    font-size: $odin-text-caption;
+    scroll-margin-top: 5rem;
 
     h2 {
       font-size: $odin-text-body;
     }
-  }
 
-  .odin__footer-legal {
-    grid-column: 1 / -1;
-    color: var(--odin-quiet);
+    p {
+      max-width: none;
+    }
   }
 }

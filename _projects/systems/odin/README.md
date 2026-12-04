@@ -25,6 +25,8 @@ from. This file lists what the kit holds as each part is added.
 | `js/page.js` | Shows one page: loads its content, writes it, names the tab and switches the page's state. It also lists the other pages of the menu as `hubs`, which the home page shows as cards, and calls `onReady` each time a page shows. |
 | `js/client.js` | Asks the backend for a signed-in visitor's own data, sends the contact form and saves an Admin's changes, with the login cookie (the template's `fetchOptions`): `get`, `post`, `put` and `remove`. Never throws: every answer is `{ status, body }`. |
 | `js/account.js` | The header's account part on every page. Asks `GET /api/id` who is signed in and shows that account's name, whose menu leads to Profile (the account's records page), to Admin (the admin page, shown only when the answer has `is_admin` true) and logs out (`DELETE /api/authenticate`, then the same page again). Signed out, it shows the Login link, which carries the current page as `returnTo` so logging in comes back to it. |
+| `js/my-account.js` | The account page: who is signed in, their runs (from `js/records.js`) and log out. |
+| `js/sign-in.js` | The sign-in page (`includes/sign-in.html`): shows log in or sign up. The template's login kit runs the forms. |
 | `js/dom.js` | Builds the parts the scripted pages show (elements, a message box, figures, a table), as text, never HTML. |
 | `js/eye-test.js` | The eye-tracking demo: three pointer tasks (follow, jump, hold) standing in for smooth pursuit, saccades and fixation. Measures each, scores it the same way as the backend and saves the run to `POST /api/odin/assessments`. A visitor who is not signed in keeps the run in `sessionStorage` and is offered to save it after logging in. |
 | `js/records.js` | The signed-in visitor's saved runs from `GET /api/odin/assessments`: figures, a chart of the overall score and a table. |
@@ -91,11 +93,10 @@ Two choices that differ from other kits, and why:
 | Page file | Address | Shows |
 |---|---|---|
 | `pages/home.md` | `/` | The hub: the short line, the question and the line under it, a numbered card for every other page of the menu (its menu words and description, the whole card a link), and the demo singled out with its button and a short line linking to the regulatory notice in the footer. |
-| `pages/how-it-works.md` | `/how-it-works/` | A hub to scroll: the explanation with the line linking to the regulatory notice beside the backend's picture, the figures, the eye movements as cards, the steps of an assessment, the headset photo beside the features, and the closing paragraph with a link on to the demo. |
-| `pages/eye-test.md` | `/eye-test/` | The demo: the page title and line, the not-a-medical-test warning, the demo itself (`odin_app: eye-test`) and the three tasks as steps. |
-| `pages/records.md` | `/records/` | The page title and line, and the visitor's saved runs (`odin_app: records`). |
 | `pages/marketing.md` | `/marketing/` | A hub to scroll, the concept marketing plan: the opening beside the headset photo, who it is for, the message, its pillars, the channels, the funnel from first look to pilot, and the metrics. |
 | `pages/about.md` | `/about/` | The page title, the page's one line, the lens photo as a band across the page, the mission's paragraphs, what the concept site is and what data it keeps. |
+| `pages/product.md` | `/product/` | What ODIN wants to achieve, how an assessment goes, the demo (`odin_app: eye-test`), why the eyes, the figures and who it is for. |
+| `pages/account.md` | `/account/` | The signed-in account: its details, its saved runs and log out (`odin_app: my-account`). Profile, Preferences and Admin are tabs across its pages. |
 | `pages/admin.md` | `/admin/` | Not in the site menu: an Admin reaches it from the account menu. The page title and line, and the admin console (`odin_app: admin`): accounts, messages and site content, which the backend sends and takes only from an Admin. |
 | `pages/not-found.md` | `/404.html` | What a visitor sees at an address the site does not have: the backend's words and a button home. |
 | `pages/contact.md` | `/contact/` | The page title, the line under it, phone, email and address as a list of named facts, the contact form (`odin_app: contact`), and the EvoNexus logo with its link. |

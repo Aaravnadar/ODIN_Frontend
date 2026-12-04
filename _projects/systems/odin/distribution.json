@@ -9,6 +9,10 @@
       "destination": "_layouts/projects/odin"
     },
     {
+      "source": "includes",
+      "destination": "_includes/projects/odin"
+    },
+    {
       "source": "data",
       "destination": "_data/projects/odin"
     },

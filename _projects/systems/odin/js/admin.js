@@ -1,7 +1,7 @@
 // The admin page, in three tabs. Accounts: every account, its demo runs and how many people have
 // signed up (GET /api/odin/admin, which only an Admin may read). An account still waiting for
 // verification can be activated here, through the template's own POST /api/user/<uid>/verify. An
-// account's name opens everything about it: its details, its figures and every run. Messages: what
+// account's name opens everything about it: its details, its figures and its scores over time. Messages: what
 // visitors sent from the contact form (admin-messages.js). Site content: the words every page
 // shows, edited in place (admin-content.js). The Admin signs in with the template's own login.
 
@@ -66,19 +66,6 @@ export function accountFacts(account, say, locale) {
   ];
 }
 
-// One run as a row: when, its scores, then what the demo measured.
-export function runRow(run, say, locale) {
-  const { measures } = run;
-  const amount = (unit, value) => fill(unit, { n: Math.round(value) });
-  return [
-    when(run.taken_at, locale), `${run.score}${say.score_unit}`, say[`band_${run.band}`] ?? run.band,
-    run.pursuit_score, run.saccade_score, run.fixation_score,
-    amount(say.percent, measures.pursuit_on_target * 100), amount(say.pixels, measures.pursuit_error_px),
-    amount(say.percent, measures.saccade_hit_rate * 100), amount(say.milliseconds, measures.saccade_latency_ms),
-    amount(say.pixels, measures.fixation_drift_px), amount(say.seconds, measures.duration_s),
-  ];
-}
-
 // The admin page's views, in the order of its tabs.
 export const VIEWS = ['accounts', 'messages', 'content'];
 
@@ -88,12 +75,13 @@ export function start({ document, mount: root, client, words, routes }) {
   const make = (tag, attributes, ...children) => h(document, tag, attributes, ...children);
 
   // A request the backend did not answer for this visitor: not signed in, not an Admin, or no
-  // connection. Shows the page's message for it in the view, and says whether it did.
+  // connection. Shows the page's message for it and says
+  // whether it did. Without an Admin signed in the message takes the place of the tabs too.
   function refused(answer, retry) {
     if (answer.status === 401) {
-      mount.replaceChildren(messageBox(document, say.sign_in_needed, { label: say.sign_in, href: routes.login }));
+      root.replaceChildren(messageBox(document, say.sign_in_needed, { label: say.sign_in, href: routes.login }));
     } else if (answer.status === 403) {
-      mount.replaceChildren(messageBox(document, say.forbidden));
+      root.replaceChildren(messageBox(document, say.forbidden));
     } else if (answer.status === 0) {
       mount.replaceChildren(messageBox(document, say.offline, { label: say.retry, onClick: retry }));
     } else {
@@ -135,7 +123,7 @@ export function start({ document, mount: root, client, words, routes }) {
     return button;
   }
 
-  // One account: its details, its figures, its scores over time and every run it saved. All of it
+  // One account: its details, its figures, and its scores over time. All of it
   // came from GET /api/odin/admin, which the backend answers for an Admin alone.
   function showAccount(account) {
     const back = make('button', { class: 'ocs__btn medium accent', type: 'button' }, say.back);
@@ -151,10 +139,6 @@ export function start({ document, mount: root, client, words, routes }) {
         { label: say.average, value: `${figures.average}${say.score_unit}` },
       ]),
       scoreChart(document, runs, { ...say, chart_title: say.account_chart_title }, locale),
-      table(document, say.account_table_caption,
-        [say.col_date, say.col_overall, say.col_band, say.col_follow, say.col_jump, say.col_hold,
-          say.col_on_dot, say.col_dot_distance, say.col_reached, say.col_reaction, say.col_drift, say.col_duration],
-        runs.map((run) => runRow(run, say, locale))),
     ];
     mount.replaceChildren(
       make('p', { class: 'ocs__links' }, back),
@@ -184,11 +168,11 @@ export function start({ document, mount: root, client, words, routes }) {
     mount.replaceChildren(make('p', { class: 'odin__status', role: 'status' }, say.loading));
     const answer = await client.get('/api/odin/admin');
     if (answer.status === 401) {
-      mount.replaceChildren(messageBox(document, say.sign_in_needed, { label: say.sign_in, href: routes.login }));
+      root.replaceChildren(messageBox(document, say.sign_in_needed, { label: say.sign_in, href: routes.login }));
       return;
     }
     if (answer.status === 403) {
-      mount.replaceChildren(messageBox(document, say.forbidden));
+      root.replaceChildren(messageBox(document, say.forbidden));
       return;
     }
     if (answer.status !== 200 || !Array.isArray(answer.body?.accounts)) {

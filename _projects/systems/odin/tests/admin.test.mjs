@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { accountFacts, runRow, start } from '../js/admin.js';
+import { accountFacts, start } from '../js/admin.js';
 import { fakeDocument, focus, h } from './fake-dom.mjs';
 
 // Each word is its own name, so a test can look for it
-const KEYS = ['back', 'no_runs', 'not_given', 'forbidden', 'sign_in_needed', 'sign_in', 'account_table_caption', 'score_unit',
+const KEYS = ['back', 'no_runs', 'not_given', 'forbidden', 'sign_in_needed', 'sign_in', 'account_chart_title', 'score_unit',
   'chart_point', 'chart_bar', 'col_uid', 'col_email', 'col_school', 'col_signed_up', 'before_tracking'];
-const UNITS = { percent: '{n}%', pixels: '{n} px', milliseconds: '{n} ms', seconds: '{n} s' };
 const say = { ...Object.fromEntries(KEYS.map((key) => [key, key])), open_account: 'Open {name}' };
 const RUN = {
   id: 1, taken_at: '2026-12-01T12:00:00Z', score: 64, band: 'mixed', pursuit_score: 80, saccade_score: 70, fixation_score: 42,
@@ -39,16 +38,11 @@ test('an account lists what the backend sends about it, and says so when a detai
   assert.equal(facts.col_signed_up, 'before_tracking');
 });
 
-test('a run shows its scores and what the demo measured', () => {
-  assert.deepEqual(runRow(RUN, { score_unit: '/100', band_mixed: 'Mixed', ...UNITS }, 'en-US').slice(1),
-    ['64/100', 'Mixed', 80, 70, 42, '80%', '23 px', '100%', '450 ms', '29 px', '42 s']);
-});
-
-test('pressing an account opens its details and runs, and the way back lists every account again', async () => {
+test('pressing an account opens its details and scores, and the way back lists every account again', async () => {
   const { mount, button } = await page(200, [HOP, INDY]);
   await button('Open Grace Hopper').press();
   assert.match(mount.textContent, /hop@example\.com/);
-  assert.match(mount.textContent, /account_table_caption/);
+  assert.match(mount.textContent, /account_chart_title/);
   assert.doesNotMatch(mount.textContent, /Indy Technologist/);
   assert.equal(focus.element.textContent, 'Grace Hopper');
   await mount.querySelectorAll('[type="button"]').find((found) => found.textContent === 'back').press();
@@ -67,5 +61,7 @@ test('a visitor who is not an Admin sees no account and no run', async () => {
     const { mount } = await page(status, [HOP, INDY]);
     assert.doesNotMatch(mount.textContent, /Grace Hopper|hop@example/);
     assert.match(mount.textContent, status === 401 ? /sign_in_needed/ : /forbidden/);
+    // Nor the admin page's tabs: the message is all there is
+    assert.equal(mount.querySelectorAll('[data-view]').length, 0);
   }
 });

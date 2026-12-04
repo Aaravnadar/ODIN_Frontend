@@ -1,7 +1,8 @@
 ---
 layout: projects/odin/site
-permalink: /records/
-odin_app: records
+permalink: /account/
+odin_app: my-account
+search_exclude: true
 ---
 
 <!-- markdownlint-capture -->

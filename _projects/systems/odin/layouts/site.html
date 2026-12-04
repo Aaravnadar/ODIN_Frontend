@@ -55,23 +55,11 @@
         </template>
       </ul>
     </nav>
-    {%- comment -%} The template's own account pages. They are not ODIN's content, so their addresses come from _config.yml and their words from the interface file. {%- endcomment -%}
+    {%- comment -%} One button: the login link until the backend says who is signed in (js/account.js), then that account's name, which leads to the account page. {%- endcomment %}
     <nav aria-label="{{ ui.account_menu | escape }}">
       <ul class="odin__menu">
-        <li><a class="odin__menu-link" href="{{ site.odin.account.preferences | relative_url }}"{% if page.permalink == site.odin.account.preferences %} aria-current="page"{% endif %}>{{ ui.preferences | escape }}</a></li>
-        {%- comment -%} The login link until the backend says who is signed in (js/account.js), then that account's name, whose menu leads to its records, to the admin page for an Admin, and to signing out. {%- endcomment %}
-        <li data-account="signed-out"><a class="odin__menu-link" href="{{ site.odin.account.login | relative_url }}"{% if page.permalink == site.odin.account.login %} aria-current="page"{% endif %} data-account-login>{{ ui.login | escape }}</a></li>
-        <li data-account="signed-in" hidden>
-          <details class="odin__account-menu" data-account-menu>
-            <summary class="odin__menu-link odin__account-name" data-account-name></summary>
-            <ul class="odin__account-list">
-              <li><a href="{{ site.odin.routes.records | relative_url }}">{{ ui.profile | escape }}</a></li>
-              {%- comment -%} Hidden until js/account.js hears from the backend that the account is an Admin. The backend guards the page's data itself. {%- endcomment %}
-              <li data-account-admin hidden><a href="{{ site.odin.routes.admin | relative_url }}">{{ ui.admin_link | escape }}</a></li>
-              <li><button type="button" data-account-logout>{{ ui.logout | escape }}</button></li>
-            </ul>
-          </details>
-        </li>
+        <li data-account="signed-out"><a class="ocs__btn small accent" href="{{ site.odin.account.login | relative_url }}"{% if page.permalink == site.odin.account.login %} aria-current="page"{% endif %} data-account-login>{{ ui.login | escape }}</a></li>
+        <li data-account="signed-in" hidden><a class="ocs__btn small accent" href="{{ site.odin.routes.account | relative_url }}" data-account-name></a></li>
       </ul>
     </nav>
   </header>
@@ -85,9 +73,22 @@
       <button class="ocs__btn medium accent fill" type="button" data-odin-retry>{{ ui.retry | escape }}</button>
     </div>
     <div data-odin-state="ready" hidden>
-      {%- if account_page %}
+      {%- if page_name == "account" or page_name == "admin" or page.permalink == site.odin.account.preferences %}
+      {%- comment -%} The account's own pages, as tabs. The admin tab stays hidden until js/account.js hears that the account is an Admin; the backend guards the page's data itself. {%- endcomment %}
+      <nav class="ocs__tabs odin__account-tabs" aria-label="{{ ui.account_tabs | escape }}">
+        <ul class="ocs__tabs-list">
+          <li><a class="ocs__tabs-btn" href="{{ site.odin.routes.account | relative_url }}"{% if page_name == "account" %} aria-current="page"{% endif %}>{{ ui.profile | escape }}</a></li>
+          <li><a class="ocs__tabs-btn" href="{{ site.odin.account.preferences | relative_url }}"{% if page.permalink == site.odin.account.preferences %} aria-current="page"{% endif %}>{{ ui.preferences | escape }}</a></li>
+          <li data-account-admin hidden><a class="ocs__tabs-btn" href="{{ site.odin.routes.admin | relative_url }}"{% if page_name == "admin" %} aria-current="page"{% endif %}>{{ ui.admin_link | escape }}</a></li>
+        </ul>
+      </nav>
+      {%- endif %}
+      {%- if page.permalink == site.odin.account.login %}
+      {%- comment -%} The template's login page keeps its address and its scripts. What shows is the kit's own sign-in. {%- endcomment %}
+      {% include projects/odin/sign-in.html %}
+      {%- elsif account_page %}
       <div class="ocs__stack odin__page-head">
-        <h1>{{ page.title | escape }}</h1>
+        <h1>{{ ui.preferences | escape }}</h1>
       </div>
       <div class="odin__account">
         {{ content }}
@@ -100,29 +101,9 @@
       <p class="ocs__loading">{{ ui.noscript | escape }}</p>
     </noscript>
   </main>
-  <footer class="odin__footer" data-odin-state="ready" hidden>
-    {%- comment -%} The tagline, and under it a short note that this site is a student project, not ODIN's own. The note is the interface's words: it is about this site, not about ODIN. {%- endcomment %}
-    <div class="odin__footer-about">
-      <p data-odin-text="site.tagline"></p>
-      <p class="odin__footer-note">{{ ui.student_note | escape }}</p>
-    </div>
-    <nav class="odin__footer-nav" aria-label="{{ ui.footer_menu | escape }}">
-      <ul class="odin__footer-links" data-odin-if="menu" data-odin-each="menu">
-        <template>
-          <li><a data-odin-route="item.name" data-odin-text="item.menu"></a></li>
-        </template>
-      </ul>
-      <ul class="odin__footer-links">
-        <li data-odin-if="site.instagram"><a data-odin-href="site.instagram">{{ ui.instagram | escape }}</a></li>
-        <li data-odin-if="site.linkedin"><a data-odin-href="site.linkedin">{{ ui.linkedin | escape }}</a></li>
-      </ul>
-    </nav>
-    {%- comment -%} Not guarded: a site that cannot show the notice shows the error instead of its pages. The pages that make the product's claims link here from one short line, so the full notice shows once on each page. {%- endcomment -%}
-    <div class="ocs__callout" id="odin-notice">
-      <h2 data-odin-if="site.notice_title" data-odin-text="site.notice_title"></h2>
-      <p data-odin-text="site.notice"></p>
-    </div>
-    <p class="odin__footer-legal" data-odin-text="site.copyright"></p>
+  {%- comment -%} One line on every page: what this site is, and that the device is not cleared. The full notice is on the pages that make the product's claims. {%- endcomment %}
+  <footer class="odin__small-print" data-odin-state="ready" hidden>
+    <p>{{ ui.small_print | escape }}</p>
   </footer>
   <script>
     // Runs on its own, before the modules below. It shows the loading part, which stays hidden
@@ -150,7 +131,7 @@
     import { siteRoutes, startPage } from '{{ site.baseurl }}/assets/js/projects/odin/page.js';
     import { watchTone } from '{{ site.baseurl }}/assets/js/projects/odin/tone.js';
     import { createClient } from '{{ site.baseurl }}/assets/js/projects/odin/client.js';
-    import { closeOnOutside, showAccount } from '{{ site.baseurl }}/assets/js/projects/odin/account.js';
+    import { showAccount } from '{{ site.baseurl }}/assets/js/projects/odin/account.js';
     {%- if page.odin_app %}
     // A page with a part of its own (the demo, the records, the admin page) names its script in
     // its front matter as odin_app. It starts once the page's content shows.
@@ -163,8 +144,7 @@
     const client = createClient({ baseUrl: pythonURI, fetchOptions });
 
     // The header shows who is signed in, so a visitor sent back here after logging in sees it worked
-    showAccount({ root: document.querySelector('.odin__header'), client, location: window.location });
-    closeOnOutside(document);
+    showAccount({ root: document, client, location: window.location });
     {%- if page.odin_app %}
     let appStarted = false;
     const onReady = () => {
@@ -175,7 +155,7 @@
         mount: document.querySelector('[data-odin-app]'),
         client,
         words: { common: {{ ui.app | jsonify }}, page: {{ ui[page.odin_app] | jsonify }} },
-        routes: { ...routes, login: {{ site.odin.account.login | relative_url | jsonify }} },
+        routes: { ...routes, login: {{ site.odin.account.login | relative_url | jsonify }}, records: routes.account, eye_test: `${routes.product}#odin-demo` },
       });
     };
     {%- endif %}
@@ -185,11 +165,14 @@
       content: createContent({ baseUrl: pythonURI }),
       name: {{ page_name | jsonify }},
       routes,
+      lists: { menu: {{ site.odin.menu | jsonify }}, hubs: {{ site.odin.hubs | jsonify }}, footer: {{ site.odin.footer | jsonify }} },
       titles: { loading: {{ ui.loading | jsonify }}, error: {{ ui.error_title | jsonify }} },
       {%- if page.odin_app %}
       onReady,
       {%- endif %}
     });
+    // The page is hidden until its content comes, so a link to a part of it (the demo) is followed then
+    shown.then(() => { if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView(); });
     {%- if account_page %}
     // An account page is named in the tab before the site's name, as ODIN's own pages are
     shown.then(() => {

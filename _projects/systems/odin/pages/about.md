@@ -5,22 +5,19 @@ permalink: /about/
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable -->
-<div class="ocs__split odin__about-intro">
-  <div class="ocs__stack">
+<div class="odin__cover">
+  <img class="odin__cover-photo" data-odin-if="sections.mission.image" data-odin-src="sections.mission.image" data-odin-alt="sections.mission.image_alt">
+  <div class="ocs__stack odin__cover-words">
     <h1 data-odin-text="page.title"></h1>
-    <div class="ocs__stack odin__prose" data-odin-paragraphs="sections.mission.text"></div>
+    <p class="ocs__lead" data-odin-if="page.description" data-odin-text="page.description"></p>
   </div>
-  <figure data-odin-if="sections.mission.image">
-    <img class="ocs__image-frame" data-odin-src="sections.mission.image" data-odin-alt="sections.mission.image_alt">
-  </figure>
 </div>
-<section class="odin__section" aria-labelledby="odin-project" data-odin-if="sections.project">
-  <h2 id="odin-project" data-odin-text="sections.project.title"></h2>
-  <div class="ocs__stack odin__prose" data-odin-paragraphs="sections.project.text"></div>
-</section>
-<section class="odin__section" aria-labelledby="odin-data" data-odin-if="sections.data">
-  <h2 id="odin-data" data-odin-text="sections.data.title"></h2>
-  <dl class="ocs__facts odin__about-facts" data-odin-each="sections.data.items">
+<div class="odin__section odin__statement">
+  <div class="ocs__stack" data-odin-paragraphs="sections.mission.text"></div>
+</div>
+<section class="odin__section odin__band-section" aria-labelledby="odin-company" data-odin-if="sections.company">
+  <h2 id="odin-company" data-odin-text="sections.company.title"></h2>
+  <dl class="ocs__facts odin__about-facts" data-odin-each="sections.company.items">
     <template>
       <div>
         <dt data-odin-text="item.title"></dt>
@@ -28,5 +25,52 @@ permalink: /about/
       </div>
     </template>
   </dl>
+</section>
+<section class="odin__section" aria-labelledby="odin-team" data-odin-if="team">
+  <div class="ocs__stack">
+    <h2 id="odin-team" data-odin-text="sections.team.title"></h2>
+    <p data-odin-text="sections.team.text"></p>
+  </div>
+  <div class="odin__team" data-odin-each="team">
+    <template>
+      <details class="ocs__card odin__person">
+        <summary>
+          <img class="ocs__image-frame" data-odin-src="item.image" data-odin-alt="item.image_alt">
+          <span class="odin__person-name" data-odin-text="item.title"></span>
+          <span class="ocs__text" data-odin-text="item.kicker"></span>
+        </summary>
+        <div class="ocs__stack">
+          <div class="ocs__stack" data-odin-each="item.items">
+            <template>
+              <div>
+                <h3 data-odin-text="item.title"></h3>
+                <p data-odin-text="item.text"></p>
+              </div>
+            </template>
+          </div>
+          <p class="ocs__links" data-odin-if="item.image_link"><a class="ocs__btn small accent" data-odin-href="item.image_link">{{ site.data.projects.odin.ui.linkedin | escape }}</a></p>
+        </div>
+      </details>
+    </template>
+  </div>
+</section>
+<section class="odin__section" aria-labelledby="odin-project" data-odin-if="sections.project">
+  <div class="ocs__split odin__split-lead">
+    <h2 id="odin-project" data-odin-text="sections.project.title"></h2>
+    <div class="ocs__stack" data-odin-paragraphs="sections.project.text"></div>
+  </div>
+</section>
+<section class="odin__section" aria-labelledby="odin-data" data-odin-if="sections.data">
+  <div class="ocs__split odin__split-lead">
+    <h2 id="odin-data" data-odin-text="sections.data.title"></h2>
+    <dl class="ocs__facts" data-odin-each="sections.data.items">
+      <template>
+        <div>
+          <dt data-odin-text="item.title"></dt>
+          <dd data-odin-text="item.text"></dd>
+        </div>
+      </template>
+    </dl>
+  </div>
 </section>
 <!-- markdownlint-restore -->

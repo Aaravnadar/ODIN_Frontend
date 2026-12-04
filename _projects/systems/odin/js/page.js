@@ -19,10 +19,12 @@ export function showState(root, state) {
 // pages of the menu (hubs), the pages by name and this page's sections by name. The menu is every page that has menu words and an
 // address here. `pages` holds every page with an address here, so one page can link to another
 // with the other's own words.
-export function pageContext({ site, pages, page, name, routes }) {
-  const menu = pages
-    .filter((entry) => isText(entry.menu) && Object.hasOwn(routes, entry.name))
-    .map((entry) => ({ ...entry, current: entry.name === name }));
+export function pageContext({ site, pages, page, name, routes, lists = {} }) {
+  const routed = pages.filter((entry) => Object.hasOwn(routes, entry.name)).map((entry) => ({ ...entry, current: entry.name === name }));
+  // The pages a list in _config.yml names, in its order. A page the backend does not have is left out
+  const listed = (names) => names.map((wanted) => routed.find((entry) => entry.name === wanted)).filter(Boolean);
+  const inMenu = routed.filter((entry) => isText(entry.menu));
+  const menu = lists.menu ? listed(lists.menu).filter((entry) => isText(entry.menu)) : inMenu;
   // No prototype, so a page or a section could be named after anything an object inherits
   const byName = Object.create(null);
   for (const entry of pages) {
@@ -37,8 +39,12 @@ export function pageContext({ site, pages, page, name, routes }) {
   // The browser tab names the page and then the site, unless the page is named after the site
   const tab = !isText(page.title) || page.title === site.name ? site.name : `${page.title} | ${site.name}`;
   // The other pages of the menu, for a page that leads on to them (the home page's hub)
-  const hubs = menu.filter((entry) => !entry.current);
-  return { site, page: { name, title: page.title, description: page.description, tab }, menu, hubs, pages: byName, sections };
+  const hubs = (lists.hubs ? listed(lists.hubs) : menu).filter((entry) => !entry.current);
+  // The links the footer adds to the menu's
+  const more = lists.footer ? listed(lists.footer) : [];
+  // The people on the about page: every section named team_ and the person
+  const team = page.sections.filter((section) => section.name.startsWith('team_'));
+  return { site, page: { name, title: page.title, description: page.description, tab }, menu, hubs, more, team, pages: byName, sections };
 }
 
 // Each page's address on this site: the path _config.yml gives it, after the site's baseurl.
@@ -52,7 +58,7 @@ export function siteRoutes(paths, baseurl) {
 // new state's part, for a load the visitor asked for with the retry button. `onReady`, when given,
 // is called each time the page is shown. Resolves to whether
 // the page is showing.
-export async function showPage({ document, content, name, routes, titles, report = console.error, refocus = false, onReady }) {
+export async function showPage({ document, content, name, routes, lists, titles, report = console.error, refocus = false, onReady }) {
   const root = document.documentElement;
   // Only the newest load may change the page: an older one that finishes late is dropped
   const load = (latestLoad.get(document) ?? 0) + 1;
@@ -63,7 +69,7 @@ export async function showPage({ document, content, name, routes, titles, report
   try {
     const [site, pages, page] = await Promise.all([content.site(), content.pages(), content.page(name)]);
     if (stale()) return false;
-    const context = pageContext({ site, pages, page, name, routes });
+    const context = pageContext({ site, pages, page, name, routes, lists });
     bind(root, context, { imageUrl: content.imageUrl, routes });
     document.title = context.page.tab;
   } catch (error) {

@@ -28,15 +28,19 @@ odin:
   # so adding a page to the menu means one line here and a page file, with no HTML to edit.
   routes:
     home: "/"
-    how_it_works: "/how-it-works/"
-    eye_test: "/eye-test/"
-    records: "/records/"
+    product: "/product/"
     marketing: "/marketing/"
     about: "/about/"
     contact: "/contact/"
     details: "/details/"
+    account: "/account/"
     admin: "/admin/"
     not_found: "/404.html"
+  # The pages in the top menu, the cards on the home page and the extra links in the footer, in
+  # order. The backend still sends each one's words.
+  menu: [home, product, about]
+  hubs: [product, about, contact, account]
+  footer: [contact, marketing, details]
   # The template's own account pages, which the ODIN header links to. Their pages, scripts and
   # styles are the template's (the systems/login and systems/profile kits); ODIN adds nothing
   # to them.
