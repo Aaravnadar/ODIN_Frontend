@@ -1,9 +1,9 @@
 // The header's account part: who is signed in. It asks the backend for the signed-in account
 // (GET /api/id, with the login cookie) and shows one of two parts the layout holds:
 //   [data-account="signed-out"]  the login link, shown until the backend says otherwise
-//   [data-account="signed-in"]   the account's name, which opens its own small menu
-// The name goes into [data-account-name] as text. [data-account-admin], the menu's link to the
-// admin page, shows only when the backend says the account is an Admin.
+//   [data-account="signed-in"]   the account's name, which leads to the account page
+// The name goes into [data-account-name] as text. [data-account-admin], the account tabs' link to
+// the admin page, shows only when the backend says the account is an Admin.
 //
 // The login link names the page it was clicked on (returnTo), so logging in always comes back to
 // that page, where the header then shows the name. [data-account-logout] signs out here, with no
@@ -41,17 +41,4 @@ export function addReturn(link, location) {
   if (login.searchParams.has('returnTo')) return;
   login.searchParams.set('returnTo', location.pathname + location.search + location.hash);
   link.setAttribute('href', login.pathname + login.search);
-}
-
-// The name's menu is a <details>. It closes when the visitor clicks anywhere else or presses Escape.
-export function closeOnOutside(document) {
-  const close = (keep) => {
-    for (const menu of document.querySelectorAll('[data-account-menu]')) {
-      if (menu !== keep && menu.open) menu.open = false;
-    }
-  };
-  document.addEventListener('click', (event) => close(event.target.closest?.('[data-account-menu]')));
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') close(null);
-  });
 }

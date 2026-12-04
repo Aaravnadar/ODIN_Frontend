@@ -73,7 +73,7 @@ test('every word the layout prints is read from the interface file, which has it
 test('a page with a script of its own names it in its front matter, and the interface file has its words', () => {
   const ui = read('data/ui.yml');
   const apps = pages.map((path) => read(path).match(/^odin_app: ([a-z-]+)$/m)?.[1]).filter(Boolean);
-  assert.deepEqual(apps.sort(), ['admin', 'contact', 'eye-test', 'records']);
+  assert.deepEqual(apps.sort(), ['admin', 'contact', 'eye-test', 'my-account']);
   for (const app of apps) {
     assert.ok(readdirSync(new URL('js/', kit)).includes(`${app}.js`), `js/${app}.js does not exist`);
     assert.match(ui, new RegExp(`^${app}:$`, 'm'), `data/ui.yml has no words for ${app}`);
@@ -115,10 +115,10 @@ test('the layout holds the three states, all hidden until a script shows one', (
   assert.match(tags[2], /\brole="alert"/);
   assert.match(layout, /<noscript>\s*<p class="ocs__loading">\{\{ ui\.noscript \| escape \}\}<\/p>\s*<\/noscript>/);
   // The page's own content sits in the ready part, so none of it shows until the backend answers.
-  // An account page (sign in, preferences) puts its content under its title, in odin__account.
   const ready = markup(layout).match(/data-odin-state="ready" hidden>([\s\S]*?)<noscript>/)[1];
+  // Preferences sits under its title; the sign-in page shows the kit's own form in place of the template's.
   assert.equal((ready.match(/\{\{ content \}\}/g) || []).length, 2);
-  assert.match(ready, /\{%- if account_page %\}[\s\S]*<h1>\{\{ page\.title \| escape \}\}<\/h1>[\s\S]*<div class="odin__account">\s*\{\{ content \}\}\s*<\/div>\s*\{%- else %\}\s*\{\{ content \}\}\s*\{%- endif %\}/);
+  assert.match(ready, /\{%- if page\.permalink == site\.odin\.account\.login %\}\s*\{% include projects\/odin\/sign-in\.html %\}\s*\{%- elsif account_page %\}[\s\S]*<div class="odin__account">\s*\{\{ content \}\}\s*<\/div>\s*\{%- else %\}\s*\{\{ content \}\}\s*\{%- endif %\}/);
   const retry = markup(layout).match(/<button\b[^>]*\bdata-odin-retry[^>]*>/)[0];
   assert.match(retry, /\bclass="ocs__btn medium accent fill"/);
   assert.match(retry, /\btype="button"/);
@@ -180,9 +180,9 @@ test('every page has an address in _config.yml, and every address there has a pa
   assert.deepEqual([...routes].sort(), [...addresses].sort());
 });
 
-test('the header and the footer build their menus from the backend, with no link written in', () => {
+test('the header builds its menu from the backend, with no link written in', () => {
   const lists = [...markup(layout).matchAll(/<ul\b[^>]*\bdata-odin-each="menu"[^>]*>\s*<template>([\s\S]*?)<\/template>/g)].map((match) => match[1]);
-  assert.equal(lists.length, 2);
+  assert.equal(lists.length, 1);
   for (const template of lists) {
     assert.match(template, /\bdata-odin-route="item\.name"/);
     assert.match(template, /\bdata-odin-text="item\.menu"/);
@@ -192,7 +192,7 @@ test('the header and the footer build their menus from the backend, with no link
   assert.match(lists[0], /\bdata-odin-current="item\.current"/);
   // A backend that lists no page for the menu leaves the menus out, and the page still shows
   const guarded = [...markup(layout).matchAll(/<(nav|ul)\b[^>]*\bdata-odin-if="menu"[^>]*>/g)];
-  assert.equal(guarded.length, 2);
+  assert.equal(guarded.length, 1);
 });
 
 test('each menu is a nav with a label from the interface file', () => {
@@ -200,64 +200,53 @@ test('each menu is a nav with a label from the interface file', () => {
   assert.equal(navs.length, 3);
   assert.match(navs[0], /aria-label="\{\{ ui\.menu \| escape \}\}"/);
   assert.match(navs[1], /aria-label="\{\{ ui\.account_menu \| escape \}\}"/);
-  assert.match(navs[2], /aria-label="\{\{ ui\.footer_menu \| escape \}\}"/);
+  assert.match(navs[2], /aria-label="\{\{ ui\.account_tabs \| escape \}\}"/);
 });
 
-test('the header links to the template\'s login page, by the address _config.yml gives and the page has', () => {
+test('the header has one account button: log in, or the name of who is signed in, with no menu under it', () => {
   const header = markup(layout).match(/<header\b[\s\S]*?<\/header>/)[0];
   const account = header.match(/<nav\b[^>]*ui\.account_menu[^>]*>([\s\S]*?)<\/nav>/)[1];
-  // Not behind the menu's guard or a state of its own: it shows whenever the header does
-  assert.ok(!/data-odin-/.test(account), 'the account links wait for something from the backend');
-  // The link is marked as the current page on the login page itself. It is the signed-out part,
-  // shown from the start, so it is there even when the backend cannot say who is signed in.
-  assert.match(account, /<li data-account="signed-out"><a class="odin__menu-link" href="\{\{ site\.odin\.account\.login \| relative_url \}\}"\{% if page\.permalink == site\.odin\.account\.login %\} aria-current="page"\{% endif %\} data-account-login>\{\{ ui\.login \| escape \}\}<\/a><\/li>/);
-  // The signed-in part is hidden until js/account.js shows it: the name, its records and log out
-  const signedIn = account.match(/<li data-account="signed-in" hidden>([\s\S]*?)<\/details>\s*<\/li>/)[1];
-  assert.match(signedIn, /<summary\b[^>]*\bdata-account-name><\/summary>/);
-  assert.match(signedIn, /href="\{\{ site\.odin\.routes\.records \| relative_url \}\}">\{\{ ui\.profile \| escape \}\}</);
-  // The admin link sits between the two, hidden until js/account.js hears the account is an Admin
-  assert.match(signedIn, /ui\.profile \| escape \}\}<\/a><\/li>\s*<li data-account-admin hidden><a href="\{\{ site\.odin\.routes\.admin \| relative_url \}\}">\{\{ ui\.admin_link \| escape \}\}<\/a><\/li>\s*<li><button type="button" data-account-logout>/);
-  assert.match(signedIn, /<button type="button" data-account-logout>\{\{ ui\.logout \| escape \}\}<\/button>/);
-  const config = readFileSync(new URL('../../../_config.yml', kit), 'utf8');
-  const address = config.match(/^ {2}account:\n(?: {4}.*\n)*? {4}login: "(\/[^"]*)"$/m)[1];
-  // The page is the template's own, from the login kit, shown in ODIN's frame
-  const page = readFileSync(new URL('../login/pages/login.md', kit), 'utf8');
-  assert.equal(page.match(/^permalink: (\/\S*)$/m)[1], address);
-  assert.match(page, /^layout: projects\/odin\/site$/m);
+  assert.ok(!/data-odin-/.test(account), 'the account button waits for something from the backend');
+  assert.equal((account.match(/<a\b/g) || []).length, 2);
+  assert.doesNotMatch(account, /<details|<button/);
+  assert.match(account, /<li data-account="signed-out"><a class="ocs__btn small accent" href="\{\{ site\.odin\.account\.login \| relative_url \}\}"/);
+  assert.match(account, /<li data-account="signed-in" hidden><a class="ocs__btn small accent" href="\{\{ site\.odin\.routes\.account \| relative_url \}\}" data-account-name><\/a><\/li>/);
 });
 
-test('the header links to the template\'s preferences page, where a visitor picks a theme', () => {
-  const header = markup(layout).match(/<header\b[\s\S]*?<\/header>/)[0];
-  const account = header.match(/<nav\b[^>]*ui\.account_menu[^>]*>([\s\S]*?)<\/nav>/)[1];
-  assert.match(account, /<a class="odin__menu-link" href="\{\{ site\.odin\.account\.preferences \| relative_url \}\}"\{% if page\.permalink == site\.odin\.account\.preferences %\} aria-current="page"\{% endif %\}>\{\{ ui\.preferences \| escape \}\}<\/a>/);
+test('the account\'s pages are tabs, and the admin one stays hidden until the backend says Admin', () => {
+  const tabs = markup(layout).match(/<nav class="ocs__tabs odin__account-tabs"[\s\S]*?<\/nav>/)[0];
+  assert.match(tabs, /site\.odin\.routes\.account [\s\S]*site\.odin\.account\.preferences [\s\S]*<li data-account-admin hidden><a class="ocs__tabs-btn" href="\{\{ site\.odin\.routes\.admin \| relative_url \}\}"/);
   const config = readFileSync(new URL('../../../_config.yml', kit), 'utf8');
   const address = config.match(/^ {2}account:\n(?: {4}.*\n)*? {4}preferences: "(\/[^"]*)"$/m)[1];
-  // The page is the template's own dashboard, which holds its Preferences
   const page = readFileSync(new URL('../../../navigation/authentication/analytics.md', kit), 'utf8');
   assert.equal(page.match(/^permalink: (\/\S*)$/m)[1], address);
-  assert.match(page, /^layout: dashboard-v2$/m);
-  // The dashboard's layout sits in ODIN's frame, which loads the scripts the dashboard needs
   const dashboard = readFileSync(new URL('../../../_layouts/dashboard-v2.html', kit), 'utf8');
   assert.match(dashboard, /^layout: projects\/odin\/site$/m);
-  assert.match(layout, /\{%- if page\.active_tab == 'dashboard' -%\}[\s\S]*cdn\.tailwindcss\.com[\s\S]*\{%- endif %\}/);
-  // ODIN's own pages read the theme that page saves
-  assert.match(layout, /<script src="\{\{ '\/assets\/js\/user-preferences\.js' \| relative_url \}\}"><\/script>/);
 });
 
-test('the footer shows the tagline, the copyright line and a link for each network the backend has', () => {
+test('the sign-in page keeps every id the template\'s login kit looks for, and no word or style of its own', () => {
+  const form = read('includes/sign-in.html');
+  const script = readFileSync(new URL('../login/js/login-page.js', kit), 'utf8');
+  const wanted = new Set([...script.matchAll(/getElementById\('([A-Za-z-]+)'\)/g)].map((match) => match[1]));
+  for (const id of wanted) assert.ok(form.includes(`id="${id}"`), `the sign-in page has no ${id}`);
+  assert.equal((form.match(/class="ocs__field form-group"/g) || []).length, 10);
+  assert.doesNotMatch(markup(form), /\sstyle\s*=|<style/);
+  assert.deepEqual(literalWords(form).match(/[A-Za-z][A-Za-z']+/g) ?? [], []);
+  const ui = read('data/ui.yml');
+  for (const [, key] of form.matchAll(/\{\{\s*ui\.([a-z_]+)/g)) assert.match(ui, new RegExp(`^${key}: ".+"$`, 'm'), `data/ui.yml has no ${key}`);
+});
+
+test('every page ends with one line that says this is a concept site and the device is not cleared', () => {
   const footer = markup(layout).match(/<footer\b[\s\S]*?<\/footer>/)[0];
-  assert.match(footer, /data-odin-text="site\.tagline"/);
-  // Under the tagline, the note that this is a student project, from the interface file
-  assert.match(footer, /<p class="odin__footer-note">\{\{ ui\.student_note \| escape \}\}<\/p>/);
-  assert.match(footer, /data-odin-text="site\.copyright"/);
-  for (const network of ['instagram', 'linkedin']) {
-    assert.match(footer, new RegExp(`<li data-odin-if="site\\.${network}"><a data-odin-href="site\\.${network}">\\{\\{ ui\\.${network} \\| escape \\}\\}</a></li>`));
-  }
+  assert.match(footer, /<p>\{\{ ui\.small_print \| escape \}\}<\/p>/);
+  const line = read('data/ui.yml').match(/^small_print: "(.+)"$/m)[1];
+  assert.match(line, /Student concept site/);
+  assert.match(line, /not cleared by the FDA/);
 });
 
 test('every class the layout and the pages use is an ocs class or has a rule in the kit\'s styles', () => {
   const styles = readdirSync(new URL('sass/', kit)).map((name) => read(`sass/${name}`)).join('\n');
-  for (const path of ['layouts/site.html', ...pages]) {
+  for (const path of ['layouts/site.html', 'includes/sign-in.html', ...pages]) {
     const classes = [...markup(read(path)).matchAll(/\bclass="([^"]+)"/g)].flatMap((match) => match[1].split(/\s+/));
     for (const name of classes.filter((word) => word.startsWith('odin'))) {
       // A variant is written inside its block as &--variant
@@ -290,15 +279,13 @@ test('every image in the layout and the pages gets its description from the back
   }
 });
 
-test('the footer carries the regulatory notice on every page, and a site without one shows the error', () => {
-  const footer = markup(layout).match(/<footer\b[\s\S]*?<\/footer>/)[0];
-  const notice = footer.match(/<div class="ocs__callout"[^>]*>[\s\S]*?<\/div>/)[0];
-  // The pages' short line links to it by this id
-  assert.match(notice, /^<div class="ocs__callout" id="odin-notice">/);
-  assert.match(notice, /<p data-odin-text="site\.notice"><\/p>/);
-  assert.match(notice, /<h2 data-odin-if="site\.notice_title" data-odin-text="site\.notice_title"><\/h2>/);
-  // No guard on the notice itself: content without it is content the pages must not be shown with
-  assert.ok(!/data-odin-if="site\.notice"/.test(footer));
+test('each page that makes the product\'s claims carries the full regulatory notice, never optional', () => {
+  const pointing = pages.filter((path) => read(path).includes('#odin-notice'));
+  assert.deepEqual(pointing.sort(), ['pages/details.md', 'pages/product.md']);
+  for (const path of pointing) {
+    assert.match(read(path), /<aside class="ocs__callout odin__notice" id="odin-notice">[\s\S]*<p data-odin-text="site\.notice"><\/p>\s*<\/aside>/);
+    assert.ok(!/data-odin-if="site\.notice"/.test(read(path)), `${path} guards the notice`);
+  }
 });
 
 test('the tab\'s icon comes from the backend, and until then the browser is given an empty one', () => {

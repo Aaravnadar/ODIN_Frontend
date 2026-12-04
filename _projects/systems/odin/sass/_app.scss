@@ -291,14 +291,5 @@
     > h2:focus {
       outline: none;
     }
-
-    // The runs have many columns: their headings may wrap, and a date stays on one line
-    .ocs__table th {
-      white-space: normal;
-    }
-
-    .ocs__table td:first-child {
-      white-space: nowrap;
-    }
   }
 }

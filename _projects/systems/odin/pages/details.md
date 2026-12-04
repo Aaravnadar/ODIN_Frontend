@@ -19,17 +19,15 @@ permalink: /details/
   </template>
 </div>
 <nav class="odin__section ocs__grid ocs__grid--standard cols-2" aria-label="{{ site.data.projects.odin.ui.menu | escape }}">
-  <div class="ocs__grid-cell" data-odin-if="pages.how_it_works">
-    <a data-odin-route="pages.how_it_works.name" data-odin-text="pages.how_it_works.menu"></a>
-  </div>
-  <div class="ocs__grid-cell" data-odin-if="pages.eye_test">
-    <a data-odin-route="pages.eye_test.name" data-odin-text="pages.eye_test.menu"></a>
-  </div>
-  <div class="ocs__grid-cell" data-odin-if="pages.records">
-    <a data-odin-route="pages.records.name" data-odin-text="pages.records.menu"></a>
+  <div class="ocs__grid-cell" data-odin-if="pages.product">
+    <a data-odin-route="pages.product.name" data-odin-text="pages.product.menu"></a>
   </div>
   <div class="ocs__grid-cell" data-odin-if="pages.marketing">
     <a data-odin-route="pages.marketing.name" data-odin-text="pages.marketing.menu"></a>
   </div>
 </nav>
+<aside class="ocs__callout odin__notice" id="odin-notice">
+  <h2 data-odin-if="site.notice_title" data-odin-text="site.notice_title"></h2>
+  <p data-odin-text="site.notice"></p>
+</aside>
 <!-- markdownlint-restore -->

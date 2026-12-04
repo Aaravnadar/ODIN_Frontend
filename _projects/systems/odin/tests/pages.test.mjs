@@ -13,18 +13,22 @@ const read = (path) => readFileSync(new URL(path, kit), 'utf8');
 const SITE = ['name', 'tagline', 'phone', 'email', 'address', 'copyright', 'instagram', 'linkedin', 'logo_dark', 'logo_light',
   'icon', 'notice_title', 'notice', 'notice_short'];
 const PAGES = {
-  home: { start: ['kicker', 'title', 'text'], featured: ['kicker', 'title', 'text', 'action'] },
-  how_it_works: {
-    how_it_works: ['text', 'image', 'image_alt'],
-    statistics: ['title', 'text', 'items'],
-    measures: ['title', 'text', 'items'],
+  home: { welcome: ['title', 'text', 'image', 'image_alt'], eyes: ['image', 'image_alt'] },
+  product: {
+    opening: ['kicker', 'title', 'text', 'image', 'image_alt'],
+    still: ['image', 'image_alt'],
+    goal: ['title', 'text', 'image', 'image_alt'],
     steps: ['title', 'items'],
-    features: ['image', 'image_alt', 'items'],
+    demo: ['kicker', 'title', 'text'],
+    warning: ['title', 'text'],
+    tasks: ['title', 'items'],
+    measures: ['title', 'text', 'items'],
+    features: ['title', 'items'],
+    statistics: ['title', 'text', 'items'],
+    audience: ['title', 'items'],
     pitch: ['title', 'text'],
   },
   details: { guide: ['items'] },
-  eye_test: { intro: ['text'], tasks: ['title', 'items'], warning: ['title', 'text'] },
-  records: { intro: ['text'] },
   marketing: {
     intro: ['kicker', 'title', 'text', 'image', 'image_alt'],
     audience: ['title', 'items'],
@@ -34,12 +38,14 @@ const PAGES = {
     funnel: ['title', 'text', 'items'],
     metrics: ['title', 'items'],
   },
-  about: { mission: ['text', 'image', 'image_alt'], project: ['title', 'text'], data: ['title', 'items'] },
+  account: { intro: ['text'] },
+  about: { mission: ['text', 'image', 'image_alt'], company: ['title', 'items'], team: ['title', 'text'], project: ['title', 'text'], data: ['title', 'items'] },
   contact: { intro: ['text'], phone: ['title'], email: ['title'], address: ['title'], evonexus: ['image', 'image_alt', 'image_link'] },
   admin: { intro: ['text'] },
   not_found: { message: ['title', 'text', 'action'] },
 };
 const ITEM = ['title', 'text'];
+const PERSON = ['kicker', 'title', 'image', 'image_alt', 'image_link'];
 const MENU_ITEM = ['name', 'title', 'description', 'menu', 'current'];
 
 // Content in that shape, with the path itself as each value.
@@ -55,6 +61,8 @@ function contextFor(page) {
     page: record(['name', 'title', 'description', 'tab'], 'page'),
     menu: [record(MENU_ITEM, 'item')],
     hubs: [record(MENU_ITEM, 'item')],
+    more: [record(MENU_ITEM, 'item')],
+    team: [record(PERSON, 'item')],
     // As the page context builds it: only the pages with an address here
     pages: Object.fromEntries(routedNames().map((name) => [name, record(['name', 'title', 'description', 'menu'], `pages.${name}`)])),
     sections,
@@ -92,9 +100,10 @@ function assertPathsExist(file, context) {
   const found = paths(read(file));
   for (const [mark, path] of found) {
     // An item's parts are checked against the shape of one item of the list it is in
-    const from = path.startsWith('item.') ? { item: { ...Object.fromEntries(ITEM.map((key) => [key, key])), ...Object.fromEntries(MENU_ITEM.map((key) => [key, key])) } } : context;
+    const from = path.startsWith('item.') ? { item: { ...Object.fromEntries(ITEM.map((key) => [key, key])), ...Object.fromEntries([...MENU_ITEM, ...PERSON, 'items'].map((key) => [key, key])) } } : context;
     assert.notEqual(lookup(from, path), undefined, `${file}: data-odin-${mark}="${path}" is not something the backend sends`);
-    if (mark === 'each') assert.ok(Array.isArray(lookup(context, path)), `${file}: ${path} is not a list`);
+    // A list inside a list belongs to its item
+    if (mark === 'each' && !path.startsWith('item.')) assert.ok(Array.isArray(lookup(context, path)), `${file}: ${path} is not a list`);
   }
   return found.length;
 }
@@ -124,36 +133,44 @@ function tagWith(file, className) {
   return found[0];
 }
 
-test('the home page is a hub: a card for every other page of the menu, each the link to its page', () => {
-  const home = read('pages/home.md');
-  assert.match(home, /<ul class="ocs__hub-grid" data-odin-each="hubs">/);
-  assert.match(home, /<a class="ocs__hub-card" data-odin-route="item\.name">/);
-  assert.match(home, /<span class="ocs__hub-card-title" data-odin-text="item\.menu"><\/span>/);
-  // A page without a description still gets its card
-  assert.match(home, /<span class="ocs__text" data-odin-if="item\.description" data-odin-text="item\.description"><\/span>/);
-});
-
 test('the pages use the shared OCS pieces where one does the job, not a kit copy of them', () => {
-  const pagesAndScripts = ['pages/home.md', 'pages/how-it-works.md', 'pages/marketing.md', 'pages/eye-test.md',
+  const pagesAndScripts = ['pages/home.md', 'pages/product.md', 'pages/about.md', 'pages/marketing.md', 'pages/account.md', 'js/my-account.js',
     'js/dom.js', 'js/eye-test.js', 'js/admin.js', 'js/records.js'].map(read).join('\n');
-  for (const replaced of ['odin__hubs', 'odin__hub', 'odin__hub-name', 'odin__hub-text', 'odin__kicker', 'odin__cards',
+  for (const replaced of ['odin__hub', 'odin__hub-name', 'odin__hub-text', 'odin__kicker', 'odin__cards',
     'odin__card', 'odin__onward', 'odin__actions', 'odin__notice-box', 'odin__tiles', 'odin__tile', 'odin__tile-value',
     'odin__tile-detail', 'odin__panel', 'odin__table', 'odin__table-wrap']) {
     assert.doesNotMatch(pagesAndScripts, new RegExp(`\\b${replaced}(?![\\w-])`), `${replaced} has a shared ocs__ piece`);
   }
 });
 
-test('the home page\'s button leads to the demo, with the backend\'s words, and only when both are there', () => {
+test('the home page is short: one opening, and a card for each hub, the whole card its link', () => {
   const home = read('pages/home.md');
-  assert.match(home, /<section class="ocs__card odin__feature"[^>]*\bdata-odin-if="pages\.eye_test"/);
-  const button = tagWith('pages/home.md', 'ocs__btn');
-  assert.match(button, /\bdata-odin-route="pages\.eye_test\.name"/);
-  assert.match(button, /\bdata-odin-text="sections\.featured\.action"/);
-  assert.match(button, /\bdata-odin-if="sections\.featured\.action"/);
+  assert.match(home, /<ul class="odin__hubs" data-odin-if="hubs" data-odin-each="hubs">/);
+  assert.match(home, /<a class="ocs__nav-card" data-odin-route="item\.name">/);
+  assert.doesNotMatch(home, /<section/);
+});
+
+test('the product page holds the demo, with the line that it is not a medical test before it', () => {
+  const page = read('pages/product.md');
+  assert.match(page, /^odin_app: eye-test$/m);
+  assert.match(page, /<section class="odin__section odin__demo" id="odin-demo"/);
+  assert.ok(page.indexOf('sections.warning.text') < page.indexOf('data-odin-app'), 'the warning comes after the demo');
+  for (const name of Object.keys(PAGES.product)) assert.match(page, new RegExp(`sections\\.${name}\\.`), `the product page does not show ${name}`);
+});
+
+test('the picture that repeats has a still one for a visitor who asked for less motion', () => {
+  assert.match(read('pages/product.md'), /odin__loop-still" data-odin-src="sections\.still\.image"/);
+  assert.match(read('sass/_site.scss'), /prefers-reduced-motion: reduce\) \{\s*\.odin__loop-moving \{\s*display: none;/);
+});
+
+test('each person on the about page is a card that opens with the keyboard or a press', () => {
+  const about = read('pages/about.md');
+  assert.match(about, /<div class="odin__team" data-odin-each="team">\s*<template>\s*<details class="ocs__card odin__person">\s*<summary>/);
+  assert.match(about, /data-odin-src="item\.image" data-odin-alt="item\.image_alt"/);
 });
 
 test('a figure is the name of its fact and what it counts is the fact, so both are read in that order', () => {
-  const how = read('pages/how-it-works.md');
+  const how = read('pages/product.md');
   assert.match(how, /<dl class="ocs__facts odin__figures" data-odin-each="sections\.statistics\.items">\s*<template>\s*<div>\s*<dt data-odin-text="item\.title"><\/dt>\s*<dd data-odin-text="item\.text"><\/dd>/);
 });
 
@@ -162,11 +179,6 @@ test('the marketing page shows each part of the plan', () => {
   for (const name of Object.keys(PAGES.marketing)) {
     assert.match(page, new RegExp(`sections\\.${name}\\.`), `the marketing page does not show ${name}`);
   }
-});
-
-test('the demo page says it is not a medical test before the demo starts', () => {
-  const page = read('pages/eye-test.md');
-  assert.ok(page.indexOf('sections.warning.text') < page.indexOf('data-odin-app'), 'the warning comes after the demo');
 });
 
 test('a part a section may not have is guarded, so the page shows without it', () => {
@@ -186,16 +198,6 @@ test('the not found page has the backend\'s words and a way home', () => {
   assert.match(button, /\bdata-odin-text="sections\.message\.action"/);
 });
 
-test('the pages that make the product\'s claims point to the regulatory notice right under the claim', () => {
-  const pointer = '<p><a href="#odin-notice" data-odin-text="site\\.notice_short"><\\/a><\\/p>';
-  const home = read('pages/home.md');
-  assert.match(home, new RegExp(`data-odin-text="sections\\.featured\\.text"><\\/p>\\s*${pointer}`));
-  const how = read('pages/how-it-works.md');
-  assert.match(how, new RegExp(`data-odin-text="sections\\.how_it_works\\.text"><\\/p>\\s*${pointer}`));
-  for (const file of ['pages/home.md', 'pages/how-it-works.md']) {
-    // The full notice is in the footer, so a page does not show it a second time
-    assert.ok(!/data-odin-text="site\.notice"/.test(read(file)), `${file} shows the full notice as well as the footer`);
-    // The line that points to it is never optional on a page
-    assert.ok(!/data-odin-if="site\.notice/.test(read(file)), `${file} guards the notice`);
-  }
+test('the product page points to the regulatory notice right under its claim', () => {
+  assert.match(read('pages/product.md'), /data-odin-text="sections\.opening\.text"><\/p>\s*<p><a href="#odin-notice" data-odin-text="site\.notice_short"><\/a><\/p>/);
 });
