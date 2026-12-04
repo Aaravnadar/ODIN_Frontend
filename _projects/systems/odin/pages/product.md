@@ -6,7 +6,9 @@ odin_app: eye-test
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable -->
-<div class="ocs__split odin__opening-split">
+<div class="odin__cover odin__cover--product">
+  <img class="odin__cover-photo" data-odin-src="sections.goal.image" data-odin-alt="sections.goal.image_alt">
+<div class="ocs__split odin__opening-split odin__cover-words">
   <div class="ocs__stack">
     <p class="ocs__badge" data-odin-if="sections.opening.kicker" data-odin-text="sections.opening.kicker"></p>
     <h1 data-odin-text="sections.opening.title"></h1>
@@ -18,6 +20,7 @@ odin_app: eye-test
     <img class="ocs__image-frame odin__eyes odin__loop-moving" data-odin-src="sections.opening.image" data-odin-alt="sections.opening.image_alt">
     <img class="ocs__image-frame odin__eyes odin__loop-still" data-odin-src="sections.still.image" data-odin-alt="sections.still.image_alt">
   </figure>
+</div>
 </div>
 <section class="odin__section odin__statement" aria-labelledby="odin-goal">
   <h2 class="ocs__badge" id="odin-goal" data-odin-text="sections.goal.title"></h2>
@@ -58,19 +61,22 @@ odin_app: eye-test
   </ol>
 </section>
 <section class="odin__section odin__band-section" aria-labelledby="odin-measures">
-  <div class="ocs__split odin__split-lead">
-    <div class="ocs__stack">
+  <div class="ocs__split odin__split-lead odin__explorer" data-odin-explorer>
+    <div class="ocs__stack ocs__stack--wide">
       <h2 id="odin-measures" data-odin-text="sections.measures.title"></h2>
       <p data-odin-text="sections.measures.text"></p>
+      <div class="odin__eye-stage" aria-hidden="true"><span class="odin__eye odin__eye--big"><span class="odin__pupil" data-odin-pupil></span></span></div>
     </div>
-    <dl class="ocs__facts" data-odin-each="sections.measures.items">
+    <ul class="odin__moves" data-odin-each="sections.measures.items">
       <template>
-        <div>
-          <dt data-odin-text="item.title"></dt>
-          <dd data-odin-text="item.text"></dd>
-        </div>
+        <li>
+          <button type="button" aria-pressed="false">
+            <span class="odin__move-name" data-odin-text="item.title"></span>
+            <span data-odin-text="item.text"></span>
+          </button>
+        </li>
       </template>
-    </dl>
+    </ul>
   </div>
 </section>
 <section class="odin__section" aria-labelledby="odin-features">

@@ -760,4 +760,158 @@
       border-color: var(--odin-signal);
     }
   }
+
+  // The ODIN look: the Green theme's ground taken down to the near black green of ODIN's photos.
+  // The colours stay the theme's own; this only darkens the one the page is shown on.
+  &[data-odin-default] {
+    --odin-paper: #{unquote("oklch(from var(--pref-bg-color) calc(l * 0.42) c h)")};
+    --odin-tint: #{unquote("oklch(from var(--pref-bg-color) calc(l * 0.62) c h)")};
+    --odin-rule: color-mix(in srgb, var(--odin-ink) 14%, var(--odin-paper));
+    --panel: var(--odin-tint);
+
+    &,
+    body {
+      background-color: var(--odin-paper) !important;
+    }
+
+    // The theme script paints the main part in the theme's own ground; here it lets the page show
+    .odin__main {
+      background: transparent !important;
+    }
+
+    // The ground is dark, so the black logo is turned light
+    .odin__logo {
+      filter: invert(1);
+    }
+  }
+
+  // Drawn eyes: the white is the text colour, the pupil the page colour, ringed in the accent
+  .odin__eye {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 2rem;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--odin-ink);
+    transition: scale 0.12s ease;
+  }
+
+  .odin__pupil {
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 0.28rem solid var(--odin-signal);
+    border-radius: 50%;
+    background: var(--odin-paper);
+    translate: calc(var(--odin-look-x, 0) * 0.9rem) calc(var(--odin-look-y, 0) * 0.45rem);
+    scale: var(--odin-pupil-size, 1);
+    transition: translate 0.12s ease-out, scale 0.4s ease;
+  }
+
+  .odin__gaze {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-bottom: $odin-gap;
+
+    &[data-blink] .odin__eye {
+      scale: 1 0.08;
+    }
+  }
+
+  // The explorer: each movement a button, and a large eye that acts out the one picked
+  .odin__eye-stage {
+    display: grid;
+    place-items: center;
+    padding: $odin-space-block;
+    border-radius: $odin-radius;
+    background: var(--odin-paper);
+  }
+
+  .odin__eye--big {
+    width: min(100%, 15rem);
+    height: 9rem;
+
+    .odin__pupil {
+      width: 4rem;
+      height: 4rem;
+      border-width: 0.9rem;
+      translate: calc(var(--odin-look-x, 0) * 4rem) calc(var(--odin-look-y, 0) * 2rem);
+    }
+  }
+
+  // A saccade is a jump, so its pupil moves at once; the others glide
+  .odin__explorer[data-motion="1"] .odin__pupil {
+    transition: translate 0.04s linear, scale 0.4s ease;
+  }
+
+  .odin__explorer[data-motion="0"] .odin__pupil {
+    transition: translate 0.12s linear, scale 0.4s ease;
+  }
+
+  .odin__moves {
+    @include odin-plain-list;
+
+    display: grid;
+    gap: $odin-gap;
+
+    button {
+      display: grid;
+      gap: 0.25rem;
+      width: 100%;
+      padding: $odin-gap $odin-space-block;
+      border: $odin-rule-line;
+      border-left: 4px solid var(--odin-rule);
+      border-radius: $odin-radius;
+      background: var(--odin-paper);
+      color: var(--odin-ink);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+
+      @include odin-focus-ring;
+
+      &:hover {
+        border-left-color: var(--odin-signal);
+      }
+
+      &[aria-pressed="true"] {
+        border-color: var(--odin-signal);
+        border-left-color: var(--odin-signal);
+        background: color-mix(in srgb, var(--odin-signal) 12%, var(--odin-paper));
+      }
+    }
+  }
+
+  .odin__move-name {
+    font-size: $odin-text-subheading;
+    font-weight: 700;
+  }
+
+  // Product opens on the headset photo, faded behind the words and the eyes
+  .odin__cover--product {
+    align-items: center;
+    min-height: min(44rem, calc(100vh - 4rem));
+    padding-top: 0;
+    padding-bottom: 0;
+
+    .odin__cover-photo {
+      opacity: 0.06;
+      object-position: center;
+    }
+
+    .odin__opening-split {
+      min-height: 0;
+      padding: $odin-space-section 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .odin__pupil,
+    .odin__eye {
+      transition: none;
+    }
+  }
 }
