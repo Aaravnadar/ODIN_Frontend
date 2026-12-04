@@ -132,12 +132,15 @@
     import { watchTone } from '{{ site.baseurl }}/assets/js/projects/odin/tone.js';
     import { createClient } from '{{ site.baseurl }}/assets/js/projects/odin/client.js';
     import { showAccount } from '{{ site.baseurl }}/assets/js/projects/odin/account.js';
+    import { startExplorer, startGaze, useOdinTheme } from '{{ site.baseurl }}/assets/js/projects/odin/features.js';
     {%- if page.odin_app %}
     // A page with a part of its own (the demo, the records, the admin page) names its script in
     // its front matter as odin_app. It starts once the page's content shows.
     import { start as startApp } from '{{ site.baseurl }}/assets/js/projects/odin/{{ page.odin_app }}.js';
     {%- endif %}
 
+    // The green ODIN look, unless the visitor picked a theme of their own
+    useOdinTheme(window);
     watchTone(document.documentElement, { styleOf: getComputedStyle, Observer: MutationObserver });
 
     const routes = siteRoutes({{ site.odin.routes | jsonify }}, {{ site.baseurl | jsonify }});
@@ -172,6 +175,7 @@
       {%- endif %}
     });
     // The page is hidden until its content comes, so a link to a part of it (the demo) is followed then
+    shown.then(() => { startGaze(document, window); startExplorer(document, window); });
     shown.then(() => { if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView(); });
     {%- if account_page %}
     // An account page is named in the tab before the site's name, as ODIN's own pages are

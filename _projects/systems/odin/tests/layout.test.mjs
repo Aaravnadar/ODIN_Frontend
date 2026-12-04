@@ -153,6 +153,8 @@ test('the page script imports config.js and the odin modules from the site, with
     // The header's account part, on every page
     '{{ site.baseurl }}/assets/js/projects/odin/client.js',
     '{{ site.baseurl }}/assets/js/projects/odin/account.js',
+    // The moving parts and the ODIN look
+    '{{ site.baseurl }}/assets/js/projects/odin/features.js',
     // Only on a page with a script of its own (odin_app in its front matter)
     '{{ site.baseurl }}/assets/js/projects/odin/{{ page.odin_app }}.js',
     // Only on an account page: the template's sign out, which its own layout set up
