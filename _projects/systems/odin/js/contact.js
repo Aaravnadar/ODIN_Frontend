@@ -48,7 +48,7 @@ export function start({ document, mount, client, words }) {
         make('label', { class: 'ocs__label', for: id }, say[`label_${key}`]), controls[key], problems[key]);
     });
     const send = make('button', { class: 'ocs__btn medium accent fill', type: 'submit' }, say.send);
-    const pilot = make('input', { type: 'checkbox', id: 'odin-pilot-request' });
+    const pilot = make('input', { type: 'checkbox', id: 'odin-pilot-request', 'aria-describedby': 'odin-trial-help' });
     const organization = make('input', { class: 'ocs__input', maxlength: 120, autocomplete: 'organization' });
     const orgField = make('label', { class: 'ocs__field', hidden: true }, say.organization, organization);
     pilot.addEventListener('change', () => {
@@ -60,7 +60,9 @@ export function start({ document, mount, client, words }) {
     const form = make('form', { class: 'ocs__stack', 'aria-labelledby': 'odin-contact-title' },
       make('h2', { id: 'odin-contact-title' }, say.form_title),
       make('div', { class: 'ocs__grid--col2' }, fields.slice(0, 2)),
-      make('label', {}, pilot, ' ', say.request_pilot), orgField, fields[2],
+      make('label', {}, pilot, ' ', say.request_pilot),
+      make('p', { id: 'odin-trial-help', class: 'odin__aside' }, say.trial_help),
+      orgField, fields[2],
       make('p', { class: 'ocs__links' }, send),
       status);
 
