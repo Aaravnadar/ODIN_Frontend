@@ -48,11 +48,19 @@ export function start({ document, mount, client, words }) {
         make('label', { class: 'ocs__label', for: id }, say[`label_${key}`]), controls[key], problems[key]);
     });
     const send = make('button', { class: 'ocs__btn medium accent fill', type: 'submit' }, say.send);
+    const pilot = make('input', { type: 'checkbox', id: 'odin-pilot-request' });
+    const organization = make('input', { class: 'ocs__input', maxlength: 120, autocomplete: 'organization' });
+    const orgField = make('label', { class: 'ocs__field', hidden: true }, say.organization, organization);
+    pilot.addEventListener('change', () => {
+      orgField.hidden = !pilot.checked;
+      organization.required = pilot.checked;
+      send.textContent = pilot.checked ? say.send_pilot : say.send;
+    });
     const status = make('p', { role: 'status' });
     const form = make('form', { class: 'ocs__stack', 'aria-labelledby': 'odin-contact-title' },
       make('h2', { id: 'odin-contact-title' }, say.form_title),
       make('div', { class: 'ocs__grid--col2' }, fields.slice(0, 2)),
-      fields[2],
+      make('label', {}, pilot, ' ', say.request_pilot), orgField, fields[2],
       make('p', { class: 'ocs__links' }, send),
       status);
 
@@ -72,11 +80,14 @@ export function start({ document, mount, client, words }) {
       send.disabled = true;
       form.setAttribute('aria-busy', 'true');
       status.textContent = say.sending;
-      const answer = await client.post(CONTACT_PATH, formValues(controls));
+      const payload = formValues(controls);
+      const isPilot = pilot.checked;
+      if (isPilot) payload.organization = organization.value.trim();
+      const answer = await client.post(isPilot ? '/api/odin/pilots' : CONTACT_PATH, payload);
       send.disabled = false;
       form.removeAttribute('aria-busy');
       if (answer.status === 201) {
-        showSent(answer.body?.message || say.sent);
+        showSent(isPilot ? say.pilot_received : answer.body?.message || say.sent);
         return;
       }
       status.textContent = '';

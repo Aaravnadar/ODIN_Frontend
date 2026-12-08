@@ -1,3 +1,4 @@
+import { showPilots } from './pilots.js';
 // The admin page, in three tabs. Accounts: every account, its demo runs and how many people have
 // signed up (GET /api/odin/admin, which only an Admin may read). An account still waiting for
 // verification can be activated here, through the template's own POST /api/user/<uid>/verify. An
@@ -67,7 +68,7 @@ export function accountFacts(account, say, locale) {
 }
 
 // The admin page's views, in the order of its tabs.
-export const VIEWS = ['accounts', 'messages', 'content'];
+export const VIEWS = ['accounts', 'messages', 'content', 'pilots'];
 
 export function start({ document, mount: root, client, words, routes }) {
   const say = { ...words.common, ...words.page };
@@ -100,6 +101,11 @@ export function start({ document, mount: root, client, words, routes }) {
   const show = {
     accounts: load,
     messages: () => showMessages({ document, mount, client, say, locale, refused }),
+    pilots: () => {
+      const panel = make('div', { class: 'ocs__stack' });
+      mount.replaceChildren(panel);
+      return showPilots({ document, panel, client, say });
+    },
     content: () => showContent({ document, mount, client, say, refused }),
   };
   function choose(view) {
