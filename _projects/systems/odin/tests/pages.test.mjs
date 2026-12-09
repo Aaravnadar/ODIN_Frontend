@@ -163,9 +163,11 @@ test('the picture that repeats has a still one for a visitor who asked for less 
   assert.match(read('sass/_site.scss'), /prefers-reduced-motion: reduce\) \{\s*\.odin__loop-moving \{\s*display: none;/);
 });
 
-test('each person on the about page is a card that opens with the keyboard or a press', () => {
+test('each person on the about page is a card in a list, with their photo, name, job and facts all showing', () => {
   const about = read('pages/about.md');
-  assert.match(about, /<div class="odin__team" data-odin-each="team">\s*<template>\s*<details class="ocs__card odin__person">\s*<summary>/);
+  assert.match(about, /<ul class="odin__team" data-odin-each="team">\s*<template>\s*<li>\s*<article class="ocs__card odin__person">/);
+  assert.match(about, /<dl class="ocs__facts odin__person-facts" data-odin-each="item\.items">/);
+  assert.doesNotMatch(about, /<details/);
   assert.match(about, /data-odin-src="item\.image" data-odin-alt="item\.image_alt"/);
 });
 

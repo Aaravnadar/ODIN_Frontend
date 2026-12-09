@@ -31,28 +31,28 @@ permalink: /about/
     <h2 id="odin-team" data-odin-text="sections.team.title"></h2>
     <p data-odin-text="sections.team.text"></p>
   </div>
-  <div class="odin__team" data-odin-each="team">
+  <ul class="odin__team" data-odin-each="team">
     <template>
-      <details class="ocs__card odin__person">
-        <summary>
-          <img class="ocs__image-frame" data-odin-src="item.image" data-odin-alt="item.image_alt">
-          <span class="odin__person-name" data-odin-text="item.title"></span>
-          <span class="ocs__text" data-odin-text="item.kicker"></span>
-        </summary>
-        <div class="ocs__stack">
-          <div class="ocs__stack" data-odin-each="item.items">
+      <li>
+        <article class="ocs__card odin__person">
+          <img class="ocs__image-frame odin__person-photo" data-odin-src="item.image" data-odin-alt="item.image_alt">
+          <div class="odin__person-head">
+            <h3 class="odin__person-name" data-odin-text="item.title"></h3>
+            <p class="ocs__badge" data-odin-text="item.kicker"></p>
+          </div>
+          <dl class="ocs__facts odin__person-facts" data-odin-each="item.items">
             <template>
               <div>
-                <h3 data-odin-text="item.title"></h3>
-                <p data-odin-text="item.text"></p>
+                <dt data-odin-text="item.title"></dt>
+                <dd data-odin-text="item.text"></dd>
               </div>
             </template>
-          </div>
-          <p class="ocs__links" data-odin-if="item.image_link"><a class="ocs__btn small accent" data-odin-href="item.image_link">{{ site.data.projects.odin.ui.linkedin | escape }}</a></p>
-        </div>
-      </details>
+          </dl>
+          <p class="ocs__links odin__person-links" data-odin-if="item.image_link"><a class="ocs__btn small accent" data-odin-href="item.image_link">{{ site.data.projects.odin.ui.linkedin | escape }}</a></p>
+        </article>
+      </li>
     </template>
-  </div>
+  </ul>
 </section>
 <section class="odin__section" aria-labelledby="odin-project" data-odin-if="sections.project">
   <div class="ocs__split odin__split-lead">

@@ -367,75 +367,92 @@
     }
   }
 
-  // About: each person is a card that opens on a press
+  // About: each person is a card with everything showing: a square photo beside the name and
+  // job, then what they studied, their background and their work. Two cards to a row, the same
+  // height, each LinkedIn link along the bottom; one to a row on a narrow screen.
   .odin__team {
+    @include odin-plain-list;
+
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-    align-items: start;
-    gap: $odin-gap;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: $odin-space-block;
+    margin-top: $odin-space-block;
+
+    > li {
+      display: flex;
+    }
   }
 
   .odin__person {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas: "photo head" "facts facts" "links links";
+    gap: $odin-gap $odin-space-block;
+    width: 100%;
     margin: 0;
-    padding: 0;
-    overflow: hidden;
+    padding: $odin-space-block;
+    transition: border-color 0.2s ease;
 
-    summary {
-      display: grid;
-      gap: 0.25rem;
-      padding: $odin-gap;
-      list-style: none;
-      cursor: pointer;
-
-      @include odin-focus-ring(-3px);
-
-      &::-webkit-details-marker {
-        display: none;
-      }
-    }
-
-    summary {
-      padding: 0 0 $odin-gap;
-    }
-
-    summary > span {
-      padding: 0 $odin-gap;
-    }
-
-    img.ocs__image-frame {
-      aspect-ratio: 1;
-      object-fit: cover;
-      margin-bottom: $odin-gap-tight;
-      border-radius: 0;
-      transition: transform 0.3s ease;
-
-      @media (prefers-reduced-motion: reduce) {
-        transition: none;
-      }
-    }
-
-    summary:hover img {
-      transform: scale(1.03);
-    }
-
-    &:hover,
-    &[open] {
+    &:hover {
       border-color: var(--odin-signal);
     }
 
-    > .ocs__stack {
-      padding: 0 $odin-gap $odin-gap;
-      font-size: $odin-text-caption;
+    @include odin-narrow {
+      grid-template-columns: 5rem minmax(0, 1fr);
+      column-gap: $odin-gap;
+      padding: $odin-gap;
     }
+  }
 
-    h3 {
-      font-size: $odin-text-caption;
+  .odin__person-photo {
+    grid-area: photo;
+    width: 100%;
+    margin: 0;
+    aspect-ratio: 1;
+    border-radius: $odin-radius;
+    object-fit: cover;
+  }
+
+  .odin__person-head {
+    grid-area: head;
+    align-self: center;
+
+    .ocs__badge {
+      margin: $odin-gap-tight 0 0;
     }
   }
 
   .odin__person-name {
+    margin: 0;
     font-size: $odin-text-subheading;
-    font-weight: 600;
+    font-weight: 700;
+  }
+
+  // What they studied, their background and their job: the shared facts list, each name over
+  // its fact, at caption size so a card stays short
+  .ocs__facts.odin__person-facts {
+    grid-area: facts;
+    align-self: start;
+    margin: 0;
+    border-bottom: 0;
+    font-size: $odin-text-caption;
+
+    > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.15rem;
+      padding: $odin-gap-tight 0;
+      border-top: 0;
+    }
+
+    dt {
+      font-weight: 600;
+    }
+  }
+
+  .odin__person-links {
+    grid-area: links;
+    margin: 0;
   }
 
   // Sign in: the eyes on one side, the form on the other, in one frame
@@ -669,42 +686,6 @@
       border-radius: 0;
       background: none;
     }
-  }
-
-  // The team: larger photos, and a mark that says the card opens
-  .odin__team {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-    gap: $odin-space-block;
-  }
-
-  .odin__person summary {
-    position: relative;
-
-    &::after {
-      content: "+";
-      position: absolute;
-      right: $odin-gap;
-      bottom: $odin-gap;
-      display: grid;
-      place-items: center;
-      width: 2rem;
-      height: 2rem;
-      border-radius: 50%;
-      background: var(--odin-signal);
-      color: var(--odin-paper);
-      font-size: 1.25rem;
-      font-weight: 600;
-      line-height: 1;
-      transition: rotate 0.2s ease;
-    }
-  }
-
-  .odin__person[open] summary::after {
-    rotate: 45deg;
-  }
-
-  .odin__person img.ocs__image-frame {
-    aspect-ratio: 1;
   }
 
   // Sign in: the whole window, the eyes on one half
