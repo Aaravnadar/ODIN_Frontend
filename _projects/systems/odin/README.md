@@ -94,7 +94,7 @@ Two choices that differ from other kits, and why:
 |---|---|---|
 | `pages/home.md` | `/` | The hub: the short line, the question and the line under it, a numbered card for every other page of the menu (its menu words and description, the whole card a link), and the demo singled out with its button and a short line linking to the regulatory notice in the footer. |
 | `pages/marketing.md` | `/marketing/` | A hub to scroll, the concept marketing plan: the opening beside the headset photo, who it is for, the message, its pillars, the channels, the funnel from first look to pilot, and the metrics. |
-| `pages/about.md` | `/about/` | The page title, the page's one line, the lens photo as a band across the page, the mission's paragraphs, what the concept site is and what data it keeps. |
+| `pages/about.md` | `/about/` | The page title, the page's one line, the lens photo as a band across the page, the mission's paragraphs, the team as cards with everything showing (each person's photo, name, job, what they studied, their background, their work at ODIN and a LinkedIn link), what the concept site is and what data it keeps. |
 | `pages/product.md` | `/product/` | What ODIN wants to achieve, how an assessment goes, the demo (`odin_app: eye-test`), why the eyes, the figures and who it is for. |
 | `pages/account.md` | `/account/` | The signed-in account: its details, its saved runs and log out (`odin_app: my-account`). Profile, Preferences and Admin are tabs across its pages. |
 | `pages/admin.md` | `/admin/` | Not in the site menu: an Admin reaches it from the account menu. The page title and line, and the admin console (`odin_app: admin`): accounts, messages and site content, which the backend sends and takes only from an Admin. |
@@ -129,6 +129,11 @@ organisation's logo and its link), `odin__section` (a part of a page with its ow
 `odin__opening`, in `sass/_home.scss`. `sass/_hub.scss` has `odin__hub-head`, `odin__feature`,
 `odin__steps` (numbered steps) and `odin__visually-hidden`; `sass/_app.scss` has the demo's box,
 the charts and `odin__stat-unit` (what a score is out of).
+`sass/_site.scss` has the About page's team: `odin__team` (the list of people, two cards to a
+row) and `odin__person` (one person's card, always open), with `odin__person-photo` (a square
+photo beside the name), `odin__person-head` (the name and the job badge), `odin__person-facts`
+(with `ocs__facts`: what they studied, their background and their work) and
+`odin__person-links` (their LinkedIn link along the bottom).
 
 ## Styles
 
