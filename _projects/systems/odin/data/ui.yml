@@ -113,6 +113,8 @@ my-account:
   chart_point: "{date}: {score}/100"
   table_caption: "Every saved run, newest first"
 admin:
+  pilot_saving: "Saving…"
+  pilot_saved: "Request updated."
   tab_pilots: "Pilot requests"
   attention: "Needs attention"
   all_pilots: "All requests"
