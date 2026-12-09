@@ -9,6 +9,50 @@
     margin: $odin-space-block 0 0;
   }
 
+  // The admin page's section tabs, drawn like the account tabs above them. They are buttons, so
+  // the theme gives them a panel, an accent border and rounded corners (the corners and the colour
+  // with !important) and the page's hover lifts them off the line; here they are plain words with
+  // a line under the open one. They keep to one row on a narrow screen and scroll sideways.
+  .odin__app {
+    .ocs__tabs-list {
+      flex-wrap: nowrap;
+      margin-bottom: -1px;
+      padding-bottom: 1px;
+      overflow-x: auto;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    .ocs__tabs-btn {
+      margin-bottom: -1px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      border-radius: 0 !important;
+      background: transparent;
+      color: var(--odin-ink) !important;
+      white-space: nowrap;
+      translate: none;
+
+      &:hover {
+        border-bottom-color: var(--odin-rule);
+        translate: none;
+      }
+
+      &[aria-selected="true"] {
+        border-bottom-color: var(--odin-signal) !important;
+        font-weight: 600;
+      }
+    }
+
+    // The parts of a section (the Refresh row, the figures, the chart and the table), evenly apart
+    .ocs__tabs + .ocs__tabs-panels {
+      @include odin-flow($odin-gap);
+    }
+  }
+
   // The line that the demo is not a medical test, above the demo
   .odin__warning {
     @include odin-flow($odin-gap-tight);
