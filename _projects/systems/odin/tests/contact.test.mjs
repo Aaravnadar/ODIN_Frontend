@@ -125,28 +125,3 @@ test('a second press while the message is sending sends nothing more', async () 
   await first;
   assert.equal(posts, 1);
 });
-
-
-test('trial chat opt-in sends the channel and shows sidebar guidance after success', async () => {
-  const page = contactPage({ status: 201, body: { reply_channel: 'chat' } });
-  page.type(TYPED);
-  const pilot = page.mount.querySelectorAll('[id="odin-pilot-request"]')[0];
-  pilot.checked = true;
-  page.mount.byTag('select')[0].value = 'chat';
-  page.mount.querySelectorAll('[autocomplete="organization"]')[0].value = 'School';
-  await page.form().submit();
-  assert.equal(page.seen[0].path, '/api/odin/pilots');
-  assert.equal(page.seen[0].body.reply_channel, 'chat');
-  assert.match(page.mount.textContent, /chat icon in the sidebar/);
-});
-
-test('an expired OCS login keeps the request form and shows the server explanation', async () => {
-  const page = contactPage({ status: 401, body: { message: 'Sign in to OCS again or choose email.' } });
-  page.type(TYPED);
-  page.mount.querySelectorAll('[id="odin-pilot-request"]')[0].checked = true;
-  page.mount.byTag('select')[0].value = 'chat';
-  page.mount.querySelectorAll('[autocomplete="organization"]')[0].value = 'School';
-  await page.form().submit();
-  assert.match(page.mount.textContent, /Sign in to OCS again or choose email/);
-  assert.equal(page.control('message').value, TYPED.message);
-});

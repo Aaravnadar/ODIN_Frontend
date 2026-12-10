@@ -51,30 +51,7 @@ export function start({ document, mount, client, words }) {
     const pilot = make('input', { type: 'checkbox', id: 'odin-pilot-request', 'aria-describedby': 'odin-trial-help' });
     const organization = make('input', { class: 'ocs__input', maxlength: 120, autocomplete: 'organization' });
     const orgField = make('label', { class: 'ocs__field', hidden: true }, say.organization, organization);
-    const channel = make('select', { class: 'ocs__input', 'aria-label': 'Reply preference' },
-      make('option', { value: 'email' }, 'Email replies — no account needed'),
-      make('option', { value: 'chat' }, 'OCS chat — sign in required'));
-    const chatNotice = make('p', { role: 'status' });
-    const checkChat = make('button', { type: 'button', class: 'ocs__btn small accent' }, 'Check OCS sign-in');
-    checkChat.addEventListener('click', async () => {
-      checkChat.disabled = true;
-      chatNotice.textContent = 'Checking OCS sign-in…';
-      const answer = await client.get('/api/odin/chat/account');
-      chatNotice.textContent = answer.status === 200
-        ? `Connected as ${answer.body.name}. After submitting, check the chat icon in the sidebar for a response from our team.`
-        : answer.body?.message || 'Could not reach OCS. Try again or choose email replies.';
-      checkChat.disabled = false;
-    });
-    const chatOptions = make('div', { class: 'ocs__stack', hidden: true },
-      make('p', {}, 'Sign in to OCS in a new tab, return here, then check your sign-in. After submitting, check the chat icon in the sidebar for a response from our team. It opens OCS Messages.'),
-      make('div', { class: 'ocs__links' },
-        make('a', { class: 'ocs__btn small', href: 'https://pages.opencodingsociety.com/login', target: '_blank', rel: 'noopener noreferrer' }, 'Sign in to OCS'), checkChat), chatNotice);
-    channel.addEventListener('change', () => { chatOptions.hidden = channel.value !== 'chat'; });
-    const replyOptions = make('div', { class: 'ocs__stack', hidden: true },
-      make('label', { class: 'ocs__field' }, 'How should we reply?', channel),
-      make('p', {}, 'Without an OCS account, choose email and our team can reply to the address above.'), chatOptions);
     pilot.addEventListener('change', () => {
-      replyOptions.hidden = !pilot.checked;
       orgField.hidden = !pilot.checked;
       organization.required = pilot.checked;
       send.textContent = pilot.checked ? say.send_pilot : say.send;
@@ -85,7 +62,7 @@ export function start({ document, mount, client, words }) {
       make('div', { class: 'ocs__grid--col2' }, fields.slice(0, 2)),
       make('label', {}, pilot, ' ', say.request_pilot),
       make('p', { id: 'odin-trial-help', class: 'odin__aside' }, say.trial_help),
-      orgField, replyOptions, fields[2],
+      orgField, fields[2],
       make('p', { class: 'ocs__links' }, send),
       status);
 
@@ -107,21 +84,16 @@ export function start({ document, mount, client, words }) {
       status.textContent = say.sending;
       const payload = formValues(controls);
       const isPilot = pilot.checked;
-      if (isPilot) {
-        payload.organization = organization.value.trim();
-        payload.reply_channel = channel.value;
-      }
+      if (isPilot) payload.organization = organization.value.trim();
       const answer = await client.post(isPilot ? '/api/odin/pilots' : CONTACT_PATH, payload);
       send.disabled = false;
       form.removeAttribute('aria-busy');
       if (answer.status === 201) {
-        showSent(isPilot ? (answer.body?.reply_channel === 'chat'
-          ? 'Trial request received. Check the chat icon in the sidebar for a response from our team in OCS Messages.'
-          : say.pilot_received) : answer.body?.message || say.sent);
+        showSent(isPilot ? say.pilot_received : answer.body?.message || say.sent);
         return;
       }
       status.textContent = '';
-      status.append(make('span', { role: 'alert' }, isPilot && answer.body?.message ? answer.body.message : refusal(answer, say)));
+      status.append(make('span', { role: 'alert' }, refusal(answer, say)));
       // The backend names each field it could not take, with what is wrong with it
       const errors = answer.status === 400 && answer.body?.errors ? answer.body.errors : {};
       let first = null;
