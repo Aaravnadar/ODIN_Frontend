@@ -23,11 +23,35 @@ export async function showPilots({ document, panel, client, say }) {
     status.addEventListener('change', syncDate);
     const save = make('button', { type: 'submit', class: 'ocs__btn small accent' }, say.save_pilot);
     const error = make('p', { role: 'alert' });
+    const reply = make('div', { class: 'ocs__links' });
+    if (row.ocs_person_id) {
+      const openChat = make('button', { type: 'button', class: 'ocs__btn small accent' }, 'Open chat');
+      const signIn = make('a', { href: 'https://pages.opencodingsociety.com/login', target: '_blank', rel: 'noopener noreferrer', hidden: true }, 'Sign in to OCS, then try Open chat again');
+      openChat.addEventListener('click', async () => {
+        if (openChat.disabled) return;
+        openChat.disabled = true;
+        openChat.textContent = 'Opening chat…';
+        error.textContent = '';
+        signIn.hidden = true;
+        const answer = await client.post(`/api/odin/pilots/${row.id}/chat`);
+        if (answer.status === 200 && /^https:\/\/pages\.opencodingsociety\.com\/dm\?dm=\d+$/.test(answer.body?.url)) {
+          document.defaultView.location.assign(answer.body.url);
+        } else {
+          error.textContent = answer.body?.message || 'Could not open OCS chat. Please try again.';
+          signIn.hidden = answer.status !== 401;
+        }
+        openChat.disabled = false;
+        openChat.textContent = 'Open chat';
+      });
+      reply.append(openChat, signIn);
+    } else {
+      reply.append(make('a', { class: 'ocs__btn small', href: 'mailto:' + row.email }, 'Reply by email'));
+    }
     const form = make('form', { class: 'ocs__stack odin__pilot-card' },
       make('div', { class: 'odin__pilot-heading' }, make('h3', {}, row.organization),
         make('span', { class: 'odin__pilot-badge' }, say['pilot_' + row.status])),
       make('p', {}, row.name, ' · ', make('a', { href: 'mailto:' + row.email }, row.email)),
-      make('p', {}, row.message), make('div', { class: 'odin__pilot-fields' },
+      reply, make('p', {}, row.message), make('div', { class: 'odin__pilot-fields' },
         make('label', {}, say.pilot_status, status),
         make('label', {}, say.follow_up, date)),
       make('div', { class: 'ocs__links' }, save), error);

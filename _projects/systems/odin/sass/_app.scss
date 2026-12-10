@@ -403,3 +403,17 @@
     display: none;
   }
 }
+
+// A persistent route to the shared OCS inbox; inherits the user's chosen theme.
+.odin__chat-sidebar {
+  position: fixed;
+  right: .75rem;
+  bottom: 1rem;
+  z-index: 40;
+  .ocs__btn {
+    background: var(--odin-paper);
+    color: var(--odin-ink);
+    border-color: var(--odin-signal);
+    box-shadow: 0 2px 8px var(--odin-rule);
+  }
+}
