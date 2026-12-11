@@ -160,7 +160,12 @@ test('the home page opens on the mission and the eyes, then the approach, a card
   assert.match(home, /<ul class="odin__hubs" data-odin-if="hubs" data-odin-each="hubs">/);
   assert.match(home, /<a class="ocs__nav-card" data-odin-route="item\.name">/);
   assert.match(home, /data-odin-each="from\.product\.steps\.items"/);
-  // The two buttons lead to parts of the same page
+  // The page is kept plain: no pill above the headline, no drawn icons, one button and one text link
+  assert.doesNotMatch(home, /ocs__badge|odin__hub-icon/);
+  assert.equal((home.match(/class="ocs__btn\b/g) || []).length, 1);
+  assert.match(home, /<a class="odin__text-link" href="#odin-steps"/);
+  assert.doesNotMatch(read('sass/_site.scss'), /mask-image/);
+  // The button and the link lead to parts of the same page
   assert.match(home, /href="#odin-explore"/);
   assert.match(home, /href="#odin-steps"/);
 });
