@@ -11,11 +11,11 @@ odin_borrow: [product]
   <div class="ocs__split odin__hero-inner">
     <div class="ocs__stack">
       <h1 class="odin__visually-hidden" data-odin-text="sections.welcome.title"></h1>
-      <p class="ocs__badge" data-odin-if="sections.welcome.kicker" data-odin-text="sections.welcome.kicker"></p>
+      <p class="odin__hero-kicker" data-odin-if="sections.welcome.kicker" data-odin-text="sections.welcome.kicker"></p>
       <div class="ocs__stack odin__hero-mission" data-odin-paragraphs="from.product.goal.text"></div>
       <p class="ocs__links odin__hero-links">
         <a class="ocs__btn large accent fill" href="#odin-explore" data-odin-text="sections.explore.title"></a>
-        <a class="ocs__btn large accent" href="#odin-steps" data-odin-if="sections.welcome.action" data-odin-text="sections.welcome.action"></a>
+        <a class="odin__text-link" href="#odin-steps" data-odin-if="sections.welcome.action" data-odin-text="sections.welcome.action"></a>
       </p>
     </div>
     <div class="odin__gaze odin__gaze--hero" data-odin-gaze aria-hidden="true"><span class="odin__eye"><span class="odin__pupil" data-odin-pupil></span></span><span class="odin__eye"><span class="odin__pupil" data-odin-pupil></span></span></div>
@@ -23,11 +23,11 @@ odin_borrow: [product]
 </div>
 <section class="odin__section odin__band-section" aria-labelledby="odin-approach">
   <div class="ocs__split odin__approach">
-    <div class="ocs__stack odin__approach-head">
+    <div class="ocs__stack">
       <p class="odin__approach-kicker" data-odin-if="sections.approach.kicker" data-odin-text="sections.approach.kicker"></p>
       <h2 id="odin-approach" data-odin-text="sections.approach.title"></h2>
     </div>
-    <p class="ocs__lead odin__approach-text" data-odin-text="sections.approach.text"></p>
+    <p class="ocs__lead" data-odin-text="sections.approach.text"></p>
   </div>
 </section>
 <section class="odin__section" id="odin-explore" aria-labelledby="odin-explore-title">
@@ -36,7 +36,6 @@ odin_borrow: [product]
     <template>
       <li>
         <a class="ocs__nav-card" data-odin-route="item.name">
-          <span class="odin__hub-icon" aria-hidden="true"></span>
           <span class="ocs__nav-card-title" data-odin-text="item.title"></span>
           <span class="ocs__text" data-odin-if="item.description" data-odin-text="item.description"></span>
         </a>
