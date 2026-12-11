@@ -193,6 +193,14 @@ admin:
   remove_cancel: "Cancel"
   removed: "Removed."
   remove_failed: "The item could not be removed. Try again."
+  # The words of the VR news tab (js/admin-resources.js)
+  tab_resources: "VR news"
+  sync_title: "Collect VR news headlines"
+  sync_about: "Reads the source page once and saves the headlines that are not saved yet. Each one links to its original article."
+  sync_run: "Collect now"
+  sync_running: "Collecting…"
+  sync_done: "Found {found} headlines. {added} were new and are on the VR news page now."
+  sync_failed: "The headlines could not be collected. Nothing was changed. Try again in a moment."
   messages_failed: "The messages could not be loaded."
   messages_new: "New messages"
   messages_handled: "Handled messages"
@@ -261,6 +269,12 @@ news:
   nothing_yet: "Nothing posted yet."
   nothing_of_kind: "Nothing of this kind is posted yet."
   failed: "The items could not be loaded. Try again in a moment."
+vr-news:
+  list_title: "Latest headlines"
+  source_before: "Collected from"
+  source_after: ". Each headline opens the original article on their site."
+  nothing_yet: "No headlines are collected yet."
+  failed: "The headlines could not be loaded. Try again in a moment."
 contact:
   request_pilot: "Request a trial for my organization"
   trial_help: "Check this box if your school, clinic, or team would like to try ODIN. Tell us how you’d like to use it, and our team can follow up about availability. A trial is subject to availability."
