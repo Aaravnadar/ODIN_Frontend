@@ -43,6 +43,7 @@ const PAGES = {
   contact: { intro: ['text'], phone: ['title'], email: ['title'], address: ['title'], evonexus: ['image', 'image_alt', 'image_link'] },
   admin: { intro: ['text'] },
   news: { intro: ['text'] },
+  vr_news: { intro: ['text'] },
   not_found: { message: ['title', 'text', 'action'] },
 };
 const ITEM = ['title', 'text'];
