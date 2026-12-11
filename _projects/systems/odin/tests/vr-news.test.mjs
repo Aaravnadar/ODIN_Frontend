@@ -54,6 +54,9 @@ test('the page lists each headline as a link to its article and names the source
   const source = mount.byTag('p')[0].byTag('a')[0];
   assert.equal(source.textContent, 'Example News');
   assert.equal(source.getAttribute('href'), SOURCE.url);
+  const unsafe = await page([{ status: 200, body: { source: { name: 'Odd', url: 'http://example.org/' }, resources: ITEMS } }]);
+  assert.equal(unsafe.mount.byTag('p').length, 0);
+  assert.equal(unsafe.mount.byTag('li').length, 2);
 });
 
 test('the page says so when nothing is collected, when the load fails and when it is offline', async () => {
@@ -87,6 +90,24 @@ test('the admin tab runs the sync and says how many were found and how many were
   await admin.button().press();
   await settled();
   assert.equal(admin.status().textContent, 'found 27 added 0');
+});
+
+test('a sync that is still running is not started twice, and coming back to the tab shows its result', async () => {
+  let answer;
+  const waiting = new Promise((done) => { answer = done; });
+  const first = tab([waiting]);
+  first.button().press();
+  first.button().press();
+  assert.equal(first.calls.length, 1);
+  // The Admin leaves the tab and comes back: the tab is drawn again on the same mount
+  showResources({ document: fakeDocument(first.mount), mount: first.mount, client: { post: async () => assert.fail('a second sync started') }, say, refused: () => false });
+  assert.equal(first.button().getAttribute('disabled'), '');
+  assert.equal(first.status().textContent, 'sync_running');
+  await first.button().press();
+  answer({ status: 200, body: { scraped_count: 5, new_saved_count: 2 } });
+  await settled();
+  assert.equal(first.status().textContent, 'found 5 added 2');
+  assert.equal(first.button().getAttribute('disabled'), null);
 });
 
 test('the admin tab says so when the sync fails, and leaves a refusal to the admin page', async () => {

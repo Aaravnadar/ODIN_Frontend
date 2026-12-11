@@ -199,7 +199,7 @@ admin:
   sync_about: "Reads the source page once and saves the headlines that are not saved yet. Each one links to its original article."
   sync_run: "Collect now"
   sync_running: "Collecting…"
-  sync_done: "Found {found} headlines. {added} were new and are on the VR news page now."
+  sync_done: "Headlines found: {found}. New ones saved: {added}."
   sync_failed: "The headlines could not be collected. Nothing was changed. Try again in a moment."
   messages_failed: "The messages could not be loaded."
   messages_new: "New messages"

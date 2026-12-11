@@ -9,28 +9,31 @@ import { RESOURCES_PATH } from './vr-news.js';
 
 export const SYNC_PATH = `${RESOURCES_PATH}/sync`;
 
+// The sync that is running, if one is, and the number of the newest draw of the tab. They are
+// kept outside the tab so that leaving it and coming back shows the same sync instead of a fresh
+// button that could start a second one.
+let running = null;
+let drawn = 0;
+
 // `refused(answer, retry)` shows the admin page's own message for a request that was not answered
 // (sign in, not an Admin, no connection) and says whether it did. `isShown()` says whether this
 // tab is still the one on screen.
 export function showResources({ document, mount, client, say, refused, isShown = () => true }) {
   const make = (tag, attributes, ...children) => h(document, tag, attributes, ...children);
   const draw = () => showResources({ document, mount, client, say, refused, isShown });
+  const mine = ++drawn;
 
   const status = make('p', { role: 'status', tabindex: '-1' });
   const button = make('button', { class: 'ocs__btn medium accent fill', type: 'button' }, say.sync_run);
 
-  let running = false;
-
-  button.addEventListener('click', async () => {
-    // One request at a time, so a second press cannot ask the source page twice
-    if (running) return;
-    running = true;
+  // Shows that a sync is running, then its result. Only the newest draw of the tab shows it.
+  async function follow(sync) {
     button.setAttribute('disabled', '');
     status.textContent = say.sync_running;
-    const answer = await client.post(SYNC_PATH, {});
-    if (!isShown()) return;
+    const answer = await sync;
+    if (running === sync) running = null;
+    if (mine !== drawn || !isShown()) return;
     if (refused(answer, draw)) return;
-    running = false;
     button.removeAttribute('disabled');
     const counts = answer.body;
     if (answer.status !== 200 || typeof counts?.scraped_count !== 'number' || typeof counts?.new_saved_count !== 'number') {
@@ -39,6 +42,13 @@ export function showResources({ document, mount, client, say, refused, isShown =
       status.textContent = fill(say.sync_done, { found: counts.scraped_count, added: counts.new_saved_count });
     }
     status.focus();
+  }
+
+  button.addEventListener('click', () => {
+    // One request at a time, so a second press cannot ask the source page twice
+    if (running) return undefined;
+    running = client.post(SYNC_PATH, {});
+    return follow(running);
   });
 
   mount.replaceChildren(make('section', { class: 'ocs__card ocs__stack', 'aria-labelledby': 'odin-admin-resources-title' },
@@ -46,4 +56,6 @@ export function showResources({ document, mount, client, say, refused, isShown =
     make('p', {}, say.sync_about),
     make('p', {}, button),
     status));
+
+  if (running) follow(running);
 }
