@@ -1,0 +1,139 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+import { SYNC_PATH, showResources } from '../js/admin-resources.js';
+import { RESOURCES_PATH, safeLink, shown, start } from '../js/vr-news.js';
+import { fakeDocument, h } from './fake-dom.mjs';
+
+const kit = new URL('../', import.meta.url);
+const read = (path) => readFileSync(new URL(path, kit), 'utf8');
+const words = read('data/ui.yml');
+const has = (section, key) => new RegExp(`^  ${key}: "`, 'm').test(words.split(new RegExp(`^${section}:$`, 'm'))[1].split(/^\S/m)[0]);
+const usedWords = (script) => [...new Set([...script.matchAll(/\bsay\.([a-z_]+)/g)].map((match) => match[1]))];
+
+// Each word is its own name, so a test can look for it
+const say = Object.fromEntries(['loading', 'offline', 'retry', 'list_title', 'source_before', 'source_after', 'nothing_yet', 'failed',
+  'sync_title', 'sync_about', 'sync_run', 'sync_running', 'sync_failed'].map((key) => [key, key]));
+say.sync_done = 'found {found} added {added}';
+
+const SOURCE = { name: 'Example News', url: 'https://example.org/news/' };
+const ITEMS = [
+  { id: 2, title: 'Second story', url: 'https://example.org/b' },
+  { id: 1, title: 'First story', url: 'https://example.org/a' },
+];
+const ok = (resources) => ({ status: 200, body: { source: SOURCE, resources } });
+const settled = () => new Promise((done) => { setImmediate(done); });
+
+async function page(answers) {
+  const mount = h('div');
+  const calls = [];
+  const client = { get: async (path) => { calls.push(path); return answers.shift() ?? { status: 0, body: null }; } };
+  start({ document: fakeDocument(mount), mount, client, words: { common: {}, page: say } });
+  await settled();
+  return { mount, calls };
+}
+
+test('only a full https address counts as a link', () => {
+  assert.equal(safeLink('https://example.org/a'), 'https://example.org/a');
+  for (const bad of ['http://example.org/a', 'javascript:alert(1)', '/a', '', null, 5]) assert.equal(safeLink(bad), null);
+});
+
+test('an item with no title or no safe link is left out, and the order is kept', () => {
+  const mixed = [ITEMS[0], { id: 3, title: '', url: 'https://example.org/c' }, { id: 4, title: 'Odd', url: 'javascript:alert(1)' }, null, ITEMS[1]];
+  assert.deepEqual(shown(mixed).map((item) => item.id), [2, 1]);
+});
+
+test('the page lists each headline as a link to its article and names the source', async () => {
+  const { mount, calls } = await page([ok(ITEMS)]);
+  assert.deepEqual(calls, [RESOURCES_PATH]);
+  const links = mount.byTag('li').map((item) => item.byTag('a')[0]);
+  assert.deepEqual(links.map((link) => link.textContent), ['Second story', 'First story']);
+  assert.deepEqual(links.map((link) => link.getAttribute('href')), ['https://example.org/b', 'https://example.org/a']);
+  for (const link of links) assert.equal(link.getAttribute('rel'), 'noopener noreferrer');
+  const source = mount.byTag('p')[0].byTag('a')[0];
+  assert.equal(source.textContent, 'Example News');
+  assert.equal(source.getAttribute('href'), SOURCE.url);
+  const unsafe = await page([{ status: 200, body: { source: { name: 'Odd', url: 'http://example.org/' }, resources: ITEMS } }]);
+  assert.equal(unsafe.mount.byTag('p').length, 0);
+  assert.equal(unsafe.mount.byTag('li').length, 2);
+});
+
+test('the page says so when nothing is collected, when the load fails and when it is offline', async () => {
+  assert.match((await page([ok([])])).mount.textContent, /nothing_yet/);
+  assert.match((await page([{ status: 500, body: null }])).mount.textContent, /failed/);
+  assert.match((await page([{ status: 200, body: {} }])).mount.textContent, /failed/);
+  const offline = await page([]);
+  assert.match(offline.mount.textContent, /offline/);
+  assert.equal(offline.mount.byTag('button')[0].textContent, 'retry');
+});
+
+// The admin tab with a fake backend that gives `answers` in turn
+function tab(answers) {
+  const mount = h('div');
+  const calls = [];
+  const refusals = [];
+  const client = { post: async (path, body) => { calls.push({ path, body }); return answers.shift(); } };
+  const refused = (given) => { refusals.push(given.status); return [0, 401, 403].includes(given.status); };
+  showResources({ document: fakeDocument(mount), mount, client, say, refused });
+  const button = () => mount.byTag('button')[0];
+  const status = () => mount.querySelectorAll('[role="status"]')[0];
+  return { mount, calls, refusals, button, status };
+}
+
+test('the admin tab runs the sync and says how many were found and how many were new', async () => {
+  const admin = tab([{ status: 200, body: { scraped_count: 27, new_saved_count: 27 } }, { status: 200, body: { scraped_count: 27, new_saved_count: 0 } }]);
+  await admin.button().press();
+  await settled();
+  assert.deepEqual(admin.calls, [{ path: SYNC_PATH, body: {} }]);
+  assert.equal(admin.status().textContent, 'found 27 added 27');
+  await admin.button().press();
+  await settled();
+  assert.equal(admin.status().textContent, 'found 27 added 0');
+});
+
+test('a sync that is still running is not started twice, and coming back to the tab shows its result', async () => {
+  let answer;
+  const waiting = new Promise((done) => { answer = done; });
+  const first = tab([waiting]);
+  first.button().press();
+  first.button().press();
+  assert.equal(first.calls.length, 1);
+  // The Admin leaves the tab and comes back: the tab is drawn again on the same mount
+  showResources({ document: fakeDocument(first.mount), mount: first.mount, client: { post: async () => assert.fail('a second sync started') }, say, refused: () => false });
+  assert.equal(first.button().getAttribute('disabled'), '');
+  assert.equal(first.status().textContent, 'sync_running');
+  await first.button().press();
+  answer({ status: 200, body: { scraped_count: 5, new_saved_count: 2 } });
+  await settled();
+  assert.equal(first.status().textContent, 'found 5 added 2');
+  assert.equal(first.button().getAttribute('disabled'), null);
+});
+
+test('the admin tab says so when the sync fails, and leaves a refusal to the admin page', async () => {
+  const failed = tab([{ status: 502, body: { message: 'no' } }]);
+  await failed.button().press();
+  await settled();
+  assert.equal(failed.status().textContent, 'sync_failed');
+  assert.equal(failed.button().getAttribute('disabled'), null);
+  const signedOut = tab([{ status: 401, body: null }]);
+  await signedOut.button().press();
+  await settled();
+  assert.deepEqual(signedOut.refusals, [401]);
+});
+
+test('the page file names the script and has a place for it', () => {
+  const file = read('pages/vr-news.md');
+  assert.match(file, /^odin_app: vr-news$/m);
+  assert.match(file, /^permalink: \/vr-news\/$/m);
+  assert.match(file, /data-odin-app/);
+});
+
+test('both scripts use only ocs__ classes and have every word they show', () => {
+  for (const [path, section] of [['js/vr-news.js', 'vr-news'], ['js/admin-resources.js', 'admin']]) {
+    const script = read(path);
+    for (const name of new Set(script.match(/\b[a-z]+__[\w-]+/g))) assert.match(name, /^ocs__/, `${name} is not an ocs__ class`);
+    for (const key of usedWords(script)) assert.ok(has(section, key) || has('app', key), `ui.yml has no word for ${key}`);
+  }
+  assert.ok(has('admin', 'tab_resources'));
+});
