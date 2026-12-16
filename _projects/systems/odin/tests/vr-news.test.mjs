@@ -14,11 +14,13 @@ const usedWords = (script) => [...new Set([...script.matchAll(/\bsay\.([a-z_]+)/
 
 // Each word is its own name, so a test can look for it
 const say = Object.fromEntries(['loading', 'offline', 'retry', 'list_title', 'source_before', 'source_after', 'nothing_yet', 'failed',
-  'sync_title', 'sync_about', 'sync_run', 'sync_running', 'sync_failed'].map((key) => [key, key]));
+  'latest', 'read_article', 'more_title', 'sync_title', 'sync_about', 'sync_run', 'sync_running', 'sync_failed'].map((key) => [key, key]));
 say.sync_done = 'found {found} added {added}';
+say.latest_from = 'latest from {source}';
 
 const SOURCE = { name: 'Example News', url: 'https://example.org/news/' };
 const ITEMS = [
+  { id: 3, title: 'Third story', url: 'https://example.org/c' },
   { id: 2, title: 'Second story', url: 'https://example.org/b' },
   { id: 1, title: 'First story', url: 'https://example.org/a' },
 ];
@@ -41,22 +43,50 @@ test('only a full https address counts as a link', () => {
 
 test('an item with no title or no safe link is left out, and the order is kept', () => {
   const mixed = [ITEMS[0], { id: 3, title: '', url: 'https://example.org/c' }, { id: 4, title: 'Odd', url: 'javascript:alert(1)' }, null, ITEMS[1]];
-  assert.deepEqual(shown(mixed).map((item) => item.id), [2, 1]);
+  assert.deepEqual(shown(mixed).map((item) => item.id), [3, 2]);
 });
 
-test('the page lists each headline as a link to its article and names the source', async () => {
+// The links of the page that have this class, which are the headline cards
+const cards = (mount, name) => mount.byTag('a').filter((link) => link.getAttribute('class') === name);
+const part = (card, name) => card.byTag('span').find((span) => span.getAttribute('class') === name)?.textContent;
+
+test('the newest headline is the featured card and the others are cards in a grid, in order', async () => {
   const { mount, calls } = await page([ok(ITEMS)]);
   assert.deepEqual(calls, [RESOURCES_PATH]);
-  const links = mount.byTag('li').map((item) => item.byTag('a')[0]);
-  assert.deepEqual(links.map((link) => link.textContent), ['Second story', 'First story']);
-  assert.deepEqual(links.map((link) => link.getAttribute('href')), ['https://example.org/b', 'https://example.org/a']);
-  for (const link of links) assert.equal(link.getAttribute('rel'), 'noopener noreferrer');
+  const [featured, ...others] = [...cards(mount, 'ocs__hub-card'), ...cards(mount, 'ocs__nav-card')];
+  assert.equal(cards(mount, 'ocs__hub-card').length, 1);
+  assert.equal(part(featured, 'ocs__hub-card-title'), 'Third story');
+  assert.equal(part(featured, 'ocs__nav-card-kicker'), 'latest from Example News');
+  assert.equal(featured.getAttribute('href'), 'https://example.org/c');
+  assert.deepEqual(others.map((card) => part(card, 'ocs__nav-card-title')), ['Second story', 'First story']);
+  assert.deepEqual(others.map((card) => card.getAttribute('href')), ['https://example.org/b', 'https://example.org/a']);
+  for (const card of [featured, ...others]) {
+    assert.equal(card.getAttribute('target'), '_blank');
+    assert.equal(card.getAttribute('rel'), 'noopener noreferrer');
+  }
+  const grid = mount.querySelectorAll('[role="list"]')[0];
+  assert.equal(grid.getAttribute('class'), 'ocs__nav-grid ocs__nav-grid--in-card');
+  assert.equal(grid.querySelectorAll('[role="listitem"]').length, 2);
+  assert.equal(mount.byTag('h3')[0].textContent, 'more_title');
+});
+
+test('the page names the source with a link, and leaves the link out when it is not safe', async () => {
+  const { mount } = await page([ok(ITEMS)]);
   const source = mount.byTag('p')[0].byTag('a')[0];
   assert.equal(source.textContent, 'Example News');
   assert.equal(source.getAttribute('href'), SOURCE.url);
   const unsafe = await page([{ status: 200, body: { source: { name: 'Odd', url: 'http://example.org/' }, resources: ITEMS } }]);
-  assert.equal(unsafe.mount.byTag('p').length, 0);
-  assert.equal(unsafe.mount.byTag('li').length, 2);
+  assert.equal(unsafe.mount.byTag('p').filter((p) => p.byTag('a').length > 0).length, 0);
+  assert.equal(cards(unsafe.mount, 'ocs__hub-card').length + cards(unsafe.mount, 'ocs__nav-card').length, 3);
+});
+
+test('one headline is only the featured card, and a missing source name still reads well', async () => {
+  const { mount } = await page([{ status: 200, body: { resources: [ITEMS[0]] } }]);
+  const [featured] = cards(mount, 'ocs__hub-card');
+  assert.equal(part(featured, 'ocs__nav-card-kicker'), 'latest');
+  assert.equal(cards(mount, 'ocs__nav-card').length, 0);
+  assert.equal(mount.byTag('h3').length, 0);
+  assert.equal(mount.querySelectorAll('[role="list"]').length, 0);
 });
 
 test('the page says so when nothing is collected, when the load fails and when it is offline', async () => {

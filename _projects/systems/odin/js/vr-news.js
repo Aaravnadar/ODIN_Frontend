@@ -1,9 +1,10 @@
 // The VR news page: headlines the backend collected from one public page with its web scraper,
 // from GET /api/odin/resources. Each headline is a link to the original article, and the page
-// names the site they come from. Nothing but the headline and the link is kept.
+// names the site they come from. Nothing but the headline and the link is kept. The newest
+// headline is shown large, as a featured card, and the others in a grid of smaller cards.
 // Written with the help of an AI tool (Claude Code).
 
-import { h, messageBox } from './dom.js';
+import { fill, h, messageBox } from './dom.js';
 
 export const RESOURCES_PATH = '/api/odin/resources';
 
@@ -41,13 +42,28 @@ export function start({ document, mount: root, client, words }) {
     }
     const source = answer.body.source;
     const sourceLink = safeLink(source?.url);
-    root.replaceChildren(make('section', { class: 'ocs__card ocs__stack', 'aria-labelledby': 'odin-vr-news-title' },
+    const sourceName = source?.name || null;
+    const [featured, ...rest] = items;
+    // Each card is one link to the article, opened in a new tab. The ODIN theme gives every
+    // nav card an arrow, so the small cards need no words of their own to say they are links.
+    const article = (item, attributes, ...children) => make('a',
+      { ...attributes, href: item.url, target: '_blank', rel: 'noopener noreferrer' }, ...children);
+
+    root.replaceChildren(make('section', { class: 'ocs__stack', 'aria-labelledby': 'odin-vr-news-title' },
       make('h2', { id: 'odin-vr-news-title' }, say.list_title),
       sourceLink && make('p', {}, say.source_before, ' ',
-        make('a', { href: sourceLink, target: '_blank', rel: 'noopener noreferrer' }, source.name || sourceLink),
+        make('a', { href: sourceLink, target: '_blank', rel: 'noopener noreferrer' }, sourceName || sourceLink),
         say.source_after),
-      make('ul', {}, items.map((item) => make('li', {},
-        make('a', { href: item.url, target: '_blank', rel: 'noopener noreferrer' }, item.title))))));
+      article(featured, { class: 'ocs__hub-card' },
+        make('span', { class: 'ocs__nav-card-kicker' }, sourceName ? fill(say.latest_from, { source: sourceName }) : say.latest),
+        make('span', { class: 'ocs__hub-card-title' }, featured.title),
+        make('p', {}, say.read_article)),
+      rest.length > 0 && make('h3', { id: 'odin-vr-news-more' }, say.more_title),
+      rest.length > 0 && make('div', { class: 'ocs__nav-grid ocs__nav-grid--in-card', role: 'list', 'aria-labelledby': 'odin-vr-news-more' },
+        rest.map((item) => make('div', { role: 'listitem' },
+          article(item, { class: 'ocs__nav-card' },
+            sourceName && make('span', { class: 'ocs__nav-card-kicker' }, sourceName),
+            make('span', { class: 'ocs__nav-card-title' }, item.title)))))));
   }
 
   return load();
