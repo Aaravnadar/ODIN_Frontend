@@ -28,7 +28,14 @@
         text-align: center;
       }
 
+      // A week is not a row to pick, so the table's striped and hovered rows are left out here
+      tbody tr,
+      tbody tr:hover {
+        background: none;
+      }
+
       th {
+        white-space: normal;
         color: var(--odin-quiet);
         font-size: $odin-text-caption;
         font-weight: 600;
@@ -36,6 +43,7 @@
 
       td {
         height: 3.25rem;
+        vertical-align: middle;
         color: var(--odin-quiet);
         font-variant-numeric: tabular-nums;
       }
@@ -58,9 +66,9 @@
         @include odin-focus-ring;
       }
 
+      // The picked day has a line inside its edge, which leaves the focus ring free to show
       .ocs__btn.small[aria-pressed="true"] {
-        outline: 2px solid var(--odin-ink);
-        outline-offset: 2px;
+        box-shadow: inset 0 0 0 3px var(--odin-ink);
       }
     }
 

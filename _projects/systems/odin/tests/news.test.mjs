@@ -3,14 +3,14 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { KINDS, UPDATES_PATH, byDay, isoDay, longDay, monthWeeks, split, start, stepMonth } from '../js/news.js';
-import { fakeDocument, h } from './fake-dom.mjs';
+import { fakeDocument, focus, h } from './fake-dom.mjs';
 
 const kit = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, kit), 'utf8');
 
 // Each word is its own name, so a test can look for it
 const WORDS = ['loading', 'offline', 'retry', 'pick_label', 'pick_all', 'pick_event', 'pick_press', 'pick_news', 'kind_event',
-  'kind_press', 'kind_news', 'coming', 'earlier', 'open_link', 'nothing_yet', 'nothing_of_kind', 'failed', 'prev_month', 'prev_short', 'this_month', 'next_month', 'next_short', 'pick_day'];
+  'kind_press', 'kind_news', 'coming', 'earlier', 'open_link', 'nothing_yet', 'nothing_of_kind', 'failed', 'prev_month', 'prev_short', 'this_month', 'next_month', 'next_short', 'pick_day', 'today_mark'];
 const say = Object.fromEntries(WORDS.map((key) => [key, key]));
 say.day_one = '{day}: 1';
 say.day_many = '{day}: {n}';
@@ -170,17 +170,29 @@ test('the calendar opens on today\'s month, marks today and makes a button of ea
   assert.deepEqual(dayButtons(page).map((button) => button.textContent), ['1', '12']);
   assert.match(dayButtons(page)[1].getAttribute('aria-label'), /: 1$/);
   assert.match(page.mount.textContent, /pick_day/);
+  // Today with an item: the button itself says so
+  const busy = await newsPage({ all: ok([{ ...ITEMS[0], day: TODAY }]) });
+  assert.equal(dayButtons(busy)[0].getAttribute('aria-current'), 'date');
+  assert.match(dayButtons(busy)[0].getAttribute('aria-label'), /^today_mark, /);
 });
 
 test('picking a day shows its items under the calendar, and picking it again hides them', async () => {
   const page = await newsPage({ all: ok(ITEMS) });
   await dayButtons(page)[1].press();
   assert.equal(dayButtons(page)[1].getAttribute('aria-pressed'), 'true');
-  const status = page.mount.querySelectorAll('[role="status"]')[0];
-  assert.deepEqual(status.byTag('article').map((item) => item.byTag('h3')[0].textContent), ['Article C']);
+  const frame = page.mount.byTag('section')[0];
+  const status = frame.querySelectorAll('[role="status"]')[0];
+  assert.match(status.textContent, /: 1$/);
+  assert.deepEqual(frame.byTag('article').map((item) => item.byTag('h3')[0].textContent), ['Article C']);
+  // The keyboard stays on the day that was pressed, and the same item's two titles have two ids
+  assert.equal(focus.element, dayButtons(page)[1]);
+  const ids = page.mount.byTag('h3').map((title) => title.getAttribute('id'));
+  assert.equal(new Set(ids).size, ids.length);
   await dayButtons(page)[1].press();
   assert.equal(dayButtons(page)[1].getAttribute('aria-pressed'), 'false');
-  assert.equal(page.mount.querySelectorAll('[role="status"]')[0].byTag('article').length, 0);
+  assert.equal(frame.byTag('article').length, 0);
+  assert.equal(frame.querySelectorAll('[role="status"]')[0], status);
+  assert.equal(status.textContent, 'pick_day');
 });
 
 test('the month buttons move the calendar, and This month brings it back', async () => {
@@ -203,10 +215,25 @@ test('the month buttons move the calendar, and This month brings it back', async
 
 test('the calendar follows the picked kind, keeps its month, and goes away when the load fails', async () => {
   const page = await newsPage({ all: ok(ITEMS), event: ok([ITEMS[1], ITEMS[2]]) });
+  const later = page.mount.byTag('button').filter((button) => button.getAttribute('aria-label') === 'next_month')[0];
+  await later.press();
+  await dayButtons(page)[0].press();
   await page.pick('event');
-  assert.deepEqual(dayButtons(page).map((button) => button.textContent), ['1']);
+  // Still January, with the event's day, and no day picked any more
+  assert.deepEqual(dayButtons(page).map((button) => button.textContent), ['15']);
+  assert.equal(dayButtons(page)[0].getAttribute('aria-pressed'), 'false');
   await page.pick('press');
   assert.equal(page.mount.byTag('td').length, 0);
+  await page.pick('event');
+  assert.deepEqual(dayButtons(page).map((button) => button.textContent), ['15']);
+});
+
+test('a date for today that is not a full date counts as failed', async () => {
+  for (const today of ['', 'soon', '2026-12']) {
+    const page = await newsPage({ all: { status: 200, body: { today, updates: ITEMS } } });
+    assert.match(page.mount.textContent, /failed/);
+    assert.equal(page.mount.byTag('td').length, 0);
+  }
 });
 
 test('the page file names the script and has a place for it', () => {

@@ -287,6 +287,7 @@ news:
   this_month: "This month"
   next_month: "Later month"
   pick_day: "Pick a filled day to see what is on it."
+  today_mark: "Today"
   day_one: "{day}, 1 item"
   day_many: "{day}, {n} items"
 vr-news:
