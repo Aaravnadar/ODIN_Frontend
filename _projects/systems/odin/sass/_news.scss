@@ -1,0 +1,72 @@
+// The News and events page: the month calendar above the list, and the small picture beside each
+// item's kind. The script builds them from ocs__ pieces; this lays the calendar out as a grid of days.
+
+.odin {
+  .odin__news {
+    // The month's name takes the room, and the three buttons sit at its end
+    .ocs__card > .ocs__links {
+      align-items: center;
+
+      h2 {
+        flex: 1 1 12rem;
+        margin: 0;
+        font-size: $odin-text-subheading;
+      }
+    }
+
+    // Seven equal columns that never scroll sideways, on a phone too
+    .ocs__table {
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+
+      th,
+      td {
+        padding: $odin-gap-tight;
+        border: $odin-rule-line;
+        text-align: center;
+      }
+
+      th {
+        color: var(--odin-quiet);
+        font-size: $odin-text-caption;
+        font-weight: 600;
+      }
+
+      td {
+        height: 3.25rem;
+        color: var(--odin-quiet);
+        font-variant-numeric: tabular-nums;
+      }
+
+      // Today has a ring, whether or not it has an item
+      td[aria-current="date"] {
+        box-shadow: inset 0 0 0 2px var(--odin-signal);
+        color: var(--odin-ink);
+        font-weight: 700;
+      }
+
+      // A day with an item is a button that fills its square
+      .ocs__btn.small {
+        display: flex;
+        width: 100%;
+        min-width: 0;
+        min-height: 2.75rem;
+        padding: 0;
+        justify-content: center;
+        @include odin-focus-ring;
+      }
+
+      .ocs__btn.small[aria-pressed="true"] {
+        outline: 2px solid var(--odin-ink);
+        outline-offset: 2px;
+      }
+    }
+
+    // The picture beside a kind's name sits on the text line
+    .ocs__status-pill svg {
+      vertical-align: -0.2em;
+    }
+  }
+}

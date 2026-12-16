@@ -1,9 +1,10 @@
 // The News and events page: the items an Admin has posted, from GET /api/odin/updates?kind=.
 // A visitor picks a kind (all, events, press or news) and the backend sends that kind in order:
-// coming items first, then earlier ones. This page shows them under those two headings.
+// coming items first, then earlier ones. This page shows them under those two headings, and on a
+// month calendar that marks the days with an item. Picking a marked day shows that day's items.
 // Written with the help of an AI tool (Claude Code).
 
-import { h, messageBox } from './dom.js';
+import { fill, h, messageBox, s } from './dom.js';
 
 export const UPDATES_PATH = '/api/odin/updates';
 
@@ -29,7 +30,65 @@ export function split(updates, today) {
   return { coming, earlier };
 }
 
-// One item as a card: its kind and date, its title, and its summary and link when it has them.
+// "2027-01-05" from a year, a month counted from 0 and a day, the way the backend writes a date.
+export function isoDay(year, month, day) {
+  return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+// A month as rows of seven, Sunday first. Each place holds that day's date as text, or null
+// where the row starts before the 1st or runs past the last day.
+export function monthWeeks(year, month) {
+  const first = new Date(year, month, 1).getDay();
+  const last = new Date(year, month + 1, 0).getDate();
+  const weeks = [];
+  let week = [];
+  for (let blank = 0; blank < first; blank += 1) week.push(null);
+  for (let day = 1; day <= last; day += 1) {
+    week.push(isoDay(year, month, day));
+    if (week.length === 7) {
+      weeks.push(week);
+      week = [];
+    }
+  }
+  if (week.length > 0) {
+    while (week.length < 7) week.push(null);
+    weeks.push(week);
+  }
+  return weeks;
+}
+
+// The items grouped by their day: { "2027-01-15": [item, ...] }, each day's in the order given.
+export function byDay(updates) {
+  const days = {};
+  for (const item of updates) {
+    if (!Object.hasOwn(days, item.day)) days[item.day] = [];
+    days[item.day].push(item);
+  }
+  return days;
+}
+
+// The month after or before a { year, month }, with `step` 1 or -1. December goes to January.
+export function stepMonth({ year, month }, step) {
+  const moved = new Date(year, month + step, 1);
+  return { year: moved.getFullYear(), month: moved.getMonth() };
+}
+
+// The lines of each kind's small picture: a calendar page, a printed page and a megaphone.
+const ICON_LINES = {
+  event: ['M4 6h12a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z', 'M3 10h14', 'M7 3v5', 'M13 3v5'],
+  press: ['M5 3h10a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z', 'M7 7h6', 'M7 10h6', 'M7 13h3'],
+  news: ['M3 8v4h3l6 4V4L6 8H3z', 'M15 8a3 3 0 0 1 0 4'],
+};
+
+// A kind's picture. It is decoration: the kind's name is written beside it.
+export function icon(document, kind) {
+  const lines = ICON_LINES[kind] ?? ICON_LINES.news;
+  return s(document, 'svg', { viewBox: '0 0 20 20', width: '16', height: '16', fill: 'none', stroke: 'currentColor',
+    'stroke-width': '1.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false' },
+  lines.map((d) => s(document, 'path', { d })));
+}
+
+// One item as a card: its kind with its picture, its date, its title, and its summary and link when it has them.
 // A link is shown only when it is an https address, as the backend already requires.
 export function card(document, item, say, locale) {
   const make = (tag, attributes, ...children) => h(document, tag, attributes, ...children);
@@ -37,7 +96,7 @@ export function card(document, item, say, locale) {
   const link = typeof item.link === 'string' && item.link.startsWith('https://') ? item.link : null;
   return make('article', { class: 'ocs__card ocs__stack', 'aria-labelledby': titleId },
     make('p', { class: 'ocs__links' },
-      make('span', { class: 'ocs__status-pill ocs__status-pill--neutral' }, say[`kind_${item.kind}`] ?? item.kind),
+      make('span', { class: 'ocs__status-pill ocs__status-pill--neutral' }, icon(document, item.kind), ' ', say[`kind_${item.kind}`] ?? item.kind),
       make('time', { datetime: item.day }, longDay(item.day, locale))),
     make('h3', { id: titleId }, item.title),
     item.summary && make('p', {}, item.summary),
@@ -58,6 +117,60 @@ export function start({ document, mount: root, client, words }) {
     'aria-controls': 'odin-news-panel', 'data-kind': kind,
   }, say[`pick_${kind}`]));
 
+  // The month calendar, above the list. It keeps the month it shows while the visitor changes kind.
+  const calendar = make('div', {});
+  let shown = null; // { year, month } on screen
+  let picked = null; // the day whose items are shown under the calendar
+  let loaded = { updates: [], today: '' };
+
+  function drawCalendar() {
+    const { updates, today } = loaded;
+    const days = byDay(updates);
+    const firstOfMonth = new Date(shown.year, shown.month, 1);
+    const monthName = firstOfMonth.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+    // A short word on the button, and the full one for a screen reader
+    const move = (label, name, step) => {
+      const button = make('button', { class: 'ocs__btn small accent', type: 'button', 'aria-label': name }, label);
+      button.addEventListener('click', () => {
+        shown = step === 0 ? { year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) - 1 } : stepMonth(shown, step);
+        picked = null;
+        drawCalendar();
+      });
+      return button;
+    };
+    // January 4, 2026 is a Sunday, so the seven days from it give the weekday names in order
+    const weekdays = [0, 1, 2, 3, 4, 5, 6].map((offset) => new Date(2026, 0, 4 + offset));
+    const cell = (day) => {
+      if (day === null) return make('td', {});
+      const number = String(Number(day.slice(8)));
+      const items = days[day] ?? [];
+      const current = day === today ? 'date' : null;
+      if (items.length === 0) return make('td', { 'aria-current': current }, number);
+      const button = make('button', {
+        class: 'ocs__btn small accent fill', type: 'button', 'aria-pressed': day === picked ? 'true' : 'false',
+        'aria-label': fill(items.length === 1 ? say.day_one : say.day_many, { day: longDay(day, locale), n: items.length }),
+      }, number);
+      button.addEventListener('click', () => {
+        picked = day === picked ? null : day;
+        drawCalendar();
+      });
+      return make('td', { 'aria-current': current }, button);
+    };
+    const pickedItems = picked ? days[picked] ?? [] : [];
+    calendar.replaceChildren(make('section', { class: 'ocs__card ocs__stack', 'aria-labelledby': 'odin-news-month' },
+      make('div', { class: 'ocs__links' },
+        make('h2', { id: 'odin-news-month', 'aria-live': 'polite' }, monthName),
+        move(say.prev_short, say.prev_month, -1), move(say.this_month, say.this_month, 0), move(say.next_short, say.next_month, 1)),
+      make('table', { class: 'ocs__table', 'aria-labelledby': 'odin-news-month' },
+        make('thead', {}, make('tr', {}, weekdays.map((date) => make('th', { scope: 'col',
+          abbr: date.toLocaleDateString(locale, { weekday: 'long' }) }, date.toLocaleDateString(locale, { weekday: 'short' }))))),
+        make('tbody', {}, monthWeeks(shown.year, shown.month).map((week) => make('tr', {}, week.map(cell))))),
+      make('div', { class: 'ocs__stack', role: 'status' },
+        pickedItems.length === 0
+          ? make('p', {}, say.pick_day)
+          : [make('h3', {}, longDay(picked, locale)), ...pickedItems.map((item) => card(document, item, say, locale))])));
+  }
+
   // Only the newest pick is shown, so a slow answer to an earlier pick cannot replace it
   let asked = 0;
 
@@ -75,11 +188,16 @@ export function start({ document, mount: root, client, words }) {
     if (mine !== asked) return;
 
     if (answer.status !== 200 || !Array.isArray(answer.body?.updates) || typeof answer.body.today !== 'string') {
+      calendar.replaceChildren();
       panel.replaceChildren(messageBox(document, answer.status === 0 ? say.offline : say.failed,
         { label: say.retry, onClick: () => choose(kind) }));
       return;
     }
     const { updates, today } = answer.body;
+    loaded = { updates, today };
+    if (shown === null) shown = { year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) - 1 };
+    picked = null;
+    drawCalendar();
     if (updates.length === 0) {
       panel.replaceChildren(messageBox(document, kind === 'all' ? say.nothing_yet : say.nothing_of_kind));
       return;
@@ -95,6 +213,7 @@ export function start({ document, mount: root, client, words }) {
   for (const tab of tabs) tab.addEventListener('click', () => choose(tab.getAttribute('data-kind')));
   root.replaceChildren(
     make('div', { class: 'ocs__tabs' }, make('div', { class: 'ocs__tabs-list', role: 'tablist', 'aria-label': say.pick_label }, tabs)),
+    calendar,
     panel);
 
   return choose('all');
