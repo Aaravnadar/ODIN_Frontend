@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { readFileSync } from 'node:fs';
 
-import { TONE_ATTRIBUTE, channels, toneOf, watchTone } from '../js/tone.js';
+import { TONE_ATTRIBUTE, channels, lightness, toneOf, watchTone } from '../js/tone.js';
 import { h } from './fake-dom.mjs';
 
 test('channels reads the colour forms a browser reports', () => {
@@ -34,7 +34,18 @@ test('toneOf calls the grounds of the theme presets light or dark', () => {
 
 test('a ground with no colour of its own, or one that cannot be read, counts as light', () => {
   assert.equal(toneOf('rgba(0, 0, 0, 0)'), 'light');
-  assert.equal(toneOf('oklch(0.2 0.02 260)'), 'light');
+  assert.equal(toneOf('lab(20 5 -10)'), 'light');
+  assert.equal(toneOf('oklch(0.2 0.02 260 / 0.1)'), 'light');
+});
+
+test('a ground mixed in oklch, as ODIN\'s own is, is read by its lightness', () => {
+  assert.equal(lightness('oklch(0.143406 0.0314941 164.434)'), 0.143406);
+  assert.equal(lightness('oklch(96% 0.01 160)'), 0.96);
+  assert.equal(lightness('oklch(0.5 0.1 none / 80%)'), 0.5);
+  assert.equal(lightness('rgb(0, 0, 0)'), null);
+  // ODIN's green ground, as the live site reports it, is dark; a pale one is light
+  assert.equal(toneOf('oklch(0.143406 0.0314941 164.434)'), 'dark');
+  assert.equal(toneOf('oklch(0.97 0.01 90)'), 'light');
 });
 
 // A stand-in for MutationObserver that keeps what it was asked to watch and can be fired by hand.

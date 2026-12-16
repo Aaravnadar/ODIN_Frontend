@@ -1,7 +1,7 @@
 ---
 layout: projects/odin/site
 permalink: /
-odin_borrow: [product]
+odin_borrow: [product, contact]
 ---
 
 <!-- markdownlint-capture -->
@@ -28,6 +28,23 @@ odin_borrow: [product]
       <h2 id="odin-approach" data-odin-text="sections.approach.title"></h2>
     </div>
     <p class="ocs__lead odin__approach-text" data-odin-text="sections.approach.text"></p>
+  </div>
+</section>
+<section class="odin__section" aria-labelledby="odin-proof" data-odin-if="sections.proof">
+  <div class="ocs__split odin__proof">
+    <div class="ocs__stack">
+      <p class="odin__approach-kicker" data-odin-if="sections.proof.kicker" data-odin-text="sections.proof.kicker"></p>
+      <h2 class="odin__proof-figure" id="odin-proof" data-odin-text="sections.proof.title"></h2>
+      <div class="ocs__stack odin__proof-text" data-odin-paragraphs="sections.proof.text"></div>
+    </div>
+    <div class="ocs__stack odin__proof-partner" data-odin-if="from.contact.evonexus.image_link">
+      <p class="odin__approach-kicker" data-odin-if="sections.partner.text" data-odin-text="sections.partner.text"></p>
+      <p class="odin__partner">
+        <a data-odin-href="from.contact.evonexus.image_link">
+          <img class="odin__partner-logo" data-odin-src="from.contact.evonexus.image" data-odin-alt="from.contact.evonexus.image_alt">
+        </a>
+      </p>
+    </div>
   </div>
 </section>
 <section class="odin__section" id="odin-explore" aria-labelledby="odin-explore-title">

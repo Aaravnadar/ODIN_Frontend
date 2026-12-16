@@ -1,7 +1,6 @@
 ---
 layout: projects/odin/site
 permalink: /product/
-odin_app: eye-test
 ---
 
 <!-- markdownlint-capture -->
@@ -14,7 +13,7 @@ odin_app: eye-test
     <h1 data-odin-text="sections.opening.title"></h1>
     <p class="ocs__lead" data-odin-text="sections.opening.text"></p>
     <p><a href="#odin-notice" data-odin-text="site.notice_short"></a></p>
-    <p class="ocs__links"><a class="ocs__btn large accent fill" href="#odin-demo" data-odin-text="sections.demo.title"></a></p>
+    <p class="ocs__links"><a class="ocs__btn medium accent" data-odin-route="pages.eye_test.name" data-odin-text="pages.eye_test.title"></a></p>
   </div>
   <figure>
     <img class="ocs__image-frame odin__eyes odin__loop-moving" data-odin-src="sections.opening.image" data-odin-alt="sections.opening.image_alt">
@@ -22,36 +21,9 @@ odin_app: eye-test
   </figure>
 </div>
 </div>
-<section class="odin__section odin__statement" aria-labelledby="odin-goal">
-  <h2 class="ocs__badge" id="odin-goal" data-odin-text="sections.goal.title"></h2>
-  <div class="ocs__stack" data-odin-paragraphs="sections.goal.text"></div>
-</section>
 <section class="odin__section odin__band-section" aria-labelledby="odin-steps">
   <h2 id="odin-steps" data-odin-text="sections.steps.title"></h2>
   <ol class="odin__steps odin__steps--row" data-odin-each="sections.steps.items">
-    <template>
-      <li>
-        <h3 data-odin-text="item.title"></h3>
-        <p data-odin-text="item.text"></p>
-      </li>
-    </template>
-  </ol>
-</section>
-<section class="odin__section odin__demo" id="odin-demo" aria-labelledby="odin-demo-title">
-  <div class="ocs__split odin__demo-head">
-  <div class="ocs__stack">
-    <p class="ocs__badge" data-odin-if="sections.demo.kicker" data-odin-text="sections.demo.kicker"></p>
-    <h2 id="odin-demo-title" data-odin-text="sections.demo.title"></h2>
-    <p data-odin-text="sections.demo.text"></p>
-  </div>
-  <div class="ocs__callout odin__warning" role="note">
-    <h3 data-odin-text="sections.warning.title"></h3>
-    <p data-odin-text="sections.warning.text"></p>
-  </div>
-  </div>
-  <div class="odin__app" data-odin-app></div>
-  <h3 data-odin-text="sections.tasks.title"></h3>
-  <ol class="odin__steps odin__steps--row" data-odin-each="sections.tasks.items">
     <template>
       <li>
         <h3 data-odin-text="item.title"></h3>
@@ -110,16 +82,25 @@ odin_app: eye-test
   <p class="odin__aside" data-odin-text="sections.statistics.text"></p>
 </section>
 <section class="odin__section" aria-labelledby="odin-audience">
-  <div class="ocs__split odin__split-lead">
-    <h2 id="odin-audience" data-odin-text="sections.audience.title"></h2>
-    <dl class="ocs__facts" data-odin-each="sections.audience.items">
-      <template>
-        <div>
-          <dt data-odin-text="item.title"></dt>
-          <dd data-odin-text="item.text"></dd>
-        </div>
-      </template>
-    </dl>
+  <div class="ocs__stack">
+    <h2 id="odin-audience" data-odin-text="sections.buyers.title"></h2>
+    <p data-odin-if="sections.buyers.text" data-odin-text="sections.buyers.text"></p>
+  </div>
+  <ul class="odin__audience" data-odin-each="sections.buyers.items">
+    <template>
+      <li>
+        <article class="ocs__card odin__audience-card">
+          <h3 data-odin-text="item.title"></h3>
+          <p data-odin-text="item.text"></p>
+          <p class="ocs__links" data-odin-if="sections.buyers.action"><a class="ocs__btn medium accent fill" href="{{ site.odin.routes.contact | relative_url }}?trial=1" data-odin-if="sections.buyers.action" data-odin-text="sections.buyers.action"></a></p>
+        </article>
+      </li>
+    </template>
+  </ul>
+  <div class="ocs__callout odin__audience-more" data-odin-if="sections.families">
+    <h3 data-odin-text="sections.families.title"></h3>
+    <p data-odin-text="sections.families.text"></p>
+    <p class="ocs__links" data-odin-if="sections.families.action"><a class="ocs__btn medium accent" href="#odin-steps" data-odin-if="sections.families.action" data-odin-text="sections.families.action"></a></p>
   </div>
 </section>
 <section class="odin__section" aria-labelledby="odin-closing">
@@ -136,6 +117,21 @@ odin_app: eye-test
       </div>
     </div>
   </div>
+</section>
+<section class="odin__section odin__band-section" aria-labelledby="odin-timeline" data-odin-if="sections.timeline">
+  <div class="ocs__stack">
+    <p class="ocs__badge" data-odin-if="sections.timeline.kicker" data-odin-text="sections.timeline.kicker"></p>
+    <h2 id="odin-timeline" data-odin-text="sections.timeline.title"></h2>
+    <p data-odin-text="sections.timeline.text"></p>
+  </div>
+  <ol class="odin__steps odin__steps--row" data-odin-each="sections.timeline.items">
+    <template>
+      <li>
+        <h3 data-odin-text="item.title"></h3>
+        <p data-odin-text="item.text"></p>
+      </li>
+    </template>
+  </ol>
 </section>
 <aside class="ocs__callout odin__notice" id="odin-notice">
   <h2 data-odin-if="site.notice_title" data-odin-text="site.notice_title"></h2>

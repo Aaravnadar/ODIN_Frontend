@@ -283,7 +283,7 @@ test('every image in the layout and the pages gets its description from the back
 
 test('each page that makes the product\'s claims carries the full regulatory notice, never optional', () => {
   const pointing = pages.filter((path) => read(path).includes('#odin-notice'));
-  assert.deepEqual(pointing.sort(), ['pages/details.md', 'pages/product.md']);
+  assert.deepEqual(pointing.sort(), ['pages/demo.md', 'pages/details.md', 'pages/product.md']);
   for (const path of pointing) {
     assert.match(read(path), /<aside class="ocs__callout odin__notice" id="odin-notice">[\s\S]*<p data-odin-text="site\.notice"><\/p>\s*<\/aside>/);
     assert.ok(!/data-odin-if="site\.notice"/.test(read(path)), `${path} guards the notice`);

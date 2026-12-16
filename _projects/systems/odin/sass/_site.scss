@@ -1011,3 +1011,55 @@
     }
   }
 }
+
+.odin {
+  // Who it is for: a card for each buyer with its next step, then a line for parents and coaches
+  .odin__audience {
+    @include odin-plain-list;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: $odin-gap;
+    margin: $odin-gap 0;
+
+    > li {
+      display: flex;
+    }
+  }
+
+  .odin__audience-card {
+    display: flex;
+    flex-direction: column;
+    gap: $odin-gap;
+    width: 100%;
+
+    .ocs__links {
+      margin-top: auto;
+    }
+  }
+
+  // The line for parents and coaches, under the cards and no wider than a line of reading
+  .odin__audience-more {
+    max-width: $odin-line-width;
+  }
+
+  // Home's proof: one figure with its source, and the program ODIN is part of
+  .odin__proof {
+    align-items: center;
+  }
+
+  .odin__proof-figure {
+    color: var(--odin-signal);
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    line-height: 1;
+  }
+
+  .odin__proof-partner {
+    justify-self: center;
+  }
+
+  .odin__proof-text p + p {
+    color: var(--odin-quiet);
+    font-size: $odin-text-caption;
+  }
+}

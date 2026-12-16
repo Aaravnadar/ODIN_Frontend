@@ -29,6 +29,7 @@ odin:
   routes:
     home: "/"
     product: "/product/"
+    eye_test: "/demo/"
     marketing: "/marketing/"
     about: "/about/"
     news: "/news/"
@@ -46,6 +47,11 @@ odin:
   # The template's own account pages, which the ODIN header links to. Their pages, scripts and
   # styles are the template's (the systems/login and systems/profile kits); ODIN adds nothing
   # to them.
+  # The card a link to the site shows when it is shared (layouts/site.html): the live site's address
+  # and the picture, which the backend on the class server serves.
+  share:
+    url: "https://odin.opencodingsociety.com"
+    image: "https://odin-api.opencodingsociety.com/api/odin/image?name=product-headset.jpg"
   account:
     login: "/login"
     preferences: "/dashboard"
