@@ -13,21 +13,21 @@ const read = (path) => readFileSync(new URL(path, kit), 'utf8');
 const SITE = ['name', 'tagline', 'phone', 'email', 'address', 'copyright', 'instagram', 'linkedin', 'logo_dark', 'logo_light',
   'icon', 'notice_title', 'notice', 'notice_short'];
 const PAGES = {
-  home: { welcome: ['kicker', 'title', 'text', 'image', 'image_alt', 'action'], approach: ['kicker', 'title', 'text'], explore: ['title'], eyes: ['image', 'image_alt'] },
+  home: { welcome: ['kicker', 'title', 'text', 'image', 'image_alt', 'action'], approach: ['kicker', 'title', 'text'], proof: ['kicker', 'title', 'text'], partner: ['text'], explore: ['title'], eyes: ['image', 'image_alt'] },
   product: {
     opening: ['kicker', 'title', 'text', 'image', 'image_alt'],
     still: ['image', 'image_alt'],
     goal: ['title', 'text', 'image', 'image_alt'],
     steps: ['title', 'items'],
-    demo: ['kicker', 'title', 'text'],
-    warning: ['title', 'text'],
-    tasks: ['title', 'items'],
     measures: ['title', 'text', 'items'],
     features: ['title', 'items'],
     statistics: ['title', 'text', 'items'],
-    audience: ['title', 'items'],
+    buyers: ['title', 'text', 'action', 'items'],
+    families: ['title', 'text', 'action'],
     pitch: ['title', 'text'],
+    timeline: ['kicker', 'title', 'text', 'items'],
   },
+  eye_test: { intro: ['text'], warning: ['title', 'text'], tasks: ['title', 'items'] },
   details: { guide: ['items'] },
   marketing: {
     intro: ['kicker', 'title', 'text', 'image', 'image_alt'],
@@ -39,7 +39,7 @@ const PAGES = {
     metrics: ['title', 'items'],
   },
   account: { intro: ['text'] },
-  about: { mission: ['text', 'image', 'image_alt'], company: ['title', 'items'], team: ['title', 'text'], project: ['title', 'text'], data: ['title', 'items'] },
+  about: { mission: ['text', 'image', 'image_alt'], intro: ['text'], company: ['title', 'items'], team: ['title', 'text'], project: ['title', 'text'], data: ['title', 'items'] },
   contact: { intro: ['text'], phone: ['title'], email: ['title'], address: ['title'], evonexus: ['image', 'image_alt', 'image_link'] },
   admin: { intro: ['text'] },
   news: { intro: ['text'] },
@@ -156,7 +156,10 @@ test('the home page opens on the mission and the eyes, then the approach, a card
   const home = read('pages/home.md');
   assert.match(home, /data-odin-gaze/);
   // The mission and the steps are the product page's own sections, so the backend holds one copy
-  assert.deepEqual(borrowsOf('pages/home.md'), ['product']);
+  assert.deepEqual(borrowsOf('pages/home.md'), ['product', 'contact']);
+  // A figure with its source and the program ODIN is part of, with the logo the contact page shows
+  assert.match(home, /data-odin-text="sections\.proof\.title"/);
+  assert.match(home, /data-odin-src="from\.contact\.evonexus\.image"/);
   assert.match(home, /data-odin-paragraphs="from\.product\.goal\.text"/);
   assert.match(home, /data-odin-text="sections\.approach\.title"/);
   assert.match(home, /<ul class="odin__hubs" data-odin-if="hubs" data-odin-each="hubs">/);
@@ -167,12 +170,33 @@ test('the home page opens on the mission and the eyes, then the approach, a card
   assert.match(home, /href="#odin-steps"/);
 });
 
-test('the product page holds the demo, with the line that it is not a medical test before it', () => {
-  const page = read('pages/product.md');
+test('the demo has a page of its own, with the line that it is not a medical test before it', () => {
+  const page = read('pages/demo.md');
   assert.match(page, /^odin_app: eye-test$/m);
   assert.match(page, /<section class="odin__section odin__demo" id="odin-demo"/);
   assert.ok(page.indexOf('sections.warning.text') < page.indexOf('data-odin-app'), 'the warning comes after the demo');
+  assert.match(page, /id="odin-notice"/);
+  for (const name of Object.keys(PAGES.eye_test)) assert.match(page, new RegExp(`sections\\.${name}\\.`), `the demo page does not show ${name}`);
+});
+
+test('the product page links to the demo once, at the top, and shows every part of its own', () => {
+  const page = read('pages/product.md');
+  assert.doesNotMatch(page, /odin_app:/);
+  assert.equal(page.match(/pages\.eye_test\./g).length, 2, 'one link: its address and its words');
+  assert.ok(page.indexOf('pages.eye_test.name') < page.indexOf('sections.steps'), 'the link comes before the steps');
   for (const name of Object.keys(PAGES.product)) assert.match(page, new RegExp(`sections\\.${name}\\.`), `the product page does not show ${name}`);
+});
+
+test('the mission is said in full on the home page, not again on the product or about pages', () => {
+  assert.doesNotMatch(read('pages/product.md'), /sections\.goal\.text/);
+  assert.doesNotMatch(read('pages/about.md'), /sections\.mission\.text|page\.description/);
+});
+
+test('each buyer has a card with a button that opens the contact form asking for a trial', () => {
+  const page = read('pages/product.md');
+  assert.match(page, /<ul class="odin__audience" data-odin-each="sections\.buyers\.items">/);
+  assert.match(page, /href="\{\{ site\.odin\.routes\.contact \| relative_url \}\}\?trial=1"/);
+  assert.ok(page.indexOf('sections.timeline') < page.indexOf('id="odin-notice"'), 'the timeline comes right before the notice');
 });
 
 test('the picture that repeats has a still one for a visitor who asked for less motion', () => {
@@ -219,4 +243,28 @@ test('the not found page has the backend\'s words and a way home', () => {
 
 test('the product page points to the regulatory notice right under its claim', () => {
   assert.match(read('pages/product.md'), /data-odin-text="sections\.opening\.text"><\/p>\s*<p><a href="#odin-notice" data-odin-text="site\.notice_short"><\/a><\/p>/);
+});
+
+// The sections this change adds to the backend. The frontend can go live before the backend has
+// them, so each one's part of the page is hidden until it comes, not an error for the whole page.
+const NEW_SECTIONS = { 'pages/home.md': ['proof', 'partner'], 'pages/product.md': ['buyers', 'families', 'timeline'], 'pages/about.md': ['intro'] };
+
+test('each new section shows only when the backend has it, so the page loads without it', () => {
+  for (const [file, names] of Object.entries(NEW_SECTIONS)) {
+    const text = read(file);
+    for (const name of names) {
+      const first = text.indexOf(`sections.${name}.`);
+      assert.ok(first > -1, `${file} does not show ${name}`);
+      // The nearest guard before the section's first use names the section or that part
+      const before = text.slice(0, first + `sections.${name}.`.length + 20);
+      const tag = before.slice(before.lastIndexOf('<'));
+      const guard = new RegExp(`data-odin-if="sections\\.${name}(\\.[a-z_]+)?"`);
+      assert.ok(guard.test(tag) || guard.test(before.slice(before.lastIndexOf('<section'))) || guard.test(before.slice(before.lastIndexOf('<div'))),
+        `${file}: ${name} is not guarded, so the page would break before the backend has it`);
+    }
+  }
+});
+
+test('the demo link on the product page waits for the page list to name the demo', () => {
+  assert.match(read('pages/product.md'), /<p class="ocs__links" data-odin-if="pages\.eye_test"><a [^>]*data-odin-route="pages\.eye_test\.name"/);
 });

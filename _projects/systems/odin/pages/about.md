@@ -9,11 +9,8 @@ permalink: /about/
   <img class="odin__cover-photo" data-odin-if="sections.mission.image" data-odin-src="sections.mission.image" data-odin-alt="sections.mission.image_alt">
   <div class="ocs__stack odin__cover-words">
     <h1 data-odin-text="page.title"></h1>
-    <p class="ocs__lead" data-odin-if="page.description" data-odin-text="page.description"></p>
+    <p class="ocs__lead" data-odin-if="sections.intro.text" data-odin-text="sections.intro.text"></p>
   </div>
-</div>
-<div class="odin__section odin__statement">
-  <div class="ocs__stack" data-odin-paragraphs="sections.mission.text"></div>
 </div>
 <section class="odin__section odin__band-section" aria-labelledby="odin-company" data-odin-if="sections.company">
   <h2 id="odin-company" data-odin-text="sections.company.title"></h2>

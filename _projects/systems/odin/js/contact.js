@@ -29,8 +29,15 @@ export function refusal(answer, say) {
   return say.failed;
 }
 
+// True when the page was opened to ask for a trial (a "Request a trial" button links here with ?trial).
+export function asksForTrial(search) {
+  return new URLSearchParams(search ?? '').has('trial');
+}
+
 export function start({ document, mount, client, words }) {
   const say = { ...words.common, ...words.page };
+  // Only the first form takes it: a visitor who sent one and writes another chooses again
+  let trialAsked = asksForTrial(document.location?.search);
   const make = (tag, attributes, ...children) => h(document, tag, attributes, ...children);
 
   function showForm() {
@@ -51,11 +58,17 @@ export function start({ document, mount, client, words }) {
     const pilot = make('input', { type: 'checkbox', id: 'odin-pilot-request', 'aria-describedby': 'odin-trial-help' });
     const organization = make('input', { class: 'ocs__input', maxlength: 120, autocomplete: 'organization' });
     const orgField = make('label', { class: 'ocs__field', hidden: true }, say.organization, organization);
-    pilot.addEventListener('change', () => {
+    const showPilot = () => {
       orgField.hidden = !pilot.checked;
       organization.required = pilot.checked;
       send.textContent = pilot.checked ? say.send_pilot : say.send;
-    });
+    };
+    pilot.addEventListener('change', showPilot);
+    if (trialAsked) {
+      pilot.checked = true;
+      showPilot();
+      trialAsked = false;
+    }
     const status = make('p', { role: 'status' });
     const form = make('form', { class: 'ocs__stack', 'aria-labelledby': 'odin-contact-title' },
       make('h2', { id: 'odin-contact-title' }, say.form_title),

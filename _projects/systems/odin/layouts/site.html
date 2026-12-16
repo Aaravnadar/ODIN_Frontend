@@ -25,6 +25,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ ui.loading | escape }}</title>
   <meta name="description" data-odin-if="page.description" data-odin-content="page.description">
+  {%- comment -%} The card a chat app or social site shows for a link here. Those sites read the page without running its scripts, so the words are the interface's own and the picture is the headset, from the backend. {%- endcomment %}
+  {%- assign share_title = ui.share.pages[page_name] %}
+  <meta property="og:site_name" content="{{ ui.share.site | escape }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{% if share_title %}{{ share_title | escape }} | {% endif %}{{ ui.share.site | escape }}">
+  <meta property="og:description" content="{{ ui.share.description | escape }}">
+  <meta property="og:url" content="{{ site.odin.share.url }}{{ page.url }}">
+  <meta property="og:image" content="{{ site.odin.share.image }}">
+  <meta property="og:image:alt" content="{{ ui.share.image_alt | escape }}">
+  <meta name="twitter:card" content="summary_large_image">
   {%- comment -%} An empty icon until the backend names ODIN's, so the browser does not go looking for one at the host's root. {%- endcomment -%}
   <link rel="icon" href="data:," data-odin-if="site.icon" data-odin-image-href="site.icon">
   {%- comment -%} No font is loaded here: the page uses the OCS theme's typeface. {%- endcomment -%}
@@ -158,7 +168,7 @@
         mount: document.querySelector('[data-odin-app]'),
         client,
         words: { common: {{ ui.app | jsonify }}, page: {{ ui[page.odin_app] | jsonify }} },
-        routes: { ...routes, login: {{ site.odin.account.login | relative_url | jsonify }}, records: routes.account, eye_test: `${routes.product}#odin-demo` },
+        routes: { ...routes, login: {{ site.odin.account.login | relative_url | jsonify }}, records: routes.account },
       });
     };
     {%- endif %}

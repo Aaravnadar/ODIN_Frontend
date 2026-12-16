@@ -37,6 +37,18 @@ verify_school: "Sign in with your school Google account to show you are a Poway 
 # The one line at the bottom of every page
 small_print: "Student concept site by Open Coding Society, not run by ODIN Diagnostics. Investigational device, not cleared by the FDA."
 instagram: "Instagram"
+# The card a link to the site shows when it is shared, which is read without the backend
+share:
+  site: "ODIN Diagnostics"
+  description: "Eye tracking to help assess concussions at the point of care. A student concept site for ODIN Diagnostics."
+  image_alt: "The ODIN headset from the front."
+  pages:
+    product: "Product"
+    eye_test: "Eye-tracking demo"
+    about: "About"
+    contact: "Contact us"
+    details: "Details"
+    marketing: "Marketing"
 linkedin: "LinkedIn"
 
 # The words of the pages with a part of their own, which a script builds: the demo (eye-test),

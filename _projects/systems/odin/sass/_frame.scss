@@ -84,6 +84,13 @@
   // The one account button: log in, or the signed-in account's name
   .odin__header .ocs__btn {
     white-space: nowrap;
+
+    // Tall enough for a thumb on a phone, like the menu's links
+    @include odin-narrow {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
   }
 
   // Tall enough for a thumb, whatever size of type a visitor's theme sets. The page being shown

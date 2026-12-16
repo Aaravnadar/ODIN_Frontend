@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { CONTACT_PATH, FIELDS, formValues, refusal, start } from '../js/contact.js';
+import { asksForTrial, CONTACT_PATH, FIELDS, formValues, refusal, start } from '../js/contact.js';
 import { fakeDocument, focus, h } from './fake-dom.mjs';
 
 // Each word is its own name, so a test can look for it
@@ -124,4 +124,11 @@ test('a second press while the message is sending sends nothing more', async () 
   finish({ status: 201, body: {} });
   await first;
   assert.equal(posts, 1);
+});
+
+test('a link with ?trial opens the form asking for a trial', () => {
+  assert.equal(asksForTrial('?trial=1'), true);
+  assert.equal(asksForTrial('?trial'), true);
+  assert.equal(asksForTrial(''), false);
+  assert.equal(asksForTrial(undefined), false);
 });
