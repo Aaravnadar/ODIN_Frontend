@@ -273,6 +273,10 @@ vr-news:
   list_title: "Latest headlines"
   source_before: "Collected from"
   source_after: ". Each headline opens the original article on their site."
+  latest: "Latest"
+  latest_from: "Latest from {source}"
+  read_article: "Read the article"
+  more_title: "More headlines"
   nothing_yet: "No headlines are collected yet."
   failed: "The headlines could not be loaded. Try again in a moment."
 contact:
