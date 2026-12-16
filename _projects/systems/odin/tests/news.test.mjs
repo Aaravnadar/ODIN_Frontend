@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { KINDS, UPDATES_PATH, longDay, split, start } from '../js/news.js';
+import { KINDS, UPDATES_PATH, byDay, isoDay, longDay, monthWeeks, split, start, stepMonth } from '../js/news.js';
 import { fakeDocument, h } from './fake-dom.mjs';
 
 const kit = new URL('../', import.meta.url);
@@ -10,8 +10,10 @@ const read = (path) => readFileSync(new URL(path, kit), 'utf8');
 
 // Each word is its own name, so a test can look for it
 const WORDS = ['loading', 'offline', 'retry', 'pick_label', 'pick_all', 'pick_event', 'pick_press', 'pick_news', 'kind_event',
-  'kind_press', 'kind_news', 'coming', 'earlier', 'open_link', 'nothing_yet', 'nothing_of_kind', 'failed'];
+  'kind_press', 'kind_news', 'coming', 'earlier', 'open_link', 'nothing_yet', 'nothing_of_kind', 'failed', 'prev_month', 'prev_short', 'this_month', 'next_month', 'next_short', 'pick_day'];
 const say = Object.fromEntries(WORDS.map((key) => [key, key]));
+say.day_one = '{day}: 1';
+say.day_many = '{day}: {n}';
 
 const TODAY = '2026-12-10';
 // In the backend's order for "all": coming first (soonest first), then earlier (newest first)
@@ -62,10 +64,12 @@ test('the page opens on every kind, with a button for each kind', async () => {
 
 test('items show under Coming up and Earlier, each with its kind, date and title', async () => {
   const page = await newsPage({ all: ok(ITEMS) });
+  // The first heading is the calendar's month; the list's headings follow it
   const headings = page.mount.byTag('h2').map((heading) => heading.textContent);
-  assert.deepEqual(headings, ['coming', 'earlier']);
+  assert.deepEqual(headings.slice(1), ['coming', 'earlier']);
   assert.deepEqual(page.mount.byTag('h3').map((title) => title.textContent), ['Article C', 'Event D', 'Event B']);
   const first = page.mount.byTag('article')[0];
+  assert.equal(first.byTag('svg')[0].getAttribute('aria-hidden'), 'true');
   assert.match(first.textContent, /kind_press/);
   assert.equal(first.byTag('time')[0].getAttribute('datetime'), '2026-12-12');
   assert.match(first.textContent, /About C\./);
@@ -92,7 +96,7 @@ test('picking a kind asks the backend for it and shows its items', async () => {
 
 test('a heading with no items under it is left out', async () => {
   const page = await newsPage({ all: ok([ITEMS[2]]) });
-  assert.deepEqual(page.mount.byTag('h2').map((heading) => heading.textContent), ['earlier']);
+  assert.deepEqual(page.mount.byTag('h2').map((heading) => heading.textContent).slice(1), ['earlier']);
 });
 
 test('with nothing posted the page says so, for every kind and for one kind', async () => {
@@ -133,11 +137,84 @@ test('an answer with no date for today counts as failed', async () => {
   assert.match(page.mount.textContent, /failed/);
 });
 
+test('a month is rows of seven days, Sunday first, with blanks before the 1st and after the last day', () => {
+  const december = monthWeeks(2026, 11);
+  assert.equal(december.length, 5);
+  for (const week of december) assert.equal(week.length, 7);
+  assert.deepEqual(december[0], [null, null, '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05']);
+  assert.deepEqual(december[4], ['2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', null, null]);
+  // February 2026 starts on a Sunday and has 28 days: four full rows and no blanks
+  assert.deepEqual(monthWeeks(2026, 1).flat().filter((day) => day === null), []);
+  assert.equal(monthWeeks(2028, 1).flat().filter(Boolean).length, 29);
+  assert.equal(isoDay(2027, 0, 5), '2027-01-05');
+});
+
+test('items are grouped by day, and the month steps over a year end both ways', () => {
+  const days = byDay([...ITEMS, { id: 9, day: '2026-12-12' }]);
+  assert.deepEqual(Object.keys(days).sort(), ['2026-12-01', '2026-12-12', '2027-01-15']);
+  assert.deepEqual(days['2026-12-12'].map((item) => item.id), [3, 9]);
+  assert.deepEqual(stepMonth({ year: 2026, month: 11 }, 1), { year: 2027, month: 0 });
+  assert.deepEqual(stepMonth({ year: 2027, month: 0 }, -1), { year: 2026, month: 11 });
+});
+
+// The calendar's day buttons, by the number they show
+const dayButtons = (page) => page.mount.byTag('td').map((cell) => cell.byTag('button')[0]).filter(Boolean);
+
+test('the calendar opens on today\'s month, marks today and makes a button of each day with an item', async () => {
+  const page = await newsPage({ all: ok(ITEMS) });
+  const cells = page.mount.byTag('td');
+  assert.equal(cells.length, 35);
+  assert.equal(page.mount.byTag('th').length, 7);
+  const today = cells.filter((cell) => cell.getAttribute('aria-current') === 'date');
+  assert.deepEqual(today.map((cell) => cell.textContent), ['10']);
+  assert.deepEqual(dayButtons(page).map((button) => button.textContent), ['1', '12']);
+  assert.match(dayButtons(page)[1].getAttribute('aria-label'), /: 1$/);
+  assert.match(page.mount.textContent, /pick_day/);
+});
+
+test('picking a day shows its items under the calendar, and picking it again hides them', async () => {
+  const page = await newsPage({ all: ok(ITEMS) });
+  await dayButtons(page)[1].press();
+  assert.equal(dayButtons(page)[1].getAttribute('aria-pressed'), 'true');
+  const status = page.mount.querySelectorAll('[role="status"]')[0];
+  assert.deepEqual(status.byTag('article').map((item) => item.byTag('h3')[0].textContent), ['Article C']);
+  await dayButtons(page)[1].press();
+  assert.equal(dayButtons(page)[1].getAttribute('aria-pressed'), 'false');
+  assert.equal(page.mount.querySelectorAll('[role="status"]')[0].byTag('article').length, 0);
+});
+
+test('the month buttons move the calendar, and This month brings it back', async () => {
+  const page = await newsPage({ all: ok(ITEMS) });
+  const [earlier, back, later] = ['prev_month', 'this_month', 'next_month']
+    .map((word) => () => page.mount.byTag('button').filter((button) => button.getAttribute('aria-label') === word)[0]);
+  assert.equal(earlier().textContent, 'prev_short');
+  assert.equal(later().textContent, 'next_short');
+  await later().press();
+  assert.deepEqual(dayButtons(page).map((button) => button.textContent), ['15']);
+  assert.equal(page.mount.byTag('td').filter((cell) => cell.getAttribute('aria-current') === 'date').length, 0);
+  await later().press();
+  assert.deepEqual(dayButtons(page), []);
+  await back().press();
+  assert.deepEqual(dayButtons(page).map((button) => button.textContent), ['1', '12']);
+  await earlier().press();
+  assert.deepEqual(dayButtons(page), []);
+  assert.deepEqual(page.calls, [`${UPDATES_PATH}?kind=all`]);
+});
+
+test('the calendar follows the picked kind, keeps its month, and goes away when the load fails', async () => {
+  const page = await newsPage({ all: ok(ITEMS), event: ok([ITEMS[1], ITEMS[2]]) });
+  await page.pick('event');
+  assert.deepEqual(dayButtons(page).map((button) => button.textContent), ['1']);
+  await page.pick('press');
+  assert.equal(page.mount.byTag('td').length, 0);
+});
+
 test('the page file names the script and has a place for it', () => {
   const page = read('pages/news.md');
   assert.match(page, /^odin_app: news$/m);
   assert.match(page, /^permalink: \/news\/$/m);
   assert.match(page, /data-odin-app/);
+  assert.match(page, /class="odin__news"/);
 });
 
 test('the script uses only ocs__ classes and has every word it shows', () => {
