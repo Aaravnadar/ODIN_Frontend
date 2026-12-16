@@ -244,3 +244,27 @@ test('the not found page has the backend\'s words and a way home', () => {
 test('the product page points to the regulatory notice right under its claim', () => {
   assert.match(read('pages/product.md'), /data-odin-text="sections\.opening\.text"><\/p>\s*<p><a href="#odin-notice" data-odin-text="site\.notice_short"><\/a><\/p>/);
 });
+
+// The sections this change adds to the backend. The frontend can go live before the backend has
+// them, so each one's part of the page is hidden until it comes, not an error for the whole page.
+const NEW_SECTIONS = { 'pages/home.md': ['proof', 'partner'], 'pages/product.md': ['buyers', 'families', 'timeline'], 'pages/about.md': ['intro'] };
+
+test('each new section shows only when the backend has it, so the page loads without it', () => {
+  for (const [file, names] of Object.entries(NEW_SECTIONS)) {
+    const text = read(file);
+    for (const name of names) {
+      const first = text.indexOf(`sections.${name}.`);
+      assert.ok(first > -1, `${file} does not show ${name}`);
+      // The nearest guard before the section's first use names the section or that part
+      const before = text.slice(0, first + `sections.${name}.`.length + 20);
+      const tag = before.slice(before.lastIndexOf('<'));
+      const guard = new RegExp(`data-odin-if="sections\\.${name}(\\.[a-z_]+)?"`);
+      assert.ok(guard.test(tag) || guard.test(before.slice(before.lastIndexOf('<section'))) || guard.test(before.slice(before.lastIndexOf('<div'))),
+        `${file}: ${name} is not guarded, so the page would break before the backend has it`);
+    }
+  }
+});
+
+test('the demo link on the product page waits for the page list to name the demo', () => {
+  assert.match(read('pages/product.md'), /<p class="ocs__links" data-odin-if="pages\.eye_test"><a [^>]*data-odin-route="pages\.eye_test\.name"/);
+});

@@ -13,7 +13,7 @@ permalink: /product/
     <h1 data-odin-text="sections.opening.title"></h1>
     <p class="ocs__lead" data-odin-text="sections.opening.text"></p>
     <p><a href="#odin-notice" data-odin-text="site.notice_short"></a></p>
-    <p class="ocs__links"><a class="ocs__btn medium accent" data-odin-route="pages.eye_test.name" data-odin-text="pages.eye_test.title"></a></p>
+    <p class="ocs__links" data-odin-if="pages.eye_test"><a class="ocs__btn medium accent" data-odin-route="pages.eye_test.name" data-odin-text="pages.eye_test.title"></a></p>
   </div>
   <figure>
     <img class="ocs__image-frame odin__eyes odin__loop-moving" data-odin-src="sections.opening.image" data-odin-alt="sections.opening.image_alt">
@@ -81,7 +81,7 @@ permalink: /product/
   </dl>
   <p class="odin__aside" data-odin-text="sections.statistics.text"></p>
 </section>
-<section class="odin__section" aria-labelledby="odin-audience">
+<section class="odin__section" aria-labelledby="odin-audience" data-odin-if="sections.buyers">
   <div class="ocs__stack">
     <h2 id="odin-audience" data-odin-text="sections.buyers.title"></h2>
     <p data-odin-if="sections.buyers.text" data-odin-text="sections.buyers.text"></p>
