@@ -339,6 +339,31 @@
 }
 
 .odin .odin__pilots {
+  .odin__pilot-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: .5rem;
+  }
+
+  .odin__pilot-list .odin__pilot-card {
+    gap: 0;
+    padding: 0;
+  }
+
+  .odin__pilot-summary {
+    padding: .7rem .9rem;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+
+  .odin__pilot-detail {
+    border-top: 1px solid var(--odin-rule);
+    padding: .9rem;
+    overflow-wrap: anywhere;
+  }
+
   .odin__pilot-card {
     background: var(--odin-tint);
     color: var(--odin-ink);
