@@ -1039,9 +1039,31 @@
     max-width: $odin-line-width;
   }
 
-  // Home's proof: one figure with its source, and the program ODIN is part of
+  // Home's proof in one row: the figure, its words and source, then the program ODIN is part of.
+  // On a narrow screen they go one under another.
   .odin__proof {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
+    gap: $odin-space-block;
+
+    @include odin-narrow {
+      grid-template-columns: minmax(0, 1fr);
+      gap: $odin-gap;
+    }
+
+    .odin__partner {
+      padding-top: 0;
+    }
+
+    .odin__partner-logo {
+      width: 5.5rem;
+    }
+  }
+
+  // The sentence reads at the size of a lead, so it fills its share of the row
+  .odin__proof-text p:first-child {
+    font-size: $odin-text-subheading;
   }
 
   .odin__proof-figure {
@@ -1050,8 +1072,60 @@
     line-height: 1;
   }
 
+  // The program's logo beside its line, behind a thin rule
   .odin__proof-partner {
-    justify-self: center;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: $odin-gap;
+    max-width: 22rem;
+    padding-left: $odin-space-block;
+    border-left: $odin-rule-line;
+
+    > * {
+      margin: 0;
+    }
+
+    @include odin-narrow {
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+      padding-left: 0;
+      border-left: 0;
+    }
+  }
+
+  // Home's cards sit right under the opening, the heading close above them. Each card is a short
+  // row: its sign beside the title and words, and the arrow at the right, instead of a tall box
+  // with an empty floor.
+  .odin__explore {
+    padding-top: $odin-space-block;
+    padding-bottom: $odin-space-block;
+
+    > h2 + .odin__hubs {
+      margin-top: $odin-gap;
+    }
+
+    .ocs__nav-card {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-content: start;
+      column-gap: $odin-gap;
+      row-gap: $odin-gap-tight;
+      padding: $odin-gap ($odin-gap * 2.5) $odin-gap $odin-gap;
+
+      &::after {
+        right: $odin-gap;
+        bottom: $odin-gap;
+        left: auto;
+      }
+    }
+
+    .odin__hub-icon {
+      grid-row: span 2;
+      width: 1.75rem;
+      height: 1.75rem;
+      margin-bottom: 0;
+    }
   }
 
   .odin__proof-text p + p {
