@@ -1,15 +1,15 @@
-// The chat in the bottom-left corner of every page (js/chat.js): a button that opens a small panel
+// The chat in the bottom-right corner of every page (js/chat.js): a button that opens a small panel
 // with the conversation, the questions it offers, a box to ask in and the page's feedback.
 
 .odin {
   .odin__chat {
     position: fixed;
-    left: $odin-gap;
+    right: $odin-gap;
     bottom: $odin-gap;
     z-index: 40;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: flex-end;
     gap: $odin-gap-tight;
     max-width: calc(100vw - #{$odin-gap * 2});
   }

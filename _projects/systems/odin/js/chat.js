@@ -1,4 +1,4 @@
-// The chat in the bottom-left corner of every ODIN page. A visitor asks a question about ODIN and
+// The chat in the bottom-right corner of every ODIN page. A visitor asks a question about ODIN and
 // the backend answers it from its own list of answers (POST /api/odin/chat), with a link to the
 // page that says more. The chat also holds the page's feedback: "Was this page helpful?", Yes or
 // No and an optional note (POST /api/odin/feedback). No name or email is asked for.
