@@ -1,5 +1,6 @@
-// The chat in the bottom-right corner of every page (js/chat.js): a button that opens a small panel
-// with the conversation, the questions it offers, a box to ask in and the page's feedback.
+// The chat in the bottom-right corner of every page (js/chat.js): a small chat icon that shows a
+// panel with the conversation, the questions it offers, a box to ask in and the page's feedback.
+// The panel shows as a preview while the mouse rests on the icon, and stays once the icon is clicked.
 
 .odin {
   .odin__chat {
@@ -12,14 +13,30 @@
     align-items: flex-end;
     gap: $odin-gap-tight;
     max-width: calc(100vw - #{$odin-gap * 2});
+    // Only the icon and the panel take the mouse, so the empty space beside the icon counts as
+    // leaving it, and the page under that space can still be clicked
+    pointer-events: none;
+
+    > * {
+      pointer-events: auto;
+    }
   }
 
+  // A round button with only the chat icon in it
   .odin__chat-launcher {
     display: inline-flex;
     align-items: center;
-    gap: $odin-gap-tight;
-    min-height: 44px;
+    justify-content: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    min-height: 0;
+    padding: 0;
+    border-radius: 50%;
     @include odin-focus-ring;
+
+    svg {
+      flex: none;
+    }
   }
 
   .odin__chat-panel {
@@ -154,8 +171,8 @@
     font-size: $odin-text-caption;
   }
 
-  // The small print at the bottom of each page keeps clear of the chat button
+  // The small print at the bottom of each page keeps clear of the chat icon
   .odin__small-print {
-    padding-bottom: 4.5rem;
+    padding-bottom: 4rem;
   }
 }

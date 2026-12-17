@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { CHAT_PATH, FEEDBACK_PATH, problemText, startChat } from '../js/chat.js';
+import { CHAT_PATH, FEEDBACK_PATH, LEAVE_DELAY, problemText, startChat } from '../js/chat.js';
 import { fakeDocument, focus, h } from './fake-dom.mjs';
 
 const kit = new URL('../', import.meta.url);
@@ -18,6 +18,7 @@ say.read_more = 'more: {page}';
 const GREETING = { status: 200, body: { greeting: 'Hi there', suggestions: ['What is ODIN?', 'Is ODIN FDA approved?'] } };
 const ROUTES = { product: '/product/', contact: '/contact/' };
 const settled = () => new Promise((done) => { setImmediate(done); });
+const waited = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
 // The chat with a fake backend. `answers` maps "GET /api/odin/chat" and the like to an answer, or
 // to a function of the body sent. `sent` lists each request.
@@ -33,6 +34,9 @@ async function chat(answers, { page = 'home' } = {}) {
   const started = await startChat({ document: fakeDocument(mount), mount, client, words: say, page, routes: ROUTES });
   const buttons = () => mount.byTag('button');
   const button = (text) => buttons().find((b) => b.textContent.includes(text));
+  // The chat icon has no words of its own, only its label
+  const launcher = () => buttons().find((b) => b.getAttribute('aria-controls') === 'odin-chat-panel');
+  const [panel] = mount.querySelectorAll('[id="odin-chat-panel"]');
   const [log] = mount.querySelectorAll('[role="log"]');
   const lines = () => (log ? log.byTag('p').map((line) => line.textContent) : []);
   const ask = async (question) => {
@@ -40,8 +44,71 @@ async function chat(answers, { page = 'home' } = {}) {
     await mount.byTag('form')[0].submit();
     await settled();
   };
-  return { mount, sent, started, button, buttons, lines, ask };
+  // The mouse, or a finger, coming onto or leaving an element
+  const pointer = (element, type, pointerType = 'mouse') => (element.listeners[type] ?? []).forEach((listener) => listener({ pointerType }));
+  return { mount, sent, started, button, buttons, launcher, panel, pointer, lines, ask };
 }
+
+test('resting the mouse on the icon shows the chat as a preview, and leaving it puts the preview away', async () => {
+  const page = await chat({ [`GET ${CHAT_PATH}`]: GREETING });
+  const { panel, mount } = page;
+  const launcher = page.launcher();
+  assert.equal(mount.getAttribute('data-chat'), 'shut');
+  page.pointer(launcher, 'pointerenter');
+  page.pointer(mount, 'pointerenter');
+  assert.equal(panel.hidden, false, 'the preview does not show');
+  assert.equal(mount.getAttribute('data-chat'), 'preview');
+  assert.equal(launcher.getAttribute('aria-expanded'), 'false', 'a preview is not an open chat');
+  assert.ok(page.lines()[0].includes('Hi there'));
+  page.pointer(mount, 'pointerleave');
+  assert.equal(panel.hidden, false, 'the preview goes before the mouse can reach it');
+  await waited(LEAVE_DELAY + 50);
+  assert.ok(panel.hidden, 'the preview stays after the mouse left');
+  assert.equal(mount.getAttribute('data-chat'), 'shut');
+});
+
+test('moving from the icon on to the preview keeps it, and a question can be sent there without a click', async () => {
+  const page = await chat({ [`GET ${CHAT_PATH}`]: GREETING, [`POST ${CHAT_PATH}`]: { status: 200, body: { answer: 'A headset test', topic: 'what', page: null, suggestions: [] } } });
+  const { panel, mount } = page;
+  page.pointer(page.launcher(), 'pointerenter');
+  page.pointer(mount, 'pointerenter');
+  // Crossing the gap between the icon and the preview leaves both for a moment
+  page.pointer(mount, 'pointerleave');
+  page.pointer(mount, 'pointerenter');
+  await waited(LEAVE_DELAY + 50);
+  assert.equal(panel.hidden, false, 'the preview went while the mouse was on it');
+  await page.ask('What is ODIN?');
+  assert.ok(page.lines().some((line) => line.includes('A headset test')));
+  assert.equal(mount.getAttribute('data-chat'), 'preview');
+});
+
+test('clicking the icon opens the chat and keeps it open, and clicking again closes it', async () => {
+  const page = await chat({ [`GET ${CHAT_PATH}`]: GREETING });
+  const { panel, mount } = page;
+  const launcher = page.launcher();
+  page.pointer(launcher, 'pointerenter');
+  await launcher.press();
+  assert.equal(mount.getAttribute('data-chat'), 'open');
+  assert.equal(launcher.getAttribute('aria-expanded'), 'true');
+  page.pointer(mount, 'pointerleave');
+  await waited(LEAVE_DELAY + 50);
+  assert.equal(panel.hidden, false, 'an open chat went when the mouse left');
+  await launcher.press();
+  assert.ok(panel.hidden);
+  assert.equal(focus.element, launcher);
+});
+
+test('a finger on a touch screen gets no preview: a tap opens the chat', async () => {
+  const page = await chat({ [`GET ${CHAT_PATH}`]: GREETING });
+  const launcher = page.launcher();
+  page.pointer(launcher, 'pointerenter', 'touch');
+  assert.ok(page.panel.hidden, 'a touch showed the preview');
+  await launcher.press();
+  assert.equal(page.mount.getAttribute('data-chat'), 'open');
+  page.pointer(page.mount, 'pointerleave', 'touch');
+  await waited(LEAVE_DELAY + 50);
+  assert.equal(page.panel.hidden, false);
+});
 
 test('a backend without the chat, or no connection, leaves the page as it was', async () => {
   for (const answer of [{ status: 404, body: { message: 'not found' } }, { status: 0, body: null }, { status: 200, body: {} }]) {
@@ -56,8 +123,10 @@ test('the chat starts as a button in the corner, and opening it shows the greeti
   const page = await chat({ [`GET ${CHAT_PATH}`]: GREETING });
   assert.equal(page.started, true);
   assert.equal(page.mount.hidden, false);
-  const [panel] = page.mount.querySelectorAll('[id="odin-chat-panel"]');
-  const launcher = page.button('open');
+  const { panel } = page;
+  const launcher = page.launcher();
+  assert.equal(launcher.getAttribute('aria-label'), 'open', 'the icon has no label');
+  assert.equal(launcher.textContent.trim(), '', 'the icon has words in it');
   assert.ok(panel.hidden, 'the panel is open before it is asked for');
   assert.equal(launcher.getAttribute('aria-expanded'), 'false');
   assert.equal(launcher.getAttribute('aria-controls'), 'odin-chat-panel');
@@ -121,7 +190,7 @@ test('a refused or failed question shows the backend\'s message, or the chat\'s 
 
 test('feedback: Yes or No first, then the vote is sent for this page with its note, and the chat says thank you', async () => {
   const page = await chat({ [`GET ${CHAT_PATH}`]: GREETING, [`POST ${FEEDBACK_PATH}`]: () => ({ status: 201, body: { message: 'Thank you.', id: 1 } }) });
-  await page.button('open').press();
+  await page.launcher().press();
   await page.button('feedback').press();
   const [form] = page.mount.byTag('form').filter((f) => f.getAttribute('aria-labelledby') === 'odin-chat-feedback-title');
   const status = form.querySelectorAll('[role="status"]')[0];
