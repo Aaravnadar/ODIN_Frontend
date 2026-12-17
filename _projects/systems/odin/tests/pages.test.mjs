@@ -169,9 +169,17 @@ test('the home page opens on the mission and the eyes, then a card for each hub,
   assert.match(home, /<ul class="odin__hubs" data-odin-if="hubs" data-odin-each="hubs">/);
   assert.match(home, /<a class="ocs__nav-card" data-odin-route="item\.name">/);
   assert.match(home, /data-odin-each="from\.product\.steps\.items"/);
-  // The two buttons lead to parts of the same page
-  assert.match(home, /href="#odin-explore"/);
-  assert.match(home, /href="#odin-steps"/);
+  // The two buttons lead to pages: Explore ODIN to Product, Learn how it works to About
+  assert.match(home, /<a class="ocs__btn large accent fill" data-odin-route="pages\.product\.name" data-odin-text="sections\.explore\.title"><\/a>/);
+  assert.match(home, /<a class="ocs__btn large accent" data-odin-route="pages\.about\.name" data-odin-if="sections\.welcome\.action"/);
+  assert.doesNotMatch(home, /href="#odin-/);
+  // The cards lead to the main pages, each with a sign of its own
+  const config = readFileSync(new URL('../../../_config.yml', kit), 'utf8');
+  const hubs = config.match(/^  hubs: \[([^\]]*)\]$/m)[1].split(', ');
+  assert.deepEqual(hubs, ['product', 'about', 'news', 'account']);
+  const styles = read('sass/_site.scss');
+  const address = Object.fromEntries(routes().map(([path, name]) => [name, path]));
+  for (const name of hubs) assert.ok(styles.includes(`a[href$="${address[name]}"] .odin__hub-icon`), `the ${name} card has no sign`);
 });
 
 test('the demo has a page of its own, with the line that it is not a medical test before it', () => {
