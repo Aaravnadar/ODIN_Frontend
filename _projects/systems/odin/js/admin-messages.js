@@ -61,7 +61,7 @@ export async function showMessages({ document, mount, client, say, locale, refus
       { label: say.messages_handled, value: handled },
     ]),
     messages.length
-      ? make('section', { class: 'ocs__stack', 'aria-label': say.messages_list }, cards)
+      ? make('section', { class: 'ocs__card-grid', 'aria-label': say.messages_list }, cards)
       : messageBox(document, say.no_messages),
   ));
   if (focusTarget) focusTarget.focus();

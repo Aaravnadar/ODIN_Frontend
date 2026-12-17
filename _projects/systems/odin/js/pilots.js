@@ -7,8 +7,8 @@ export async function showPilots({ document, panel, client, say }) {
     make('option', { value: 'all' }, say.all_pilots));
   panel.classList.add('odin__pilots');
   const notice = make('p', { role: 'status' });
-  const list = make('div', { class: 'ocs__stack', 'aria-live': 'polite' });
-  panel.replaceChildren(make('h2', {}, say.tab_pilots), make('label', {}, say.tab_pilots, ' ', filter), notice, list);
+  const list = make('div', { class: 'ocs__card-grid', 'aria-live': 'polite' });
+  panel.replaceChildren(make('label', {}, say.tab_pilots, ' ', filter), notice, list);
   let data;
 
   function card(row) {

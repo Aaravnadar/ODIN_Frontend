@@ -403,3 +403,156 @@
     display: none;
   }
 }
+
+// The admin page (js/admin.js): its sections down the left side, each with its number, and the
+// chosen one on the right, with tabs for its parts. On a wide screen the right side is as tall as
+// the window and its list scrolls inside its own box, so the page is not one long scroll. On a
+// narrow screen the sections go across the top and the page grows as usual.
+.odin {
+  .odin__admin {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: $odin-space-block;
+    align-items: start;
+
+    @include odin-narrow {
+      grid-template-columns: minmax(0, 1fr);
+      gap: $odin-gap;
+    }
+  }
+
+  .odin__admin-nav {
+    position: sticky;
+    top: 5rem;
+    display: flex;
+    flex-direction: column;
+    gap: $odin-gap-tight;
+    padding: $odin-gap-tight;
+    border: $odin-rule-line;
+    border-radius: $odin-radius;
+    background: var(--odin-paper);
+
+    @include odin-narrow {
+      position: static;
+      flex-direction: row;
+      overflow-x: auto;
+    }
+  }
+
+  .odin__admin-nav-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $odin-gap;
+    width: 100%;
+    min-height: 44px;
+    padding: $odin-gap-tight $odin-gap;
+    border: 0;
+    border-radius: $odin-radius;
+    background: transparent;
+    color: var(--odin-ink);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    @include odin-focus-ring;
+
+    &:hover,
+    &[aria-current="true"] {
+      background: var(--odin-tint);
+    }
+
+    // The open section has the accent bar the News page's tabs use for the open tab
+    &[aria-current="true"] {
+      box-shadow: inset 3px 0 0 var(--odin-signal);
+    }
+
+    @include odin-narrow {
+      width: auto;
+      white-space: nowrap;
+    }
+  }
+
+  .odin__admin-count {
+    margin: 0;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .odin__admin-main {
+    display: flex;
+    flex-direction: column;
+    gap: $odin-gap;
+    min-width: 0;
+    height: calc(100vh - 7rem);
+    min-height: 26rem;
+    padding: $odin-gap $odin-space-block;
+    border: $odin-rule-line;
+    border-radius: $odin-radius;
+    background: var(--odin-paper);
+
+    @include odin-narrow {
+      height: auto;
+      min-height: 0;
+      padding: $odin-gap;
+    }
+
+    > .ocs__tabs {
+      flex: none;
+      margin: 0;
+    }
+  }
+
+  .odin__admin-title {
+    flex: none;
+    margin: 0;
+    font-size: $odin-text-subheading;
+  }
+
+  .odin__app {
+    .ocs__tabs-list[hidden],
+    .ocs__tabs-btn[hidden] {
+      display: none;
+    }
+
+    // A tab's number sits beside its name
+    .odin__admin-main .ocs__tabs-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: $odin-gap-tight;
+
+      // A tab of another section stays hidden
+      &[hidden] {
+        display: none;
+      }
+    }
+  }
+
+  // The chosen part fills the rest of the box and scrolls inside it
+  .odin__admin-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+    padding-right: $odin-gap-tight;
+    overflow-y: auto;
+
+    @include odin-narrow {
+      overflow-y: visible;
+    }
+  }
+
+  // Messages, notes and pilot requests side by side, as many across as fit
+  .odin__admin-panel .ocs__card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: $odin-gap;
+    align-items: start;
+
+    > .ocs__card,
+    > form {
+      margin: 0;
+    }
+  }
+}

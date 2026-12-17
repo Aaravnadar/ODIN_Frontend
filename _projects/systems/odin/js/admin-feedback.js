@@ -1,6 +1,7 @@
 // The admin page's feedback: the "Was this page helpful?" votes sent from the chat, from
-// GET /api/odin/feedback, which only an Admin may read. Each page gets a line with its helpful
-// votes, all its votes and a status, and the notes visitors left are listed newest first.
+// GET /api/odin/feedback, which only an Admin may read. Each page that has votes gets a line with
+// its helpful votes, all its votes and a status, and the notes visitors left are shown newest
+// first, side by side.
 // Written with the help of an AI tool.
 
 import { fill, h, messageBox, table, tiles, when } from './dom.js';
@@ -35,6 +36,8 @@ export async function showFeedback({ document, mount, client, say, locale, refus
     return make('span', { class: style }, say[word] ?? status);
   };
   const needs = pages.filter((line) => line.status === 'needs work').length;
+  // Only the pages someone voted on: a page with no votes has nothing to say yet
+  const voted = pages.filter((line) => Number(line.total) > 0);
 
   mount.replaceChildren(make('div', { class: 'ocs__stack' },
     make('p', { class: 'ocs__links' }, refresh),
@@ -44,12 +47,14 @@ export async function showFeedback({ document, mount, client, say, locale, refus
       { label: say.feedback_notes, value: notes.length },
     ]),
     make('p', {}, fill(say.feedback_rule, { limit })),
-    table(document, say.feedback_table, [say.col_page, say.col_helpful, say.col_votes, say.col_status],
-      pages.map((line) => [line.page, String(line.yes), String(line.total), pill(line.status)])),
+    voted.length === 0
+      ? make('p', {}, say.feedback_no_votes)
+      : table(document, say.feedback_table, [say.col_page, say.col_helpful, say.col_votes, say.col_status],
+        voted.map((line) => [line.page, String(line.yes), String(line.total), pill(line.status)])),
     make('h3', {}, say.feedback_notes),
     notes.length === 0
       ? make('p', {}, say.feedback_no_notes)
-      : make('div', { class: 'ocs__stack' }, notes.map((vote) => make('article', { class: 'ocs__card ocs__stack' },
+      : make('div', { class: 'ocs__card-grid' }, notes.map((vote) => make('article', { class: 'ocs__card ocs__stack' },
         make('p', { class: 'ocs__links' },
           make('span', { class: `ocs__status-pill ${vote.helpful ? 'ocs__status-pill--good' : 'ocs__status-pill--warn'}` },
             vote.helpful ? say.vote_helpful : say.vote_not_helpful),
