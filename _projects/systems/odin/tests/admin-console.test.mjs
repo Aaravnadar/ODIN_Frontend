@@ -57,7 +57,7 @@ const ACCOUNTS = { 'GET /api/odin/admin': () => ({ status: 200, body: { account_
 
 test('the admin page has a tab for each view, and opens on the accounts', async () => {
   const page = await adminPage(ACCOUNTS);
-  assert.deepEqual(VIEWS, ['accounts', 'messages', 'content', 'pilots', 'updates', 'resources']);
+  assert.deepEqual(VIEWS, ['accounts', 'messages', 'feedback', 'content', 'pilots', 'updates', 'resources']);
   for (const view of VIEWS) {
     assert.equal(page.tab(view).getAttribute('role'), 'tab');
     assert.equal(page.tab(view).textContent, `tab_${view}`);
@@ -191,7 +191,7 @@ test('a save after the login ran out asks the Admin to sign in again', async () 
 });
 
 test('the console\'s new parts use only ocs__ classes', () => {
-  const scripts = ['js/admin-messages.js', 'js/admin-content.js', 'js/contact.js'].map(read).join('\n');
+  const scripts = ['js/admin-messages.js', 'js/admin-feedback.js', 'js/admin-content.js', 'js/contact.js'].map(read).join('\n');
   // Every BEM-style class name in them (block__element) is an OCS one
   const named = [...new Set(scripts.match(/\b[a-z]+__[\w-]+/g))];
   assert.ok(named.includes('ocs__input') && named.includes('ocs__field'));

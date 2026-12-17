@@ -9,6 +9,7 @@ import { showPilots } from './pilots.js';
 import { day, fill, h, messageBox, s, table, tiles, when } from './dom.js';
 import { scoreChart, summary } from './records.js';
 import { showMessages } from './admin-messages.js';
+import { showFeedback } from './admin-feedback.js';
 import { showContent } from './admin-content.js';
 import { showUpdates } from './admin-updates.js';
 import { showResources } from './admin-resources.js';
@@ -70,7 +71,7 @@ export function accountFacts(account, say, locale) {
 }
 
 // The admin page's views, in the order of its tabs.
-export const VIEWS = ['accounts', 'messages', 'content', 'pilots', 'updates', 'resources'];
+export const VIEWS = ['accounts', 'messages', 'feedback', 'content', 'pilots', 'updates', 'resources'];
 
 export function start({ document, mount: root, client, words, routes }) {
   const say = { ...words.common, ...words.page };
@@ -103,6 +104,7 @@ export function start({ document, mount: root, client, words, routes }) {
   const show = {
     accounts: load,
     messages: () => showMessages({ document, mount, client, say, locale, refused }),
+    feedback: () => showFeedback({ document, mount, client, say, locale, refused }),
     pilots: () => {
       const panel = make('div', { class: 'ocs__stack' });
       mount.replaceChildren(panel);

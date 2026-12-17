@@ -1,0 +1,161 @@
+// The chat in the bottom-left corner of every page (js/chat.js): a button that opens a small panel
+// with the conversation, the questions it offers, a box to ask in and the page's feedback.
+
+.odin {
+  .odin__chat {
+    position: fixed;
+    left: $odin-gap;
+    bottom: $odin-gap;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $odin-gap-tight;
+    max-width: calc(100vw - #{$odin-gap * 2});
+  }
+
+  .odin__chat-launcher {
+    display: inline-flex;
+    align-items: center;
+    gap: $odin-gap-tight;
+    min-height: 44px;
+    @include odin-focus-ring;
+  }
+
+  .odin__chat-panel {
+    display: flex;
+    flex-direction: column;
+    width: 25rem;
+    max-width: calc(100vw - #{$odin-gap * 2});
+    max-height: calc(100vh - #{$odin-gap * 2});
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: $odin-rule-line;
+    border-radius: $odin-radius;
+    background: var(--odin-paper);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .odin__chat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $odin-gap;
+    padding: $odin-gap;
+    border-bottom: $odin-rule-line;
+    background: var(--odin-tint);
+
+    h2 {
+      margin: 0;
+      font-size: $odin-text-subheading;
+    }
+  }
+
+  .odin__chat-view {
+    display: flex;
+    flex-direction: column;
+    gap: $odin-gap-tight;
+    min-height: 0;
+    padding: $odin-gap;
+    overflow-y: auto;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .odin__chat-log {
+    display: flex;
+    flex-direction: column;
+    gap: $odin-gap-tight;
+    min-height: 8rem;
+    max-height: 20rem;
+    overflow-y: auto;
+    @include odin-focus-ring(1px);
+  }
+
+  // A line from the chat on the left, a line from the visitor on the right
+  .odin__chat-line {
+    max-width: 88%;
+    margin: 0;
+    padding: $odin-gap-tight $odin-gap;
+    border: $odin-rule-line;
+    border-radius: $odin-radius;
+    font-size: $odin-text-caption;
+    line-height: 1.45;
+
+    &[data-from="you"] {
+      align-self: flex-end;
+      background: var(--odin-tint);
+    }
+  }
+
+  .odin__chat-more {
+    font-weight: 600;
+  }
+
+  .odin__chat-tips {
+    margin: 0;
+
+    &[hidden] {
+      display: none;
+    }
+
+    .ocs__btn {
+      text-align: left;
+    }
+  }
+
+  .odin__chat-form {
+    display: flex;
+    gap: $odin-gap-tight;
+
+    .ocs__input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+  }
+
+  .odin__chat-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $odin-gap-tight;
+    margin: 0;
+    color: var(--odin-quiet);
+    font-size: $odin-text-caption;
+  }
+
+  .odin__chat-feedback {
+    h3 {
+      margin: 0;
+      font-size: $odin-text-subheading;
+    }
+
+    textarea {
+      width: 100%;
+    }
+
+    .ocs__btn[aria-pressed="true"] {
+      box-shadow: inset 0 0 0 2px var(--odin-signal);
+      font-weight: 700;
+    }
+  }
+
+  .odin__chat-hint,
+  .odin__chat-status {
+    margin: 0;
+    color: var(--odin-quiet);
+    font-size: $odin-text-caption;
+  }
+
+  // The small print at the bottom of each page keeps clear of the chat button
+  .odin__small-print {
+    padding-bottom: 4.5rem;
+  }
+}

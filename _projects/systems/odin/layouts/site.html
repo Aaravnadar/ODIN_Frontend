@@ -115,6 +115,8 @@
   <footer class="odin__small-print" data-odin-state="ready" hidden>
     <p>{{ ui.small_print | escape }}</p>
   </footer>
+  {%- comment -%} The chat in the bottom-left corner, with the page's feedback inside it (js/chat.js). It stays hidden until the backend sends the chat's greeting, so a backend without the chat leaves the page as it was. {%- endcomment %}
+  <aside class="odin__chat" aria-label="{{ ui.chat.label | escape }}" data-odin-chat hidden></aside>
   <script>
     // Runs on its own, before the modules below. It shows the loading part, which stays hidden
     // for a visitor without JavaScript, and shows the error part if a module cannot be loaded.
@@ -142,6 +144,7 @@
     import { watchTone } from '{{ site.baseurl }}/assets/js/projects/odin/tone.js';
     import { createClient } from '{{ site.baseurl }}/assets/js/projects/odin/client.js';
     import { showAccount } from '{{ site.baseurl }}/assets/js/projects/odin/account.js';
+    import { startChat } from '{{ site.baseurl }}/assets/js/projects/odin/chat.js';
     import { startExplorer, startGaze, useOdinTheme } from '{{ site.baseurl }}/assets/js/projects/odin/features.js';
     {%- if page.odin_app %}
     // A page with a part of its own (the demo, the records, the admin page) names its script in
@@ -158,6 +161,17 @@
 
     // The header shows who is signed in, so a visitor sent back here after logging in sees it worked
     showAccount({ root: document, client, location: window.location });
+
+    // The chat in the corner. It answers questions about ODIN and takes this page's feedback, and
+    // it starts on its own, so the page shows the same whether or not the backend has the chat.
+    startChat({
+      document,
+      mount: document.querySelector('[data-odin-chat]'),
+      client,
+      words: {{ ui.chat | jsonify }},
+      page: {% if account_page %}""{% else %}{{ page_name | jsonify }}{% endif %},
+      routes,
+    }).catch((error) => console.error('The ODIN chat could not start.', error));
     {%- if page.odin_app %}
     let appStarted = false;
     const onReady = () => {
