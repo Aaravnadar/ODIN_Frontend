@@ -5,6 +5,11 @@
 //
 // The chat button stays hidden until the backend sends the chat's greeting (GET /api/odin/chat),
 // so a backend without the chat leaves the page as it was.
+//
+// The button is a small chat icon. With a mouse, resting on it shows the chat as a preview, and
+// the preview goes away when the mouse leaves the icon, unless it moves on to the preview, where a
+// question can be asked as usual. Clicking the icon (or tapping it, on a touch screen) opens the
+// chat and keeps it open until it is closed.
 // Written with the help of an AI tool.
 
 import { fill, h, s } from './dom.js';
@@ -13,10 +18,13 @@ export const CHAT_PATH = '/api/odin/chat';
 export const FEEDBACK_PATH = '/api/odin/feedback';
 export const QUESTION_MAX = 300;
 export const NOTE_MAX = 500;
+// How long the preview waits, once the mouse has left, before it goes: long enough to cross the
+// small gap between the icon and the preview.
+export const LEAVE_DELAY = 200;
 
-// A speech bubble, drawn in the text's colour. It is decoration: the button says what it does.
+// A speech bubble, drawn in the text's colour. It is decoration: the button's label says what it does.
 function bubble(document) {
-  return s(document, 'svg', { viewBox: '0 0 20 20', width: '20', height: '20', fill: 'none', stroke: 'currentColor',
+  return s(document, 'svg', { viewBox: '0 0 20 20', width: '24', height: '24', fill: 'none', stroke: 'currentColor',
     'stroke-width': '1.6', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false' },
   s(document, 'path', { d: 'M4 4h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z' }));
 }
@@ -39,9 +47,9 @@ export async function startChat({ document, mount, client, words: say, page, rou
   const make = (tag, attributes, ...children) => h(document, tag, attributes, ...children);
   const pageKnown = typeof page === 'string' && page.length > 0;
 
-  // The button in the corner, and the panel it opens
-  const launcher = make('button', { class: 'ocs__btn medium accent fill odin__chat-launcher', type: 'button',
-    'aria-expanded': 'false', 'aria-controls': 'odin-chat-panel' }, bubble(document), ' ', say.open);
+  // The chat icon in the corner, and the panel it opens. The icon has no words, so its label names it.
+  const launcher = make('button', { class: 'ocs__btn accent fill odin__chat-launcher', type: 'button', 'aria-label': say.open,
+    'aria-expanded': 'false', 'aria-controls': 'odin-chat-panel' }, bubble(document));
   const close = make('button', { class: 'ocs__btn small accent', type: 'button', 'aria-label': say.close }, '×');
   const log = make('div', { class: 'odin__chat-log', role: 'log', 'aria-live': 'polite', tabindex: '0', 'aria-label': say.log_label });
   const tips = make('div', { class: 'ocs__links odin__chat-tips', role: 'group', 'aria-label': say.suggestions_label });
@@ -123,18 +131,44 @@ export async function startChat({ document, mount, client, words: say, page, rou
     asking = false;
   }
 
+  // The chat is shut, shown as a preview while the mouse is on it, or open until it is closed.
+  // The place it sits in says which, as data-chat, for the styles.
+  let mode = 'shut';
+  let leaving = null;
+  function show(next) {
+    clearTimeout(leaving);
+    leaving = null;
+    mode = next;
+    panel.hidden = next === 'shut';
+    launcher.setAttribute('aria-expanded', String(next === 'open'));
+    mount.setAttribute('data-chat', next);
+  }
   function open() {
-    panel.hidden = false;
-    launcher.setAttribute('aria-expanded', 'true');
-    launcher.hidden = true;
+    show('open');
     (feedbackView.hidden ? input : yes).focus();
   }
   function shut() {
-    panel.hidden = true;
-    launcher.setAttribute('aria-expanded', 'false');
-    launcher.hidden = false;
+    show('shut');
     launcher.focus();
   }
+
+  // The preview, for a mouse only: a touch screen has no resting, so a tap opens the chat instead.
+  // Leaving the icon or the preview starts a short wait; coming back to either one stops it.
+  const isMouse = (event) => event?.pointerType === 'mouse';
+  launcher.addEventListener('pointerenter', (event) => {
+    if (isMouse(event) && mode === 'shut') show('preview');
+  });
+  mount.addEventListener('pointerenter', () => {
+    clearTimeout(leaving);
+    leaving = null;
+  });
+  mount.addEventListener('pointerleave', (event) => {
+    if (!isMouse(event) || mode !== 'preview') return;
+    clearTimeout(leaving);
+    leaving = setTimeout(() => {
+      if (mode === 'preview') show('shut');
+    }, LEAVE_DELAY);
+  });
 
   // Feedback: which answer is picked, and sending it
   let helpful = null;
@@ -182,7 +216,8 @@ export async function startChat({ document, mount, client, words: say, page, rou
     event.preventDefault();
     return ask(input.value);
   });
-  launcher.addEventListener('click', open);
+  // The icon opens the chat, from shut or from the preview, and closes it when it is open
+  launcher.addEventListener('click', () => (mode === 'open' ? shut() : open()));
   close.addEventListener('click', shut);
   panel.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') shut();
@@ -191,6 +226,7 @@ export async function startChat({ document, mount, client, words: say, page, rou
   addLine('bot', greeting);
   offer(suggestions);
   mount.replaceChildren(panel, launcher);
+  mount.setAttribute('data-chat', mode);
   mount.hidden = false;
   return true;
 }
