@@ -1,9 +1,12 @@
 // The News and events page: the items an Admin has posted, from GET /api/odin/updates?kind=.
 // A visitor picks a kind (all, events, press or news) and the backend sends that kind in order:
-// coming items first, then earlier ones. This page shows them under those two headings.
+// coming items first, then earlier ones. This page shows them under those two headings, and on a
+// month calendar that marks the days with an item. Picking a marked day shows that day's items.
+// The calendar is on the left and the list on the right. Pointing at a marked day (or moving the
+// keyboard to it) shows a preview of what is on it, and pointing at an item marks its day.
 // Written with the help of an AI tool (Claude Code).
 
-import { h, messageBox } from './dom.js';
+import { fill, h, messageBox, s } from './dom.js';
 
 export const UPDATES_PATH = '/api/odin/updates';
 
@@ -29,20 +32,91 @@ export function split(updates, today) {
   return { coming, earlier };
 }
 
-// One item as a card: its kind and date, its title, and its summary and link when it has them.
-// A link is shown only when it is an https address, as the backend already requires.
-export function card(document, item, say, locale) {
+// "2027-01-05" from a year, a month counted from 0 and a day, the way the backend writes a date.
+export function isoDay(year, month, day) {
+  return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+// A month as rows of seven, Sunday first. Each place holds that day's date as text, or null
+// where the row starts before the 1st or runs past the last day.
+export function monthWeeks(year, month) {
+  const first = new Date(year, month, 1).getDay();
+  const last = new Date(year, month + 1, 0).getDate();
+  const weeks = [];
+  let week = [];
+  for (let blank = 0; blank < first; blank += 1) week.push(null);
+  for (let day = 1; day <= last; day += 1) {
+    week.push(isoDay(year, month, day));
+    if (week.length === 7) {
+      weeks.push(week);
+      week = [];
+    }
+  }
+  if (week.length > 0) {
+    while (week.length < 7) week.push(null);
+    weeks.push(week);
+  }
+  return weeks;
+}
+
+// The items grouped by their day: { "2027-01-15": [item, ...] }, each day's in the order given.
+export function byDay(updates) {
+  const days = {};
+  for (const item of updates) {
+    if (!Object.hasOwn(days, item.day)) days[item.day] = [];
+    days[item.day].push(item);
+  }
+  return days;
+}
+
+// The month after or before a { year, month }, with `step` 1 or -1. December goes to January.
+export function stepMonth({ year, month }, step) {
+  const moved = new Date(year, month + step, 1);
+  return { year: moved.getFullYear(), month: moved.getMonth() };
+}
+
+// The lines of each kind's small picture: a calendar page, a printed page and a megaphone.
+const ICON_LINES = {
+  event: ['M4 6h12a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z', 'M3 10h14', 'M7 3v5', 'M13 3v5'],
+  press: ['M5 3h10a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z', 'M7 7h6', 'M7 10h6', 'M7 13h3'],
+  news: ['M3 8v4h3l6 4V4L6 8H3z', 'M15 8a3 3 0 0 1 0 4'],
+};
+
+// A kind's picture. It is decoration: the kind's name is written beside it.
+export function icon(document, kind) {
+  const lines = ICON_LINES[kind] ?? ICON_LINES.news;
+  return s(document, 'svg', { viewBox: '0 0 20 20', width: '16', height: '16', fill: 'none', stroke: 'currentColor',
+    'stroke-width': '1.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false' },
+  lines.map((d) => s(document, 'path', { d })));
+}
+
+// A small calendar page with the month above and the day as a large number, such as DEC over 16.
+// It is decoration: the date is written out in full beside it for a screen reader.
+export function dateBadge(document, iso, locale) {
+  const date = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return null;
+  return h(document, 'div', { class: 'ocs__badge', 'aria-hidden': 'true' },
+    h(document, 'span', {}, date.toLocaleDateString(locale, { month: 'short' })),
+    h(document, 'span', {}, String(date.getDate())));
+}
+
+// One item as a card: its date badge, its kind with its picture, its date, its title, and its summary and link when it has them.
+// A link is shown only when it is an https address, as the backend already requires. `idPrefix`
+// keeps the title's id apart when the same item is on the page twice.
+export function card(document, item, say, locale, idPrefix = 'odin-update') {
   const make = (tag, attributes, ...children) => h(document, tag, attributes, ...children);
-  const titleId = `odin-update-${item.id}`;
+  const titleId = `${idPrefix}-${item.id}`;
   const link = typeof item.link === 'string' && item.link.startsWith('https://') ? item.link : null;
-  return make('article', { class: 'ocs__card ocs__stack', 'aria-labelledby': titleId },
+  return make('article', { class: 'ocs__card', 'aria-labelledby': titleId, 'data-day': item.day },
+    dateBadge(document, item.day, locale),
+    make('div', { class: 'ocs__stack' },
     make('p', { class: 'ocs__links' },
-      make('span', { class: 'ocs__status-pill ocs__status-pill--neutral' }, say[`kind_${item.kind}`] ?? item.kind),
+      make('span', { class: 'ocs__status-pill ocs__status-pill--neutral' }, icon(document, item.kind), ' ', say[`kind_${item.kind}`] ?? item.kind),
       make('time', { datetime: item.day }, longDay(item.day, locale))),
     make('h3', { id: titleId }, item.title),
     item.summary && make('p', {}, item.summary),
     link && make('p', { class: 'ocs__links' },
-      make('a', { class: 'ocs__btn small accent', href: link, target: '_blank', rel: 'noopener noreferrer' }, say.open_link)));
+      make('a', { class: 'ocs__btn small accent', href: link, target: '_blank', rel: 'noopener noreferrer' }, say.open_link))));
 }
 
 export function start({ document, mount: root, client, words }) {
@@ -57,6 +131,119 @@ export function start({ document, mount: root, client, words }) {
     class: 'ocs__tabs-btn', type: 'button', role: 'tab', id: `odin-news-tab-${kind}`,
     'aria-controls': 'odin-news-panel', 'data-kind': kind,
   }, say[`pick_${kind}`]));
+
+  // The month calendar, above the list. Its frame is built once. A draw changes only the month's
+  // name, the days and what is under them, so a screen reader hears the change and the keyboard
+  // stays on the button that was pressed. The month it shows is kept while the visitor changes kind.
+  const calendar = make('div', {});
+  let shown = null; // { year, month } on screen
+  let picked = null; // the day whose items are shown under the calendar
+  let loaded = { updates: [], today: '' };
+  const monthOf = (day) => ({ year: Number(day.slice(0, 4)), month: Number(day.slice(5, 7)) - 1 });
+
+  const monthTitle = make('h2', { id: 'odin-news-month', 'aria-live': 'polite' });
+  const dayRows = make('tbody', {});
+  const dayLine = make('p', { role: 'status' });
+  const dayCards = make('div', { class: 'ocs__stack' });
+  // The preview of a marked day, shown beside the day the pointer or the keyboard is on
+  const preview = make('div', { class: 'ocs__callout', role: 'tooltip', id: 'odin-day-preview', hidden: true });
+  // A short word on the button, and the full one for a screen reader
+  const move = (label, name, step) => {
+    const button = make('button', { class: 'ocs__btn small accent', type: 'button', 'aria-label': name }, label);
+    button.addEventListener('click', () => {
+      shown = step === 0 ? monthOf(loaded.today) : stepMonth(shown, step);
+      picked = null;
+      drawCalendar();
+    });
+    return button;
+  };
+  // January 4, 2026 is a Sunday, so the seven days from it give the weekday names in order
+  const weekdays = [0, 1, 2, 3, 4, 5, 6].map((offset) => new Date(2026, 0, 4 + offset));
+  const frame = make('section', { class: 'ocs__card ocs__stack', 'aria-labelledby': 'odin-news-month' },
+    make('div', { class: 'ocs__links' }, monthTitle,
+      move(say.prev_short, say.prev_month, -1), move(say.this_month, say.this_month, 0), move(say.next_short, say.next_month, 1)),
+    make('table', { class: 'ocs__table', 'aria-labelledby': 'odin-news-month' },
+      make('thead', {}, make('tr', {}, weekdays.map((date) => make('th', { scope: 'col',
+        abbr: date.toLocaleDateString(locale, { weekday: 'long' }) }, date.toLocaleDateString(locale, { weekday: 'short' }))))),
+      dayRows),
+    dayLine,
+    dayCards,
+    preview);
+
+  // The preview lists the day's items: each one's kind and title. It sits under the day's square,
+  // inside the calendar, wherever the square is.
+  function showPreview(day, button) {
+    const items = byDay(loaded.updates)[day] ?? [];
+    preview.replaceChildren(
+      make('p', {}, make('strong', {}, fill(items.length === 1 ? say.day_one : say.day_many, { day: longDay(day, locale), n: items.length }))),
+      make('ul', {}, items.map((item) => make('li', {}, icon(document, item.kind), ' ', make('span', {}, say[`kind_${item.kind}`] ?? item.kind), ': ', item.title))));
+    const place = button.getBoundingClientRect?.();
+    const box = frame.getBoundingClientRect?.();
+    if (place && box) {
+      preview.style?.setProperty('--odin-preview-x', `${Math.round(place.left - box.left)}px`);
+      preview.style?.setProperty('--odin-preview-y', `${Math.round(place.bottom - box.top)}px`);
+    }
+    preview.hidden = false;
+    button.setAttribute('aria-describedby', 'odin-day-preview');
+  }
+  function hidePreview(button) {
+    preview.hidden = true;
+    button.removeAttribute('aria-describedby');
+  }
+
+  // Pointing at an item in the list marks its day on the calendar, when that month is showing
+  function markDay(day, marked) {
+    for (const button of dayRows.querySelectorAll(`[data-day="${day}"]`)) {
+      if (marked) button.setAttribute('data-marked', 'true');
+      else button.removeAttribute('data-marked');
+    }
+  }
+  function linkCards(cards) {
+    for (const card of cards) {
+      const day = card.getAttribute('data-day');
+      for (const [on, marked] of [['mouseenter', true], ['mouseleave', false], ['focusin', true], ['focusout', false]]) {
+        card.addEventListener(on, () => markDay(day, marked));
+      }
+    }
+    return cards;
+  }
+
+  // `focusDay` is the day whose button takes the keyboard again after the days are redrawn
+  function drawCalendar(focusDay = null) {
+    const { updates, today } = loaded;
+    const days = byDay(updates);
+    monthTitle.textContent = new Date(shown.year, shown.month, 1).toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+    const count = (day) => {
+      const items = days[day] ?? [];
+      return fill(items.length === 1 ? say.day_one : say.day_many, { day: longDay(day, locale), n: items.length });
+    };
+    const cell = (day) => {
+      if (day === null) return make('td', {});
+      const number = String(Number(day.slice(8)));
+      const current = day === today ? 'date' : null;
+      if (!Object.hasOwn(days, day)) return make('td', { 'aria-current': current }, number);
+      const button = make('button', {
+        class: 'ocs__btn small accent fill', type: 'button', 'data-day': day, 'aria-current': current,
+        'aria-pressed': day === picked ? 'true' : 'false',
+        'aria-label': current ? `${say.today_mark}, ${count(day)}` : count(day),
+      }, number);
+      button.addEventListener('click', () => {
+        picked = day === picked ? null : day;
+        drawCalendar(day);
+      });
+      for (const on of ['mouseenter', 'focus']) button.addEventListener(on, () => showPreview(day, button));
+      for (const on of ['mouseleave', 'blur']) button.addEventListener(on, () => hidePreview(button));
+      return make('td', { 'aria-current': current }, button);
+    };
+    preview.hidden = true;
+    dayRows.replaceChildren(...monthWeeks(shown.year, shown.month).map((week) => make('tr', {}, week.map(cell))));
+    // Under the calendar: one line a screen reader hears, then the picked day's items. Their ids
+    // differ from the same items' in the list below.
+    const pickedItems = picked ? days[picked] ?? [] : [];
+    dayLine.textContent = pickedItems.length === 0 ? say.pick_day : count(picked);
+    dayCards.replaceChildren(...pickedItems.map((item) => card(document, item, say, locale, 'odin-day-update')));
+    if (focusDay) dayRows.querySelectorAll(`[data-day="${focusDay}"]`)[0]?.focus();
+  }
 
   // Only the newest pick is shown, so a slow answer to an earlier pick cannot replace it
   let asked = 0;
@@ -74,19 +261,25 @@ export function start({ document, mount: root, client, words }) {
     const answer = await client.get(`${UPDATES_PATH}?kind=${kind}`);
     if (mine !== asked) return;
 
-    if (answer.status !== 200 || !Array.isArray(answer.body?.updates) || typeof answer.body.today !== 'string') {
+    if (answer.status !== 200 || !Array.isArray(answer.body?.updates) || !/^\d{4}-\d{2}-\d{2}$/.test(answer.body.today)) {
+      calendar.replaceChildren();
       panel.replaceChildren(messageBox(document, answer.status === 0 ? say.offline : say.failed,
         { label: say.retry, onClick: () => choose(kind) }));
       return;
     }
     const { updates, today } = answer.body;
+    loaded = { updates, today };
+    if (shown === null) shown = monthOf(today);
+    picked = null;
+    calendar.replaceChildren(frame);
+    drawCalendar();
     if (updates.length === 0) {
       panel.replaceChildren(messageBox(document, kind === 'all' ? say.nothing_yet : say.nothing_of_kind));
       return;
     }
     const { coming, earlier } = split(updates, today);
     const group = (id, title, items) => items.length > 0 && make('section', { class: 'ocs__stack', 'aria-labelledby': id },
-      make('h2', { id }, title), items.map((item) => card(document, item, say, locale)));
+      make('h2', { id }, title), linkCards(items.map((item) => card(document, item, say, locale))));
     panel.replaceChildren(make('div', { class: 'ocs__stack ocs__stack--wide' },
       group('odin-news-coming', say.coming, coming),
       group('odin-news-earlier', say.earlier, earlier)));
@@ -95,7 +288,7 @@ export function start({ document, mount: root, client, words }) {
   for (const tab of tabs) tab.addEventListener('click', () => choose(tab.getAttribute('data-kind')));
   root.replaceChildren(
     make('div', { class: 'ocs__tabs' }, make('div', { class: 'ocs__tabs-list', role: 'tablist', 'aria-label': say.pick_label }, tabs)),
-    panel);
+    make('div', { class: 'ocs__split' }, calendar, panel));
 
   return choose('all');
 }

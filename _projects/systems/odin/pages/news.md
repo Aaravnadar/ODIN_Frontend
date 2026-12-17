@@ -10,5 +10,7 @@ odin_app: news
   <h1 data-odin-text="page.title"></h1>
   <p class="ocs__lead" data-odin-text="sections.intro.text"></p>
 </div>
-<div class="odin__app" data-odin-app></div>
+<div class="odin__news">
+  <div class="odin__app" data-odin-app></div>
+</div>
 <!-- markdownlint-restore -->

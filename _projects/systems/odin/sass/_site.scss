@@ -362,13 +362,9 @@
     }
   }
 
-  .odin__demo-head.ocs__split {
-    align-items: stretch;
-    margin-top: 0;
-  }
-
+  // The form on the left, where the visitor starts, and how else to reach ODIN on the right
   .odin__contact.ocs__split {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     gap: $odin-space-section;
 
     @include odin-narrow {
@@ -1061,5 +1057,44 @@
   .odin__proof-text p + p {
     color: var(--odin-quiet);
     font-size: $odin-text-caption;
+  }
+}
+
+// Every part a visitor uses reads left to right: the buttons, fields and steps on the left, and
+// what they show on the right (the eye on Product, the demo on its page). The right side stays
+// in view while the left one scrolls. On a narrow screen the controls come first, then the rest.
+.odin {
+  .ocs__split.odin__workbench {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: $odin-space-block;
+    align-items: start;
+    margin-top: 0;
+
+    > :last-child {
+      position: sticky;
+      top: 5rem;
+    }
+
+    @include odin-narrow {
+      grid-template-columns: minmax(0, 1fr);
+
+      > :last-child {
+        position: static;
+      }
+    }
+  }
+
+  // The eye on Product fills the height beside the buttons, so no empty column sits there
+  .odin__workbench .odin__eye-stage {
+    min-height: 20rem;
+  }
+
+  // The demo's steps sit one under another beside it, each a line
+  .odin__demo .odin__workbench .odin__steps {
+    margin-top: 0;
+  }
+
+  .odin__section.odin__demo .odin__workbench > .odin__app {
+    margin-top: 0;
   }
 }
