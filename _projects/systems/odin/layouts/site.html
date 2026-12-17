@@ -115,7 +115,7 @@
   <footer class="odin__small-print" data-odin-state="ready" hidden>
     <p>{{ ui.small_print | escape }}</p>
   </footer>
-  {%- comment -%} The chat in the bottom-left corner, with the page's feedback inside it (js/chat.js). It stays hidden until the backend sends the chat's greeting, so a backend without the chat leaves the page as it was. {%- endcomment %}
+  {%- comment -%} The chat in the bottom-right corner, with the page's feedback inside it (js/chat.js). It stays hidden until the backend sends the chat's greeting, so a backend without the chat leaves the page as it was. {%- endcomment %}
   <aside class="odin__chat" aria-label="{{ ui.chat.label | escape }}" data-odin-chat hidden></aside>
   <script>
     // Runs on its own, before the modules below. It shows the loading part, which stays hidden

@@ -4,14 +4,30 @@
 // month calendar that marks the days with an item. Picking a marked day shows that day's items.
 // The calendar is on the left and the list on the right. Pointing at a marked day (or moving the
 // keyboard to it) shows a preview of what is on it, and pointing at an item marks its day.
+// The VR news headlines are here too (js/vr-news.js): all of them in a VR news tab of their own,
+// and the newest few under ODIN's items in the All tab. If they can't be loaded, ODIN's items
+// still show.
 // Written with the help of an AI tool (Claude Code).
 
 import { fill, h, messageBox, s } from './dom.js';
+import { RESOURCES_PATH, headlines } from './vr-news.js';
 
 export const UPDATES_PATH = '/api/odin/updates';
 
 // What a visitor can pick, in the order of the buttons. The backend knows the same words.
 export const KINDS = ['all', 'event', 'press', 'news'];
+
+// The tabs: ODIN's own kinds, then the VR news headlines, which come from GET /api/odin/resources
+export const VR = 'vr';
+export const TABS = [...KINDS, VR];
+
+// How many VR headlines the All tab shows under ODIN's own items
+export const VR_PREVIEW = 3;
+
+// The tab the page opens on: the VR news tab for an address ending in ?show=vr, else All
+export function firstTab(search) {
+  return typeof search === 'string' && new URLSearchParams(search).get('show') === VR ? VR : 'all';
+}
 
 // A full date such as "January 15, 2027" from the backend's "2027-01-15".
 export function longDay(iso, locale) {
@@ -127,7 +143,7 @@ export function start({ document, mount: root, client, words }) {
   // The buttons that pick a kind, and the panel that shows the chosen kind's items. They are the
   // OCS tab bar, the same as on the admin page.
   const panel = make('div', { class: 'ocs__tabs-panels', id: 'odin-news-panel', role: 'tabpanel', tabindex: '-1' });
-  const tabs = KINDS.map((kind) => make('button', {
+  const tabs = TABS.map((kind) => make('button', {
     class: 'ocs__tabs-btn', type: 'button', role: 'tab', id: `odin-news-tab-${kind}`,
     'aria-controls': 'odin-news-panel', 'data-kind': kind,
   }, say[`pick_${kind}`]));
@@ -248,6 +264,39 @@ export function start({ document, mount: root, client, words }) {
   // Only the newest pick is shown, so a slow answer to an earlier pick cannot replace it
   let asked = 0;
 
+  // The VR headlines, loaded once and kept, so moving between tabs does not ask again
+  let vrAnswer = null;
+  const vrHeadlines = async () => {
+    if (vrAnswer?.status !== 200) vrAnswer = await client.get(RESOURCES_PATH);
+    return vrAnswer;
+  };
+
+  // The VR news tab: every headline, with no calendar, since headlines have no day of their own
+  async function chooseVr(mine) {
+    board.setAttribute('data-view', VR);
+    calendar.replaceChildren();
+    const answer = await vrHeadlines();
+    if (mine !== asked) return;
+    if (answer.status !== 200 || !Array.isArray(answer.body?.resources)) {
+      panel.replaceChildren(messageBox(document, answer.status === 0 ? say.offline : say.vr_failed,
+        { label: say.retry, onClick: () => choose(VR) }));
+      return;
+    }
+    panel.replaceChildren(headlines(document, answer.body, say, { title: say.vr_title })
+      ?? messageBox(document, say.vr_nothing_yet));
+  }
+
+  // Under ODIN's items in the All tab: the newest few headlines and a button to the VR news tab.
+  // Left out when there are none or they can't be loaded.
+  async function addVrPreview(mine, list) {
+    const answer = await vrHeadlines();
+    if (mine !== asked || answer.status !== 200) return;
+    const more = make('button', { class: 'ocs__btn medium accent', type: 'button' }, say.vr_see_all);
+    more.addEventListener('click', () => choose(VR).then(() => tabs.find((tab) => tab.getAttribute('data-kind') === VR)?.focus()));
+    const preview = headlines(document, answer.body, say, { title: say.vr_preview_title, id: 'odin-vr-preview-title', limit: VR_PREVIEW, more });
+    if (preview) list.append(preview);
+  }
+
   async function choose(kind) {
     for (const tab of tabs) {
       const chosen = tab.getAttribute('data-kind') === kind;
@@ -258,6 +307,8 @@ export function start({ document, mount: root, client, words }) {
     panel.replaceChildren(make('p', { role: 'status' }, say.loading));
 
     const mine = ++asked;
+    if (kind === VR) return chooseVr(mine);
+    board.setAttribute('data-view', 'kinds');
     const answer = await client.get(`${UPDATES_PATH}?kind=${kind}`);
     if (mine !== asked) return;
 
@@ -273,22 +324,26 @@ export function start({ document, mount: root, client, words }) {
     picked = null;
     calendar.replaceChildren(frame);
     drawCalendar();
+    const list = make('div', { class: 'ocs__stack ocs__stack--wide' });
     if (updates.length === 0) {
-      panel.replaceChildren(messageBox(document, kind === 'all' ? say.nothing_yet : say.nothing_of_kind));
-      return;
+      list.append(messageBox(document, kind === 'all' ? say.nothing_yet : say.nothing_of_kind));
+    } else {
+      const { coming, earlier } = split(updates, today);
+      const group = (id, title, items) => items.length > 0 && make('section', { class: 'ocs__stack', 'aria-labelledby': id },
+        make('h2', { id }, title), linkCards(items.map((item) => card(document, item, say, locale))));
+      for (const part of [group('odin-news-coming', say.coming, coming), group('odin-news-earlier', say.earlier, earlier)]) {
+        if (part) list.append(part);
+      }
     }
-    const { coming, earlier } = split(updates, today);
-    const group = (id, title, items) => items.length > 0 && make('section', { class: 'ocs__stack', 'aria-labelledby': id },
-      make('h2', { id }, title), linkCards(items.map((item) => card(document, item, say, locale))));
-    panel.replaceChildren(make('div', { class: 'ocs__stack ocs__stack--wide' },
-      group('odin-news-coming', say.coming, coming),
-      group('odin-news-earlier', say.earlier, earlier)));
+    panel.replaceChildren(list);
+    if (kind === 'all') await addVrPreview(mine, list);
   }
 
   for (const tab of tabs) tab.addEventListener('click', () => choose(tab.getAttribute('data-kind')));
+  const board = make('div', { class: 'ocs__split', 'data-view': 'kinds' }, calendar, panel);
   root.replaceChildren(
     make('div', { class: 'ocs__tabs' }, make('div', { class: 'ocs__tabs-list', role: 'tablist', 'aria-label': say.pick_label }, tabs)),
-    make('div', { class: 'ocs__split' }, calendar, panel));
+    board);
 
-  return choose('all');
+  return choose(firstTab(document.defaultView?.location?.search));
 }

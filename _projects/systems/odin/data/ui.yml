@@ -307,16 +307,23 @@ news:
   today_mark: "Today"
   day_one: "{day}, 1 item"
   day_many: "{day}, {n} items"
-vr-news:
-  list_title: "Latest headlines"
+  # The VR news headlines on this page (js/vr-news.js)
+  pick_vr: "VR news"
+  vr_title: "VR news from around the web"
+  vr_preview_title: "Latest VR news"
+  vr_see_all: "All VR news"
+  vr_nothing_yet: "No VR headlines are collected yet."
+  vr_failed: "The VR headlines could not be loaded. Try again in a moment."
   source_before: "Collected from"
   source_after: ". Each headline opens the original article on their site."
   latest: "Latest"
   latest_from: "Latest from {source}"
   read_article: "Read the article"
   more_title: "More headlines"
-  nothing_yet: "No headlines are collected yet."
-  failed: "The headlines could not be loaded. Try again in a moment."
+# The old VR news address, which sends a visitor on to the News page's VR news tab
+vr-news:
+  moved: "VR news is now on the News page."
+  moved_link: "Go to VR news"
 contact:
   request_pilot: "Request a trial for my organization"
   trial_help: "Check this box if your school, clinic, or team would like to try ODIN. Tell us how you’d like to use it, and our team can follow up about availability. A trial is subject to availability."
@@ -334,7 +341,7 @@ contact:
   check_fields: "The message could not be sent. Check the fields below."
   too_many: "Too many messages were sent from here. Try again later, or call or email us."
   failed: "The message could not be sent. Try again in a moment, or call or email us."
-# The chat in the bottom-left corner of every page, and the page feedback inside it (js/chat.js).
+# The chat in the bottom-right corner of every page, and the page feedback inside it (js/chat.js).
 # Its answers come from the backend (model/dataconfigs/odin_chat.json).
 chat:
   label: "Chat about ODIN"

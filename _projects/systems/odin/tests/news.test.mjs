@@ -2,18 +2,21 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { KINDS, UPDATES_PATH, byDay, dateBadge, isoDay, longDay, monthWeeks, split, start, stepMonth } from '../js/news.js';
+import { KINDS, TABS, UPDATES_PATH, VR, VR_PREVIEW, byDay, dateBadge, firstTab, isoDay, longDay, monthWeeks, split, start, stepMonth } from '../js/news.js';
+import { RESOURCES_PATH } from '../js/vr-news.js';
 import { fakeDocument, focus, h } from './fake-dom.mjs';
 
 const kit = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, kit), 'utf8');
 
 // Each word is its own name, so a test can look for it
-const WORDS = ['loading', 'offline', 'retry', 'pick_label', 'pick_all', 'pick_event', 'pick_press', 'pick_news', 'kind_event',
+const WORDS = ['pick_vr', 'vr_title', 'vr_preview_title', 'vr_see_all', 'vr_nothing_yet', 'vr_failed', 'source_before', 'source_after',
+  'latest', 'read_article', 'more_title', 'loading', 'offline', 'retry', 'pick_label', 'pick_all', 'pick_event', 'pick_press', 'pick_news', 'kind_event',
   'kind_press', 'kind_news', 'coming', 'earlier', 'open_link', 'nothing_yet', 'nothing_of_kind', 'failed', 'prev_month', 'prev_short', 'this_month', 'next_month', 'next_short', 'pick_day', 'today_mark'];
 const say = Object.fromEntries(WORDS.map((key) => [key, key]));
 say.day_one = '{day}: 1';
 say.day_many = '{day}: {n}';
+say.latest_from = 'latest from {source}';
 
 const TODAY = '2026-12-10';
 // In the backend's order for "all": coming first (soonest first), then earlier (newest first)
@@ -25,16 +28,24 @@ const ITEMS = [
 
 const settled = () => new Promise((done) => { setImmediate(done); });
 
-// The page with a fake backend: `answers` maps a kind to its answer, and `calls` lists each path asked for.
-async function newsPage(answers) {
+// The page with a fake backend: `answers` maps a kind to its answer, and `vr` to the VR headlines'
+// answer. `calls` lists each path asked for of ODIN's items, and `vrCalls` counts the headlines' loads.
+async function newsPage(answers, { search } = {}) {
   const mount = h('div');
   const calls = [];
-  const client = { get: async (path) => { calls.push(path); return answers[path.split('kind=')[1]] ?? { status: 0, body: null }; } };
-  start({ document: fakeDocument(mount), mount, client, words: { common: {}, page: say } });
+  let vrCalls = 0;
+  const client = { get: async (path) => {
+    if (path === RESOURCES_PATH) { vrCalls += 1; return answers.vr ?? { status: 0, body: null }; }
+    calls.push(path);
+    return answers[path.split('kind=')[1]] ?? { status: 0, body: null };
+  } };
+  const document = fakeDocument(mount);
+  if (search !== undefined) document.defaultView = { location: { search } };
+  start({ document, mount, client, words: { common: {}, page: say } });
   await settled();
   const tab = (kind) => mount.querySelectorAll(`[data-kind="${kind}"]`)[0];
   const pick = async (kind) => { await tab(kind).press(); await settled(); };
-  return { mount, calls, tab, pick };
+  return { mount, calls, tab, pick, vrCalls: () => vrCalls };
 }
 
 const ok = (updates) => ({ status: 200, body: { kind: 'all', today: TODAY, updates } });
@@ -250,7 +261,7 @@ test('the script uses only ocs__ classes and has every word it shows', () => {
   const words = read('data/ui.yml');
   const has = (section, key) => new RegExp(`^  ${key}: "`, 'm').test(words.split(new RegExp(`^${section}:$`, 'm'))[1].split(/^\S/m)[0]);
   const used = [...new Set([...script.matchAll(/\bsay\.([a-z_]+)/g)].map((match) => match[1]))];
-  for (const key of [...used, ...KINDS.map((kind) => `pick_${kind}`), 'kind_event', 'kind_press', 'kind_news']) {
+  for (const key of [...used, ...TABS.map((kind) => `pick_${kind}`), 'kind_event', 'kind_press', 'kind_news']) {
     assert.ok(has('news', key) || has('app', key), `ui.yml has no word for ${key}`);
   }
 });
@@ -318,4 +329,86 @@ test('pointing at an item in the list marks its day on the calendar', async () =
   assert.equal(dayButtons(page)[1].getAttribute('data-marked'), null);
   fire(card, 'focusin');
   assert.equal(dayButtons(page)[1].getAttribute('data-marked'), 'true');
+});
+
+const HEADLINES = { status: 200, body: { source: { name: 'Example News', url: 'https://example.org/news/' }, resources: [
+  { id: 5, title: 'Fifth story', url: 'https://example.org/e' },
+  { id: 4, title: 'Fourth story', url: 'https://example.org/d' },
+  { id: 3, title: 'Third story', url: 'https://example.org/c' },
+  { id: 2, title: 'Second story', url: 'https://example.org/b' },
+] } };
+const vrPart = (page, which) => page.mount.querySelectorAll(`[data-odin-vr="${which}"]`)[0];
+
+test('VR news is a tab of the News page, after ODIN\'s own kinds', async () => {
+  assert.deepEqual(TABS, [...KINDS, VR]);
+  const page = await newsPage({ all: ok(ITEMS), vr: HEADLINES });
+  assert.equal(page.tab(VR).getAttribute('role'), 'tab');
+  assert.equal(page.tab(VR).textContent, 'pick_vr');
+});
+
+test('the All tab shows the newest VR headlines under ODIN\'s items, and its button opens the VR news tab', async () => {
+  const page = await newsPage({ all: ok(ITEMS), vr: HEADLINES });
+  const preview = vrPart(page, 'preview');
+  assert.ok(preview, 'the All tab has no VR headlines');
+  const titles = preview.byTag('a').filter((link) => link.getAttribute('class') === 'ocs__nav-card').map((link) => link.textContent);
+  assert.equal(titles.length, VR_PREVIEW);
+  assert.ok(titles[0].includes('Fifth story') && titles[2].includes('Third story'));
+  // ODIN's own items come first
+  const panelText = page.mount.querySelectorAll('[role="tabpanel"]')[0].textContent;
+  assert.ok(panelText.indexOf('Article C') < panelText.indexOf('Fifth story'));
+  const more = preview.byTag('button')[0];
+  assert.equal(more.textContent, 'vr_see_all');
+  await more.press();
+  await settled();
+  assert.equal(page.tab(VR).getAttribute('aria-selected'), 'true');
+  assert.ok(vrPart(page, 'all'), 'the button did not open the VR news tab');
+  assert.equal(page.vrCalls(), 1, 'the headlines were loaded twice');
+});
+
+test('the VR news tab shows every headline, with no calendar, and the board takes the whole width', async () => {
+  const page = await newsPage({ all: ok(ITEMS), event: ok(ITEMS.filter((item) => item.kind === 'event')), vr: HEADLINES });
+  await page.pick(VR);
+  const all = vrPart(page, 'all');
+  assert.equal(all.byTag('h2')[0].textContent, 'vr_title');
+  assert.equal(all.byTag('a').filter((link) => link.getAttribute('class') === 'ocs__hub-card').length, 1);
+  assert.equal(all.byTag('a').filter((link) => link.getAttribute('class') === 'ocs__nav-card').length, 3);
+  assert.equal(page.mount.byTag('table').length, 0, 'the calendar is still there');
+  assert.equal(page.mount.querySelectorAll('[data-view="vr"]').length, 1);
+  // Back to ODIN's items: the calendar returns
+  await page.pick('event');
+  assert.equal(page.mount.byTag('table').length, 1);
+  assert.equal(page.mount.querySelectorAll('[data-view="kinds"]').length, 1);
+});
+
+test('when the headlines fail, ODIN\'s items still show, and the VR news tab says so and offers to try again', async () => {
+  const page = await newsPage({ all: ok(ITEMS), vr: { status: 500, body: null } });
+  assert.ok(page.mount.textContent.includes('Article C'));
+  assert.equal(vrPart(page, 'preview'), undefined);
+  await page.pick(VR);
+  assert.ok(page.mount.textContent.includes('vr_failed'));
+  assert.ok(page.mount.byTag('button').some((button) => button.textContent === 'retry'));
+  const none = await newsPage({ all: ok(ITEMS), vr: { status: 200, body: { resources: [] } } });
+  await none.pick(VR);
+  assert.ok(none.mount.textContent.includes('vr_nothing_yet'));
+});
+
+test('the All tab with nothing posted still shows the VR headlines', async () => {
+  const page = await newsPage({ all: ok([]), vr: HEADLINES });
+  assert.ok(page.mount.textContent.includes('nothing_yet'));
+  assert.ok(vrPart(page, 'preview'));
+});
+
+test('an address ending in ?show=vr opens the VR news tab', async () => {
+  assert.equal(firstTab('?show=vr'), VR);
+  for (const other of ['', '?show=news', undefined, null]) assert.equal(firstTab(other), 'all');
+  const page = await newsPage({ all: ok(ITEMS), vr: HEADLINES }, { search: '?show=vr' });
+  assert.equal(page.tab(VR).getAttribute('aria-selected'), 'true');
+  assert.ok(vrPart(page, 'all'));
+  assert.deepEqual(page.calls, [], 'ODIN\'s items were loaded for the VR news tab');
+});
+
+test('VR news is out of the menu, and its old address still has a page', () => {
+  const config = readFileSync(new URL('../../../../_config.yml', import.meta.url), 'utf8');
+  assert.match(config, /^  menu: \[home, product, about, news\]$/m);
+  assert.match(config, /^    vr_news: "\/vr-news\/"$/m);
 });

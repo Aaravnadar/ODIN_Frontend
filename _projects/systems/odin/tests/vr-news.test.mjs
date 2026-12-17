@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { SYNC_PATH, showResources } from '../js/admin-resources.js';
-import { RESOURCES_PATH, safeLink, shown, start } from '../js/vr-news.js';
+import { NEWS_TAB, RESOURCES_PATH, headlines, safeLink, shown, start } from '../js/vr-news.js';
 import { fakeDocument, h } from './fake-dom.mjs';
 
 const kit = new URL('../', import.meta.url);
@@ -27,13 +27,12 @@ const ITEMS = [
 const ok = (resources) => ({ status: 200, body: { source: SOURCE, resources } });
 const settled = () => new Promise((done) => { setImmediate(done); });
 
-async function page(answers) {
+// The headlines' section for one answer from the backend, in a page of its own
+async function page([answer]) {
   const mount = h('div');
-  const calls = [];
-  const client = { get: async (path) => { calls.push(path); return answers.shift() ?? { status: 0, body: null }; } };
-  start({ document: fakeDocument(mount), mount, client, words: { common: {}, page: say } });
-  await settled();
-  return { mount, calls };
+  const part = headlines(fakeDocument(mount), answer?.body, say, { title: 'list_title' });
+  if (part) mount.append(part);
+  return { mount, calls: [RESOURCES_PATH], part };
 }
 
 test('only a full https address counts as a link', () => {
@@ -89,13 +88,37 @@ test('one headline is only the featured card, and a missing source name still re
   assert.equal(mount.querySelectorAll('[role="list"]').length, 0);
 });
 
-test('the page says so when nothing is collected, when the load fails and when it is offline', async () => {
-  assert.match((await page([ok([])])).mount.textContent, /nothing_yet/);
-  assert.match((await page([{ status: 500, body: null }])).mount.textContent, /failed/);
-  assert.match((await page([{ status: 200, body: {} }])).mount.textContent, /failed/);
-  const offline = await page([]);
-  assert.match(offline.mount.textContent, /offline/);
-  assert.equal(offline.mount.byTag('button')[0].textContent, 'retry');
+test('no headlines, or an answer without them, gives nothing to show', async () => {
+  for (const answer of [ok([]), { status: 200, body: {} }, { status: 200, body: null }]) assert.equal((await page([answer])).part, null);
+});
+
+test('the preview shows only the newest few, with no featured card, and its button after them', async () => {
+  const mount = h('div');
+  const document = fakeDocument(mount);
+  const more = h('button', {}, 'more');
+  const part = headlines(document, ok(ITEMS).body, say, { title: 'preview', id: 'x', limit: 2, more });
+  assert.equal(part.getAttribute('data-odin-vr'), 'preview');
+  assert.equal(part.byTag('a').filter((link) => link.getAttribute('class') === 'ocs__hub-card').length, 0);
+  assert.deepEqual(part.byTag('a').filter((link) => link.getAttribute('class') === 'ocs__nav-card').map((link) => link.getAttribute('href')),
+    ['https://example.org/c', 'https://example.org/b']);
+  assert.equal(part.byTag('button')[0], more);
+});
+
+test('the old VR news page sends the visitor on to the News page\'s VR news tab, with a link too', () => {
+  const mount = h('div');
+  const document = fakeDocument(mount);
+  const went = [];
+  document.defaultView = { location: { replace: (to) => went.push(to) } };
+  start({ document, mount, words: { common: {}, page: { moved: 'moved', moved_link: 'go' } }, routes: { news: '/news/' } });
+  assert.deepEqual(went, [`/news/${NEWS_TAB}`]);
+  assert.equal(NEWS_TAB, '?show=vr');
+  const [link] = mount.querySelectorAll('[href="/news/?show=vr"]');
+  assert.equal(link.textContent, 'go');
+  assert.match(mount.textContent, /moved/);
+  // Without a browser to follow, the link is still there
+  const still = h('div');
+  start({ document: fakeDocument(still), mount: still, words: { common: {}, page: { moved: 'moved', moved_link: 'go' } }, routes: { news: '/news/' } });
+  assert.equal(still.querySelectorAll('[href="/news/?show=vr"]').length, 1);
 });
 
 // The admin tab with a fake backend that gives `answers` in turn
@@ -163,7 +186,8 @@ test('both scripts use only ocs__ classes and have every word they show', () => 
   for (const [path, section] of [['js/vr-news.js', 'vr-news'], ['js/admin-resources.js', 'admin']]) {
     const script = read(path);
     for (const name of new Set(script.match(/\b[a-z]+__[\w-]+/g))) assert.match(name, /^ocs__/, `${name} is not an ocs__ class`);
-    for (const key of usedWords(script)) assert.ok(has(section, key) || has('app', key), `ui.yml has no word for ${key}`);
+    // The headlines are shown on the News page, so their words are the News page's
+    for (const key of usedWords(script)) assert.ok(has(section, key) || has('news', key) || has('app', key), `ui.yml has no word for ${key}`);
   }
   assert.ok(has('admin', 'tab_resources'));
 });

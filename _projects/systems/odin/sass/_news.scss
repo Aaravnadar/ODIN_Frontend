@@ -189,3 +189,10 @@
     }
   }
 }
+
+// The VR news tab has no calendar, so its headlines take the whole width
+.odin {
+  .odin__news > .odin__app > .ocs__split[data-view="vr"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
