@@ -33,22 +33,22 @@ permalink: /product/
   </ol>
 </section>
 <section class="odin__section odin__band-section" aria-labelledby="odin-measures">
-  <div class="ocs__split odin__split-lead odin__explorer" data-odin-explorer>
+  <div class="ocs__split odin__workbench odin__explorer" data-odin-explorer>
     <div class="ocs__stack ocs__stack--wide">
       <h2 id="odin-measures" data-odin-text="sections.measures.title"></h2>
       <p data-odin-text="sections.measures.text"></p>
-      <div class="odin__eye-stage" aria-hidden="true"><span class="odin__eye odin__eye--big"><span class="odin__pupil" data-odin-pupil></span></span></div>
+      <ul class="odin__moves" data-odin-each="sections.measures.items">
+        <template>
+          <li>
+            <button type="button" aria-pressed="false">
+              <span class="odin__move-name" data-odin-text="item.title"></span>
+              <span data-odin-text="item.text"></span>
+            </button>
+          </li>
+        </template>
+      </ul>
     </div>
-    <ul class="odin__moves" data-odin-each="sections.measures.items">
-      <template>
-        <li>
-          <button type="button" aria-pressed="false">
-            <span class="odin__move-name" data-odin-text="item.title"></span>
-            <span data-odin-text="item.text"></span>
-          </button>
-        </li>
-      </template>
-    </ul>
+    <div class="odin__eye-stage" aria-hidden="true"><span class="odin__eye odin__eye--big"><span class="odin__pupil" data-odin-pupil></span></span></div>
   </div>
 </section>
 <section class="odin__section" aria-labelledby="odin-features">

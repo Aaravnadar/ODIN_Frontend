@@ -78,3 +78,114 @@
     }
   }
 }
+
+// The calendar on the left, where a visitor picks, and the list of items on the right, side by
+// side so no space is left under a calendar that fills the page. One under the other on a phone.
+.odin {
+  .odin__news {
+    > .odin__app > .ocs__split {
+      grid-template-columns: minmax(22rem, 5fr) minmax(0, 6fr);
+      gap: $odin-space-block;
+      align-items: start;
+      margin-top: $odin-gap;
+
+      // The calendar stays in view while the list beside it scrolls
+      > :first-child {
+        position: sticky;
+        top: 5rem;
+      }
+
+      @include odin-narrow {
+        grid-template-columns: minmax(0, 1fr);
+
+        > :first-child {
+          position: static;
+        }
+      }
+    }
+
+    // The calendar's frame holds the preview, so the preview can sit under any day
+    .ocs__card[aria-labelledby="odin-news-month"] {
+      position: relative;
+    }
+
+    // The preview of a day: under the day's square, above the rest of the calendar
+    [role="tooltip"] {
+      position: absolute;
+      left: clamp(0px, var(--odin-preview-x, 0px), calc(100% - 16rem));
+      top: calc(var(--odin-preview-y, 0px) + #{$odin-gap-tight});
+      z-index: 5;
+      width: 16rem;
+      margin: 0;
+      padding: $odin-gap;
+      border: $odin-rule-line;
+      border-radius: $odin-radius;
+      background: var(--odin-paper);
+      font-size: $odin-text-caption;
+      pointer-events: none;
+
+      ul {
+        @include odin-plain-list;
+        @include odin-flow($odin-gap-tight);
+
+        margin-top: $odin-gap-tight;
+      }
+
+      svg {
+        vertical-align: -0.2em;
+      }
+    }
+
+    // A day an item in the list is pointing at
+    .ocs__table .ocs__btn.small[data-marked="true"] {
+      box-shadow: inset 0 0 0 3px var(--odin-paper);
+      outline: 2px solid var(--odin-signal);
+    }
+
+    // Each item: its date badge on the left, what it is on the right
+    .ocs__tabs-panels .ocs__card,
+    .ocs__card[aria-labelledby="odin-news-month"] > .ocs__stack .ocs__card {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: $odin-gap;
+      align-items: start;
+      // The list's own gap sets the items apart; a card's margin would double it
+      margin: 0;
+    }
+
+    // The badge is a small calendar page: the month on a band in the accent, the day large under it
+    .ocs__card > .ocs__badge {
+      display: grid;
+      width: 4.25rem;
+      overflow: hidden;
+      padding: 0;
+      border: $odin-rule-line;
+      border-radius: $odin-radius;
+      background: var(--odin-paper);
+      text-align: center;
+      line-height: 1;
+
+      span:first-child {
+        padding: 0.3rem 0;
+        background: var(--odin-signal);
+        color: var(--odin-paper);
+        font-size: $odin-text-caption;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      span:last-child {
+        padding: 0.45rem 0 0.55rem;
+        color: var(--odin-ink);
+        font-size: $odin-text-figure;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+    }
+
+    // The list's groups sit close, so more items show at once
+    .ocs__tabs-panels .ocs__stack--wide {
+      gap: $odin-space-block;
+    }
+  }
+}

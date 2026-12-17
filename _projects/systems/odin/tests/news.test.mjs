@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { KINDS, UPDATES_PATH, byDay, isoDay, longDay, monthWeeks, split, start, stepMonth } from '../js/news.js';
+import { KINDS, UPDATES_PATH, byDay, dateBadge, isoDay, longDay, monthWeeks, split, start, stepMonth } from '../js/news.js';
 import { fakeDocument, focus, h } from './fake-dom.mjs';
 
 const kit = new URL('../', import.meta.url);
@@ -253,4 +253,69 @@ test('the script uses only ocs__ classes and has every word it shows', () => {
   for (const key of [...used, ...KINDS.map((kind) => `pick_${kind}`), 'kind_event', 'kind_press', 'kind_news']) {
     assert.ok(has('news', key) || has('app', key), `ui.yml has no word for ${key}`);
   }
+});
+
+// Runs an element's listeners for one kind of event, as a browser would on hover or focus
+const fire = (element, type) => (element.listeners[type] ?? []).forEach((listener) => listener());
+const listCards = (page) => page.mount.querySelectorAll('[role="tabpanel"]')[0].byTag('article');
+
+test('the calendar and the list sit side by side, the calendar first', async () => {
+  const page = await newsPage({ all: ok(ITEMS) });
+  const [board] = page.mount.querySelectorAll('[class="ocs__split"]');
+  assert.ok(board, 'the calendar and the list are not in one split');
+  assert.equal(board.children.length, 2);
+  assert.equal(board.children[0].byTag('table').length, 1, 'the calendar is not on the left');
+  assert.equal(board.children[1].getAttribute('role'), 'tabpanel', 'the list is not on the right');
+});
+
+test('each item in the list starts with a calendar badge: the month, then the day as a number', async () => {
+  const page = await newsPage({ all: ok(ITEMS) });
+  for (const card of listCards(page)) {
+    const [badge] = card.children;
+    assert.equal(badge.getAttribute('class'), 'ocs__badge');
+    assert.equal(badge.getAttribute('aria-hidden'), 'true', 'the badge is read out twice');
+    const day = card.getAttribute('data-day');
+    assert.equal(badge.children[1].textContent, String(Number(day.slice(8))));
+    assert.ok(badge.children[0].textContent.length > 0, 'the badge has no month');
+    // The full date is still written for a screen reader
+    assert.equal(card.byTag('time')[0].getAttribute('datetime'), day);
+  }
+  assert.equal(dateBadge({ createElement: (name) => h(name) }, 'not a day'), null);
+});
+
+test('pointing at a marked day shows a preview of its items, and moving away hides it', async () => {
+  const two = [...ITEMS, { id: 5, kind: 'news', title: 'News E', day: '2026-12-12', link: null, summary: null }];
+  const page = await newsPage({ all: ok(two) });
+  const [preview] = page.mount.querySelectorAll('[role="tooltip"]');
+  assert.ok(preview.hidden, 'the preview shows before anything is pointed at');
+  const day = dayButtons(page)[1];
+  fire(day, 'mouseenter');
+  assert.equal(preview.hidden, false);
+  assert.match(preview.textContent, /: 2/);
+  // One line per item, with its kind and its title
+  const lines = preview.byTag('li').map((line) => line.textContent);
+  assert.equal(lines.length, 2);
+  assert.ok(lines[0].includes('kind_press') && lines[0].includes('Article C'), lines[0]);
+  assert.ok(lines[1].includes('kind_news') && lines[1].includes('News E'), lines[1]);
+  assert.equal(day.getAttribute('aria-describedby'), 'odin-day-preview');
+  fire(day, 'mouseleave');
+  assert.ok(preview.hidden);
+  assert.equal(day.getAttribute('aria-describedby'), null);
+  // The keyboard does the same
+  fire(day, 'focus');
+  assert.equal(preview.hidden, false);
+  fire(day, 'blur');
+  assert.ok(preview.hidden);
+});
+
+test('pointing at an item in the list marks its day on the calendar', async () => {
+  const page = await newsPage({ all: ok(ITEMS) });
+  const card = listCards(page).find((item) => item.getAttribute('data-day') === '2026-12-12');
+  fire(card, 'mouseenter');
+  assert.equal(dayButtons(page)[1].getAttribute('data-marked'), 'true');
+  assert.equal(dayButtons(page)[0].getAttribute('data-marked'), null);
+  fire(card, 'mouseleave');
+  assert.equal(dayButtons(page)[1].getAttribute('data-marked'), null);
+  fire(card, 'focusin');
+  assert.equal(dayButtons(page)[1].getAttribute('data-marked'), 'true');
 });

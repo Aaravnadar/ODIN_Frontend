@@ -268,3 +268,26 @@ test('each new section shows only when the backend has it, so the page loads wit
 test('the demo link on the product page waits for the page list to name the demo', () => {
   assert.match(read('pages/product.md'), /<p class="ocs__links" data-odin-if="pages\.eye_test"><a [^>]*data-odin-route="pages\.eye_test\.name"/);
 });
+
+test('every part a visitor uses has its controls on the left and what they show on the right', () => {
+  // Product, Why the eyes: the buttons come before the eye that acts them out
+  const product = read('pages/product.md');
+  const explorer = product.slice(product.indexOf('data-odin-explorer'), product.indexOf('</section>', product.indexOf('data-odin-explorer')));
+  assert.match(explorer, /^data-odin-explorer/);
+  assert.match(product, /class="ocs__split odin__workbench odin__explorer" data-odin-explorer/);
+  assert.ok(explorer.indexOf('odin__moves') < explorer.indexOf('odin__eye-stage'), 'the eye comes before its buttons');
+  // The demo: what to do, the warning and the steps, then the demo
+  const demo = read('pages/demo.md');
+  assert.match(demo, /class="ocs__split odin__workbench"/);
+  for (const part of ['sections.intro.text', 'sections.warning.text', 'sections.tasks.items']) {
+    assert.ok(demo.indexOf(part) < demo.indexOf('data-odin-app'), `${part} is not on the left of the demo`);
+  }
+  // Contact: the form, then the other ways to reach ODIN
+  const contact = read('pages/contact.md');
+  assert.ok(contact.indexOf('data-odin-app') < contact.indexOf('sections.phone.title'), 'the form is not on the left');
+  // The two sides stack on a narrow screen, the controls first
+  const sass = read('sass/_site.scss');
+  const rule = sass.slice(sass.indexOf('.ocs__split.odin__workbench'));
+  assert.match(rule, /grid-template-columns: minmax\(0, 2fr\) minmax\(0, 3fr\)/);
+  assert.match(rule, /@include odin-narrow \{\s*grid-template-columns: minmax\(0, 1fr\)/);
+});

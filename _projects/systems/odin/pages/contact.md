@@ -11,6 +11,7 @@ odin_app: contact
   <p class="ocs__lead" data-odin-text="sections.intro.text"></p>
 </div>
 <div class="ocs__split odin__contact">
+<div class="odin__app" data-odin-app></div>
 <div class="ocs__stack ocs__stack--wide">
 <dl class="ocs__facts">
   <div>
@@ -36,6 +37,5 @@ odin_app: contact
   </a>
 </p>
 </div>
-<div class="odin__app" data-odin-app></div>
 </div>
 <!-- markdownlint-restore -->
