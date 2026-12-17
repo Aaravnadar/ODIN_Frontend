@@ -14,8 +14,8 @@ odin_borrow: [product, contact]
       <p class="ocs__badge" data-odin-if="sections.welcome.kicker" data-odin-text="sections.welcome.kicker"></p>
       <div class="ocs__stack odin__hero-mission" data-odin-paragraphs="from.product.goal.text"></div>
       <p class="ocs__links odin__hero-links">
-        <a class="ocs__btn large accent fill" href="#odin-explore" data-odin-text="sections.explore.title"></a>
-        <a class="ocs__btn large accent" href="#odin-steps" data-odin-if="sections.welcome.action" data-odin-text="sections.welcome.action"></a>
+        <a class="ocs__btn large accent fill" data-odin-route="pages.product.name" data-odin-text="sections.explore.title"></a>
+        <a class="ocs__btn large accent" data-odin-route="pages.about.name" data-odin-if="sections.welcome.action" data-odin-text="sections.welcome.action"></a>
       </p>
     </div>
     <div class="odin__gaze odin__gaze--hero" data-odin-gaze aria-hidden="true"><span class="odin__eye"><span class="odin__pupil" data-odin-pupil></span></span><span class="odin__eye"><span class="odin__pupil" data-odin-pupil></span></span></div>
