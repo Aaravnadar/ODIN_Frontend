@@ -31,7 +31,7 @@ $odin-gap: $spacing-md;
 // The space between the blocks of a page, from the shared scale, and the space above and below a
 // whole section. The shared scale stops at 30px, so the larger one is the kit's own.
 $odin-space-block: $spacing-xl;
-$odin-space-section: clamp(1.75rem, 3.5vw, 3rem);
+$odin-space-section: clamp(1.5rem, 3vw, 2.25rem);
 
 // The names every other rule in the kit uses. Each one is the theme's text or accent, or the text
 // mixed into the theme's background, so the page reads in any theme. The quiet shade keeps 80% of

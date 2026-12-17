@@ -21,33 +21,7 @@ odin_borrow: [product, contact]
     <div class="odin__gaze odin__gaze--hero" data-odin-gaze aria-hidden="true"><span class="odin__eye"><span class="odin__pupil" data-odin-pupil></span></span><span class="odin__eye"><span class="odin__pupil" data-odin-pupil></span></span></div>
   </div>
 </div>
-<section class="odin__section odin__band-section" aria-labelledby="odin-approach">
-  <div class="ocs__split odin__approach">
-    <div class="ocs__stack odin__approach-head">
-      <p class="odin__approach-kicker" data-odin-if="sections.approach.kicker" data-odin-text="sections.approach.kicker"></p>
-      <h2 id="odin-approach" data-odin-text="sections.approach.title"></h2>
-    </div>
-    <p class="ocs__lead odin__approach-text" data-odin-text="sections.approach.text"></p>
-  </div>
-</section>
-<section class="odin__section" aria-labelledby="odin-proof" data-odin-if="sections.proof">
-  <div class="ocs__split odin__proof">
-    <div class="ocs__stack">
-      <p class="odin__approach-kicker" data-odin-if="sections.proof.kicker" data-odin-text="sections.proof.kicker"></p>
-      <h2 class="odin__proof-figure" id="odin-proof" data-odin-text="sections.proof.title"></h2>
-      <div class="ocs__stack odin__proof-text" data-odin-paragraphs="sections.proof.text"></div>
-    </div>
-    <div class="ocs__stack odin__proof-partner" data-odin-if="from.contact.evonexus.image_link">
-      <p class="odin__approach-kicker" data-odin-if="sections.partner.text" data-odin-text="sections.partner.text"></p>
-      <p class="odin__partner">
-        <a data-odin-href="from.contact.evonexus.image_link">
-          <img class="odin__partner-logo" data-odin-src="from.contact.evonexus.image" data-odin-alt="from.contact.evonexus.image_alt">
-        </a>
-      </p>
-    </div>
-  </div>
-</section>
-<section class="odin__section" id="odin-explore" aria-labelledby="odin-explore-title">
+<section class="odin__section odin__band-section odin__explore" id="odin-explore" aria-labelledby="odin-explore-title">
   <h2 id="odin-explore-title" data-odin-text="sections.explore.title"></h2>
   <ul class="odin__hubs" data-odin-if="hubs" data-odin-each="hubs">
     <template>
@@ -60,6 +34,23 @@ odin_borrow: [product, contact]
       </li>
     </template>
   </ul>
+</section>
+<section class="odin__section" aria-labelledby="odin-proof" data-odin-if="sections.proof">
+  <div class="odin__proof">
+    <div class="ocs__stack">
+      <p class="odin__approach-kicker" data-odin-if="sections.proof.kicker" data-odin-text="sections.proof.kicker"></p>
+      <h2 class="odin__proof-figure" id="odin-proof" data-odin-text="sections.proof.title"></h2>
+    </div>
+    <div class="ocs__stack odin__proof-text" data-odin-paragraphs="sections.proof.text"></div>
+    <div class="ocs__stack odin__proof-partner" data-odin-if="from.contact.evonexus.image_link">
+      <p class="odin__approach-kicker" data-odin-if="sections.partner.text" data-odin-text="sections.partner.text"></p>
+      <p class="odin__partner">
+        <a data-odin-href="from.contact.evonexus.image_link">
+          <img class="odin__partner-logo" data-odin-src="from.contact.evonexus.image" data-odin-alt="from.contact.evonexus.image_alt">
+        </a>
+      </p>
+    </div>
+  </div>
 </section>
 <section class="odin__section odin__band-section" id="odin-steps" aria-labelledby="odin-steps-title">
   <h2 id="odin-steps-title" data-odin-text="from.product.steps.title"></h2>

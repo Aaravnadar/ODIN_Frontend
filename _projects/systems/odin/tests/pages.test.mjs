@@ -152,7 +152,7 @@ test('the pages use the shared OCS pieces where one does the job, not a kit copy
   }
 });
 
-test('the home page opens on the mission and the eyes, then the approach, a card for each hub and the steps', () => {
+test('the home page opens on the mission and the eyes, then a card for each hub, the proof and the steps', () => {
   const home = read('pages/home.md');
   assert.match(home, /data-odin-gaze/);
   // The mission and the steps are the product page's own sections, so the backend holds one copy
@@ -161,7 +161,11 @@ test('the home page opens on the mission and the eyes, then the approach, a card
   assert.match(home, /data-odin-text="sections\.proof\.title"/);
   assert.match(home, /data-odin-src="from\.contact\.evonexus\.image"/);
   assert.match(home, /data-odin-paragraphs="from\.product\.goal\.text"/);
-  assert.match(home, /data-odin-text="sections\.approach\.title"/);
+  // The approach is no longer shown: the cards take its place, in the band under the opening
+  assert.doesNotMatch(home, /sections\.approach\./);
+  assert.match(home, /<section class="odin__section odin__band-section odin__explore" id="odin-explore"/);
+  assert.ok(home.indexOf('id="odin-explore"') < home.indexOf('id="odin-proof"'), 'the cards are not under the opening');
+  assert.ok(home.indexOf('data-odin-gaze') < home.indexOf('id="odin-explore"'));
   assert.match(home, /<ul class="odin__hubs" data-odin-if="hubs" data-odin-each="hubs">/);
   assert.match(home, /<a class="ocs__nav-card" data-odin-route="item\.name">/);
   assert.match(home, /data-odin-each="from\.product\.steps\.items"/);
