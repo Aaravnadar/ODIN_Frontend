@@ -13,7 +13,8 @@ export async function showPilots({ document, panel, client, say }) {
   const notice = make('p', { role: 'status' });
   const count = make('p', { role: 'status' });
   const list = make('div', { class: 'ocs__stack' });
-  panel.replaceChildren(make('h2', {}, say.tab_pilots),
+  // The Inbox tab already names this part, so it has no heading of its own
+  panel.replaceChildren(
     make('div', { class: 'odin__pilot-fields' },
       make('label', {}, say.pilot_search, search),
       make('label', {}, say.pilot_filter, filter)),

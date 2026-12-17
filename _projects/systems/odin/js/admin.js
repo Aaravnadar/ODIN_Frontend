@@ -1,18 +1,23 @@
-import { showPilots } from './pilots.js';
-// The admin page, in three tabs. Accounts: every account, its demo runs and how many people have
-// signed up (GET /api/odin/admin, which only an Admin may read). An account still waiting for
-// verification can be activated here, through the template's own POST /api/user/<uid>/verify. An
-// account's name opens everything about it: its details, its figures and its scores over time. Messages: what
-// visitors sent from the contact form (admin-messages.js). Site content: the words every page
-// shows, edited in place (admin-content.js). The Admin signs in with the template's own login.
+// The admin page, in three sections listed down the left side, each with a count beside it; the
+// chosen one shows on the right, with tabs for its parts. Everything here only an Admin may read.
+//   Accounts: every account, its demo runs and how many people have signed up (GET /api/odin/admin).
+//     An account still waiting for verification can be activated, through the template's own
+//     POST /api/user/<uid>/verify, and an account's name opens its details and scores over time.
+//   Inbox: what visitors sent: contact form messages (admin-messages.js), the chat's page feedback
+//     (admin-feedback.js) and pilot requests (pilots.js).
+//   News: the news and events ODIN posts (admin-updates.js) and the VR headlines (admin-resources.js).
+// The Admin signs in with the template's own login.
+// Written with the help of an AI tool.
 
 import { day, fill, h, messageBox, s, table, tiles, when } from './dom.js';
 import { scoreChart, summary } from './records.js';
-import { showMessages } from './admin-messages.js';
-import { showFeedback } from './admin-feedback.js';
-import { showContent } from './admin-content.js';
+import { MESSAGES_PATH, showMessages } from './admin-messages.js';
+import { FEEDBACK_PATH, showFeedback } from './admin-feedback.js';
+import { showPilots } from './pilots.js';
 import { showUpdates } from './admin-updates.js';
 import { showResources } from './admin-resources.js';
+
+export const PILOTS_PATH = '/api/odin/pilots';
 
 // The sign-ups chart's geometry, and each day's bar: one series, so one colour, from a zero line.
 export const CHART = { width: 640, height: 200, left: 28, right: 8, top: 12, bottom: 28, gap: 2 };
@@ -70,8 +75,32 @@ export function accountFacts(account, say, locale) {
   ];
 }
 
-// The admin page's views, in the order of its tabs.
-export const VIEWS = ['accounts', 'messages', 'feedback', 'content', 'pilots', 'updates', 'resources'];
+// The admin page's sections, in the order of the list, and the views (tabs) in each.
+export const SECTIONS = [
+  { name: 'accounts', views: ['accounts'] },
+  { name: 'inbox', views: ['messages', 'feedback', 'pilots'] },
+  { name: 'news', views: ['updates', 'resources'] },
+];
+export const VIEWS = SECTIONS.flatMap((section) => section.views);
+export const sectionOf = (view) => SECTIONS.find((section) => section.views.includes(view));
+
+// The number beside each inbox tab, from what the backend answered, or null for a part it did not
+// answer: new messages, all feedback votes and the pilot requests that need attention.
+export function inboxCounts({ messages, feedback, pilots }) {
+  const ok = (answer) => answer?.status === 200 && answer.body && typeof answer.body === 'object';
+  const number = (value) => (Number.isInteger(value) && value >= 0 ? value : null);
+  return {
+    messages: ok(messages) ? number(messages.body.new_count) : null,
+    feedback: ok(feedback) ? number(feedback.body.total) : null,
+    pilots: ok(pilots) && Array.isArray(pilots.body.attention) ? pilots.body.attention.length : null,
+  };
+}
+
+// A section's number: the sum of its views' numbers that are known, or null when none is.
+export function sectionCount(section, counts) {
+  const known = section.views.map((view) => counts[view]).filter((value) => value !== null && value !== undefined);
+  return known.length ? known.reduce((sum, value) => sum + value, 0) : null;
+}
 
 export function start({ document, mount: root, client, words, routes }) {
   const say = { ...words.common, ...words.page };
@@ -94,13 +123,39 @@ export function start({ document, mount: root, client, words, routes }) {
     return true;
   }
 
-  // The tabs that switch between the views, and the panel that shows the chosen one. The OCS
-  // tab bar marks the chosen tab with the active, text-blue-500 and border-blue-500 tokens.
-  const mount = make('div', { class: 'ocs__tabs-panels', id: 'odin-admin-panel', role: 'tabpanel', tabindex: '-1' });
-  const tabs = VIEWS.map((view) => make('button', {
-    class: 'ocs__tabs-btn', type: 'button', role: 'tab', id: `odin-admin-tab-${view}`,
-    'aria-controls': 'odin-admin-panel', 'data-view': view,
-  }, say[`tab_${view}`]));
+  // A number beside a section or a tab, empty until the backend has said it
+  const counter = () => make('span', { class: 'ocs__status-pill ocs__status-pill--neutral odin__admin-count', hidden: true });
+  const counters = {};
+  function setCount(key, value) {
+    const element = counters[key];
+    if (!element) return;
+    element.hidden = value === null || value === undefined;
+    element.textContent = element.hidden ? '' : String(value);
+  }
+
+  // The sections down the left side
+  const sectionButtons = SECTIONS.map((section) => {
+    counters[`section-${section.name}`] = counter();
+    const button = make('button', { class: 'odin__admin-nav-btn', type: 'button', 'data-section': section.name },
+      make('span', {}, say[`nav_${section.name}`]), counters[`section-${section.name}`]);
+    button.addEventListener('click', () => choose(section.views[0]));
+    return button;
+  });
+  const nav = make('nav', { class: 'odin__admin-nav', 'aria-label': say.tabs_label }, sectionButtons);
+
+  // The chosen section on the right: its name, the tabs for its parts, and the panel that shows the
+  // chosen one. The OCS tab bar marks the chosen tab with the active, text-blue-500 and
+  // border-blue-500 tokens.
+  const heading = make('h2', { class: 'odin__admin-title', id: 'odin-admin-title' });
+  const mount = make('div', { class: 'ocs__tabs-panels odin__admin-panel', id: 'odin-admin-panel', role: 'tabpanel', tabindex: '-1' });
+  const tabs = VIEWS.map((view) => {
+    counters[view] = counter();
+    return make('button', {
+      class: 'ocs__tabs-btn', type: 'button', role: 'tab', id: `odin-admin-tab-${view}`,
+      'aria-controls': 'odin-admin-panel', 'data-view': view,
+    }, make('span', {}, say[`tab_${view}`]), counters[view]);
+  });
+  const tabList = make('div', { class: 'ocs__tabs-list', role: 'tablist', 'aria-labelledby': 'odin-admin-title' }, tabs);
   const show = {
     accounts: load,
     messages: () => showMessages({ document, mount, client, say, locale, refused }),
@@ -110,25 +165,47 @@ export function start({ document, mount: root, client, words, routes }) {
       mount.replaceChildren(panel);
       return showPilots({ document, panel, client, say });
     },
-    content: () => showContent({ document, mount, client, say, refused }),
     updates: () => showUpdates({ document, mount, client, say, locale, refused,
       isShown: () => mount.getAttribute('aria-labelledby') === 'odin-admin-tab-updates' }),
     resources: () => showResources({ document, mount, client, say, refused,
       isShown: () => mount.getAttribute('aria-labelledby') === 'odin-admin-tab-resources' }),
   };
+
+  // The inbox's numbers, asked for again each time a section is chosen. A part the backend does
+  // not have, or cannot answer, gets no number.
+  async function countInbox() {
+    const [messages, feedback, pilots] = await Promise.all([client.get(MESSAGES_PATH), client.get(FEEDBACK_PATH), client.get(PILOTS_PATH)]);
+    const counts = inboxCounts({ messages, feedback, pilots });
+    for (const [view, value] of Object.entries(counts)) setCount(view, value);
+    setCount('section-inbox', sectionCount(sectionOf('messages'), counts));
+  }
+
   function choose(view) {
+    const section = sectionOf(view);
+    for (const button of sectionButtons) {
+      if (button.getAttribute('data-section') === section.name) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+    }
+    heading.textContent = say[`nav_${section.name}`];
     for (const tab of tabs) {
       const chosen = tab.getAttribute('data-view') === view;
+      tab.hidden = !section.views.includes(tab.getAttribute('data-view'));
       tab.setAttribute('aria-selected', chosen ? 'true' : 'false');
       tab.setAttribute('class', chosen ? 'ocs__tabs-btn active text-blue-500 border-blue-500' : 'ocs__tabs-btn');
     }
+    // A section with one part needs no tabs
+    tabList.hidden = section.views.length < 2;
     mount.setAttribute('aria-labelledby', `odin-admin-tab-${view}`);
+    countInbox();
     return show[view]();
   }
   for (const tab of tabs) tab.addEventListener('click', () => choose(tab.getAttribute('data-view')));
-  root.replaceChildren(
-    make('div', { class: 'ocs__tabs' }, make('div', { class: 'ocs__tabs-list', role: 'tablist', 'aria-label': say.tabs_label }, tabs)),
-    mount);
+  root.replaceChildren(make('div', { class: 'odin__admin' },
+    nav,
+    make('section', { class: 'odin__admin-main', 'aria-labelledby': 'odin-admin-title' },
+      heading,
+      make('div', { class: 'ocs__tabs' }, tabList),
+      mount)));
 
   // An account's name in the table, as a button that opens everything about the account
   function nameCell(account) {
@@ -194,6 +271,7 @@ export function start({ document, mount: root, client, words, routes }) {
       return;
     }
     const data = answer.body;
+    setCount('section-accounts', data.account_count);
     const refresh = make('button', { class: 'ocs__btn small accent', type: 'button' }, say.refresh);
     refresh.addEventListener('click', load);
     const latest = data.signups.latest.length
