@@ -1186,5 +1186,11 @@
 
   .odin__section.odin__demo .odin__workbench > .odin__app {
     margin-top: 0;
+
+    // A phone: the demo box first, so Start the demo shows without scrolling, then the explanation.
+    // A wide screen keeps the explanation on the left and the box on the right.
+    @include odin-narrow {
+      order: -1;
+    }
   }
 }
