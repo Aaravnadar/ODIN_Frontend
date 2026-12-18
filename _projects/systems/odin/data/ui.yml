@@ -72,6 +72,7 @@ eye-test:
   arena_label: "Demo area. Move your pointer here."
   intro_title: "Ready when you are"
   intro_text: "Three tasks, about a minute in all. Use a mouse, trackpad or finger, and keep the pointer inside this box."
+  intro_safety: "This is not a medical test. If you have hit your head and feel unwell, stop and see a doctor."
   start: "Start the demo"
   task: "Task {n} of 3"
   follow_title: "Follow the dot"
