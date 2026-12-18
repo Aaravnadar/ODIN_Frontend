@@ -82,6 +82,16 @@
     max-width: none;
   }
 
+  // The marketing plan's five steps from first look to pilot, all on one row on a wide screen and
+  // one under another on a phone
+  .odin__steps--row.odin__funnel {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+
+    @include odin-narrow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   // A heading only a screen reader reads, for a part that shows what it is without one
   .odin__visually-hidden {
     position: absolute;
