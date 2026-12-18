@@ -497,8 +497,10 @@
     grid-area: head;
     align-self: center;
 
+    // The job on one line
     .ocs__badge {
       margin: $odin-gap-tight 0 0;
+      white-space: nowrap;
     }
   }
 
@@ -526,6 +528,11 @@
 
     dt {
       font-weight: 600;
+    }
+
+    // The shared facts list sets its own size on each fact, so the caption size is set here too
+    dd {
+      font-size: $odin-text-caption;
     }
   }
 
