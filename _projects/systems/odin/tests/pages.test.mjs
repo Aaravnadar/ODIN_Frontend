@@ -70,6 +70,7 @@ function contextFor(page, borrow = []) {
     menu: [record(MENU_ITEM, 'item')],
     hubs: [record(MENU_ITEM, 'item')],
     more: [record(MENU_ITEM, 'item')],
+    explore: [record(MENU_ITEM, 'item')],
     team: [record(PERSON, 'item')],
     // As the page context builds it: only the pages with an address here
     pages: Object.fromEntries(routedNames().map((name) => [name, record(['name', 'title', 'description', 'menu'], `pages.${name}`)])),
