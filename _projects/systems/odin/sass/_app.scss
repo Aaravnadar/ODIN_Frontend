@@ -581,3 +581,19 @@
     }
   }
 }
+
+// The contact form's topic chips sit in a plain fieldset. The pressed one takes the shared filled button.
+.odin .odin__contact {
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  legend {
+    padding: 0;
+    margin-bottom: $odin-gap-tight;
+    font-weight: 600;
+  }
+}

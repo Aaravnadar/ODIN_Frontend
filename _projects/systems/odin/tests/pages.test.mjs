@@ -207,7 +207,7 @@ test('the mission is said in full on the home page, not again on the product or 
 test('each buyer has a card with a button that opens the contact form asking for a trial', () => {
   const page = read('pages/product.md');
   assert.match(page, /<ul class="odin__audience" data-odin-each="sections\.buyers\.items">/);
-  assert.match(page, /href="\{\{ site\.odin\.routes\.contact \| relative_url \}\}\?trial=1"/);
+  assert.match(page, /href="\{\{ site\.odin\.routes\.contact \| relative_url \}\}\?topic=pilot"/);
   assert.ok(page.indexOf('sections.timeline') < page.indexOf('id="odin-notice"'), 'the timeline comes right before the notice');
 });
 

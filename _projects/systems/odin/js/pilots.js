@@ -22,6 +22,18 @@ export async function showPilots({ document, panel, client, say }) {
   let data;
   let entries;
 
+  // The kind of organization, about how many athletes and when the season starts, for a request
+  // that gave them; nothing for an older one
+  function details(row) {
+    const facts = [
+      row.kind && [say.pilot_kind, say.pilot_kind_names?.[row.kind] ?? row.kind],
+      row.athletes && [say.pilot_athletes, String(row.athletes)],
+      row.season && [say.pilot_season, row.season],
+    ].filter(Boolean);
+    if (!facts.length) return null;
+    return make('dl', { class: 'ocs__facts' }, facts.map(([term, value]) => make('div', {}, make('dt', {}, term), make('dd', {}, value))));
+  }
+
   function card(row) {
     const status = make('select', { class: 'ocs__input' }, STATUSES.map(value =>
       make('option', { value, selected: row.status === value }, say['pilot_' + value])));
@@ -36,7 +48,7 @@ export async function showPilots({ document, panel, client, say }) {
     const error = make('p', { role: 'alert' });
     const form = make('form', { class: 'ocs__stack odin__pilot-detail' },
       make('p', {}, row.name, ' · ', make('a', { href: 'mailto:' + row.email }, row.email)),
-      make('p', {}, row.message), make('div', { class: 'odin__pilot-fields' },
+      make('p', {}, row.message), details(row), make('div', { class: 'odin__pilot-fields' },
         make('label', {}, say.pilot_status, status),
         make('label', {}, say.follow_up, date)),
       make('div', { class: 'ocs__links' }, save), error);
