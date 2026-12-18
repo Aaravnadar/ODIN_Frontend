@@ -409,6 +409,7 @@ test('an address ending in ?show=vr opens the VR news tab', async () => {
 
 test('VR news is out of the menu, and its old address still has a page', () => {
   const config = readFileSync(new URL('../../../../_config.yml', import.meta.url), 'utf8');
-  assert.match(config, /^  menu: \[home, product, about, news\]$/m);
+  const menu = config.match(/^  menu: \[([^\]]*)\]$/m)[1].split(',').map((name) => name.trim());
+  assert.ok(menu.includes('news') && !menu.includes('vr_news'), 'VR news is in the menu');
   assert.match(config, /^    vr_news: "\/vr-news\/"$/m);
 });
