@@ -9,6 +9,7 @@ noscript: "This site needs JavaScript to load its content."
 menu: "Site menu"
 account_menu: "Account"
 login: "Log in"
+request_pilot: "Request a pilot"
 sign_up: "Sign up"
 profile: "Profile"
 admin_link: "Admin"
@@ -50,6 +51,11 @@ share:
     details: "Details"
     marketing: "Marketing"
 linkedin: "LinkedIn"
+# The footer's columns
+footer_about: "About ODIN"
+footer_explore: "Explore"
+footer_more: "More"
+footer_contact: "Contact"
 
 # The words of the pages with a part of their own, which a script builds: the demo (eye-test),
 # the records and the admin page. `app` holds the words they share.
