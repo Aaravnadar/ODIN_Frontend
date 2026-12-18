@@ -413,3 +413,11 @@ chat:
   feedback_thanks: "Thank you. Your feedback was sent."
   feedback_failed: "The feedback could not be sent. Try again in a moment."
   back: "Back to the chat"
+
+# The details page's groups, and the row of links to them at the top
+details:
+  contents: "On this page"
+  group_odin: "ODIN and its headset"
+  group_steps: "How an assessment works"
+  group_demo: "The browser demo"
+  group_marketing: "The marketing plan in brief"

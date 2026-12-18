@@ -91,4 +91,53 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+
+  // The details page: a row of links to its groups, then each group with its name on the left and
+  // its parts on the right, a rule between groups. One column on a phone.
+  .odin__contents {
+    margin-top: $odin-space-block;
+
+    h2 {
+      margin: 0 0 $odin-gap-tight;
+      font-size: $odin-text-caption;
+      font-weight: 600;
+    }
+
+    .ocs__links {
+      @include odin-plain-list;
+
+      display: flex;
+      flex-wrap: wrap;
+      gap: $odin-gap-tight;
+    }
+  }
+
+  .odin__group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: $odin-gap $odin-space-block;
+    margin-top: $odin-space-block;
+    padding-top: $odin-space-block;
+    border-top: $odin-rule-line;
+    // The header stays at the top, so a link to a group lands under it
+    scroll-margin-top: 5rem;
+
+    @include odin-narrow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    > h2 {
+      margin: 0;
+      font-size: $odin-text-subheading;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: $odin-text-body;
+    }
+
+    .ocs__facts {
+      margin: 0;
+    }
+  }
 }
